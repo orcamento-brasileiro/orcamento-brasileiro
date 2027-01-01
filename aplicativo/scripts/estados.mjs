@@ -72,26 +72,19 @@ const SEMPRE = ["areas", "com-o-que", "evolucao", "receitas", "impostos", "divid
 /** As frases da página em palavras comuns, com o número na frente (os moldes de src/texto.js). Os números não mudam. */
 const FRASES = [
   [/^(\d{4}), num mês típico · acima do teto: ([\d,]+%)/, "Num mês típico de $1, $2 receberam acima do teto"], [/^somou$/, "no ano"],
-  [/([a-zà-ú])\((?=\d)/g, "$1 ("], [/([a-zà-ú])\.(?=O valor por morador)/g, "$1. "], ["não inclui despesas intraorçamentárias", "não inclui o que um órgão do governo paga a outro"], [/A Assembleia Proíbe/g, "A Assembleia proíbe"],
+  ["não inclui despesas intraorçamentárias", "não inclui o que um órgão do governo paga a outro"],
   [/\b([Aa]) (<g mediana>)?mediana(<\/g>)? dos estados é (?=R\$)/g, (_, a, g = "", f = "") => `${a === "A" ? "No" : "no"} ${g}estado do meio${f}, são `], [/\ba (<g mediana>)?mediana(<\/g>)? dos estados com fundo próprio/g, "o $1estado do meio$2 entre os que têm fundo próprio"],
-  [/Mediana calculada entre os (\d+) estados/g, "O estado do meio sai da conta com os $1 estados"], [/entre os estados, quantas têm/g, "entre os estados, quantos têm"], [/^O limite, \d+%\. – Sem dívida líquida: o caixa/, "Nos anos sem número, não havia dívida líquida: o caixa"],
+  [/Mediana calculada entre os (\d+) estados/g, "O estado do meio sai da conta com os $1 estados"], [/^O limite, \d+%\. – Sem dívida líquida: o caixa/, "Nos anos sem número, não havia dívida líquida: o caixa"],
   [/\bda (<g mediana>)?mediana(<\/g>)? dos estados/g, "do $1estado do meio$2"], [/\ba (<g mediana>)?mediana(<\/g>)? dos estados/g, "o $1estado do meio$2"],
   [/do que chega aos estados/g, "do que chega ao estado do meio"],
   [/^Em (\d{4}), o (?:governo d[eoa]|Governo do) .+? gastou <b>(R\$\s[\d.,]+) por aluno<\/b> (das escolas .+?) \(([\d.]+ alunos)\)\.(.*)$/, "<b>$2 por aluno</b> $3 em $1.$5 As escolas têm $4."],
   [/^Em (\d{4}), (o [Gg]overno .+?) (<g empenho>comprometeu<\/g>) <b>([^<]+)<\/b> em gastos, <b>([^<]+)<\/b>\./, "<b>$4</b> foi o que $2 $3 em gastos em $1, $5."],
   [/^Em (\d{4} e \d{4}), morreram <b>([\d.]+ bebês)<\/b> (de mães que moram .+?): <b>([\d.,]+) a cada mil nascidos<\/b>(?:, (.+?))?\.$/, (_, anos, total, maes, taxa, lado) => `<b>${taxa} bebês</b> morreram a cada mil nascidos em ${anos}.${lado ? ` É ${lado}.` : ""} No total, foram ${total} ${maes}.`],
   [/^Em (\d{4}), <b>([\d.]+ moradores)<\/b> foram vítimas de homicídio: <b>([\d.,]+) a cada 100\smil<\/b>(?:, (.+?))?\.$/, (_, ano, total, taxa, lado) => `<b>${taxa} moradores</b> de cada 100 mil foram vítimas de homicídio em ${ano}.${lado ? ` É ${lado}.` : ""} No total, foram ${total}.`],
-  [/(o gasto caiu <b>[^<]+<\/b>) acima da inflação\./, "$1, já descontada a inflação."],
   [/^Sim: (<b>[\d.]+ obras?<\/b>)/, "$1"], [/^(Em \d{4}), até agora, (.+?) (pagou|indicaram) <b>/, "$1, $2 já $3 <b>"], [/^(No fim de \d{4}), devia /, "$1, o governo devia "],
 ];
-/** Brasília não tem prefeitura, Assembleia nem governo estadual: tem o governo do DF e a Câmara Legislativa. As frases que só valem para um estado vêm primeiro. */
-const NO_DF = [
-  [" também é paga pelas prefeituras e pela União", " também é paga pela União"], [/Foram R\$\s0 para as prefeituras do estado, (.+?) para o governo estadual/, "Foram $1 para o governo do DF"], ["de quem mora em cada cidade do estado", "de quem mora no DF"], [", somando as cidades do estado", ""],
-  ["que a prefeitura declara", "que o governo do DF declara"], ["Quanto chega de Brasília em emendas?", "Quanto chega em emendas do Congresso?"],
-  [/\bgoverno do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/(?<=o )Governo do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/\bGoverno do (?:estado|Distrito Federal)\b/g, "Governo do DF"],
-  [/\bgoverno estadual\b/g, "governo do DF"], ["pelo próprio estado", "pelo próprio governo do DF"], [/\bdeputados estaduais\b/g, "deputados distritais"], ["outros órgãos estaduais", "outros órgãos do DF"], [/\bAssembleia(?: Legislativa)?\b/g, "Câmara Legislativa"],
-  [/\bno estado do Distrito Federal\b/g, "no DF"], [/\bno estado\b(?! d[aeo]\b)/g, "no DF"], [/\bdo estado\b(?! d[aeo]\b)/g, "do DF"], [/\bo estado (?=teria|gasta)/g, "o governo do DF "],
-];
+/** Brasília não tem prefeitura, Assembleia nem governo estadual: tem o governo do DF e a Câmara Legislativa. O site já diz quase tudo assim; o que sobrar para o aplicativo (conferirDF). */
+const NO_DF = [[/\bgoverno do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/(?<=o )Governo do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/\bdo estado\b(?! d[aeo]\b)/g, "do DF"]];
 const SO_DE_ESTADO = /Assembleia|[Pp]refeitura|governo estadual|no DF d[aeo]\b|\bcidades? do DF|\b[dn]?o estado\b(?! d[aeo]\b)/;
 /** As trocas de Brasília em tudo, menos no nome das linhas de uma lista: o da obra e o do contrato são texto do órgão. */
 const noDF = (v) => (Array.isArray(v) ? v.map(noDF) : v?.t === "lista" ? { ...v, l: v.l.map(({ n, ...l }) => ({ n, ...noDF(l) })) } : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noDF(x)])) : typeof v === "string" ? NO_DF.reduce((s, [de, para]) => s.replace(de, para), v) : v);
@@ -164,14 +157,13 @@ function polir(dados, c, ficha, nomeDe, dono) {
   }
   const { areas, receitas, dentro, educacao } = d.perguntas;
   for (const [id, nomes] of Object.entries(DAS_EMENDAS)) for (const b of d.perguntas[id]?.b ?? []) if (b.t === "lista") for (const l of b.l) l.n = nomes[l.n] ?? NAS_DUAS[l.n] ?? (l.n === docEstados.funcoes[15] ? nomeDe(l.n) : l.n);
-  if (dentro) {   // só Brasília tem: os nomes são os das telas da área
-    const deQue = { "Saúde": "10", "Educação": "12" }, nomeDaParte = (cod, n) => { const k = Object.keys(docEstados.subfuncoes).find((s) => s.startsWith(`${cod}.`) && docEstados.subfuncoes[s].toLowerCase() === n.toLowerCase()); return parte(k ?? "")?.[0] ?? "Outros gastos"; };
-    const nomesDe = (cod) => (b) => { for (const l of b.l) l.n = nomeDaParte(cod, l.n); return b.l[0].n.toLowerCase(); }, maiores = dentro.b.flatMap((b, i) => (b.t === "lista" ? [nomesDe(deQue[dentro.b[i - 1].x])(b)] : []));
-    dentro.r = dentro.r.map((t) => t.replace(/(maior parte vai para )[^.]+\./, `$1${juntar(maiores)}.`));
+  if (dentro) {   // só Brasília tem: os nomes do site são os das telas da área
+    const conhecidos = new Set(["10", "12"].flatMap((cod) => Object.keys(docEstados.subfuncoes).filter((k) => k.startsWith(`${cod}.`)).map((k) => parte(k)?.[0] ?? "Outros gastos")));
+    for (const b of dentro.b) if (b.t === "lista") for (const l of b.l) if (!conhecidos.has(l.n)) throw new Error(`a saúde e a educação de Brasília têm um nome que as áreas não têm: ${l.n}`);
   }
   if (areas) {
     areas.f ??= receitas?.f;   // são as mesmas contas, e a página só diz a fonte uma vez
-    areas.m = areas.m?.map((t) => t.replace("incluindo a Câmara;", ehDF ? "incluindo a Câmara Legislativa;" : "incluindo a Assembleia, a Justiça e o Ministério Público;"));
+    if (!ehDF) areas.m = areas.m?.map((t) => t.replace("incluindo a Assembleia;", "incluindo a Assembleia, a Justiça e o Ministério Público;"));
     areas.m = areas.m?.map((t) => t.replace(/“Encargos especiais” são /, `“${nomeDe(docEstados.funcoes[28])}” são os encargos especiais: `));
     for (const b of areas.b) if (b.t === "riscos") { if (!ehDF) b.risco = "O risco preto é o estado do meio."; for (const l of b.l) { l.n = nomeDe(l.n); if (l.par) l.par = l.par.replace(/^parecidas/, "Outros estados:"); } }
   }

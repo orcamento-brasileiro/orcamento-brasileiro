@@ -117,6 +117,14 @@ def test_aviso_do_retrato_so_onde_existe():
     assert "para a saúde." not in html + texto and "None" not in html + texto
 
 
+def test_do_da_de_antes_do_nome():
+    def escrito(**r):
+        return b.documento([b.novidades({**R, **r}, coleta(), None, HOJE)], HOJE, "", [("A", "x")], "y")[2]
+    df = escrito(titulo="Distrito Federal", esfera="uf", uf="DF", de="do")
+    assert "DINHEIRO PÚBLICO DO DISTRITO FEDERAL" in df and "Ver a página do Distrito Federal:" in df and "Conhece alguém do Distrito Federal?" in df
+    assert "DINHEIRO PÚBLICO DE JOINVILLE" in escrito(titulo="Joinville")   # sem o campo, como nos resumos já publicados
+
+
 @pytest.mark.parametrize("v, s", [(5.68e6, "R$ 5,7 milhões"), (1.4e6, "R$ 1,4 milhão"), (2e6, "R$ 2 milhões"), (836000, "R$ 836 mil"), (999_700, "R$ 1 milhão"), (999_960_000, "R$ 1 bilhão"), (940, "R$ 940"), (1.96e6, "R$ 2 milhões")])
 def test_moeda(v, s):
     assert b.moeda(v) == s

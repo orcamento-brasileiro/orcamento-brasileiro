@@ -6,7 +6,7 @@
  * chave mandada para cada pessoa e só manda a seção de novo quando a chave muda. Os textos já saem
  * prontos daqui, com os mesmos formatos da página, para o e-mail não refazer contas.
  */
-import { caminhoCidade, caminhoEstado, docCidades, docEstados, funcoesDa, medianaDa, NOMES_UF, porPessoa, type Cidade } from "./cidades";
+import { caminhoCidade, caminhoEstado, deUf, docCidades, docEstados, funcoesDa, medianaDa, NOMES_UF, porPessoa, type Cidade } from "./cidades";
 import { capagDe } from "./capag";
 import { parcialDe } from "./contas";
 import { fichaDe } from "./ficha";
@@ -39,6 +39,8 @@ export interface Resumo {
   uf: string;
   /** "Florianópolis", "Santa Catarina" */
   titulo: string;
+  /** O que vem antes do título em "dinheiro público do Distrito Federal": "do", "da" ou "de". */
+  de: string;
   /** "a prefeitura", "o governo do estado" */
   quem: string;
   url: string;
@@ -181,7 +183,7 @@ export async function resumoDe(c: Cidade, esfera: Esfera): Promise<Resumo> {
   }
 
   return {
-    alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo, quem,
+    alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo, de: mun ? "de" : deUf(c.uf).split(" ")[0], quem,
     url: `https://orcamento.com.br${mun ? caminhoCidade(c) : caminhoEstado(c.uf)}`,
     secoes, retrato,
   };

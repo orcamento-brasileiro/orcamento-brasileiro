@@ -140,6 +140,11 @@ def _quem(r: dict) -> str:
     return r["quem"]
 
 
+def _de(r: dict, nome: str) -> str:
+    """"do Distrito Federal", "da Bahia", "de Joinville"."""
+    return f"{r.get('de', 'de')} {nome}"
+
+
 def s_cem(b: dict) -> dict | None:
     r = b["r"]
     t = r.get("retrato")
@@ -351,7 +356,7 @@ PRIMEIRO = "Este é o primeiro e-mail, com um resumo das contas. Depois, só esc
 
 
 def _titulo(b: dict, nome: str, hoje: dt.date) -> str:
-    return f"Para onde vai o dinheiro público de {nome}" if b["primeiro"] else f"{nome}: as novidades de {MESES[hoje.month - 1]}"
+    return f"Para onde vai o dinheiro público {_de(b['r'], nome)}" if b["primeiro"] else f"{nome}: as novidades de {MESES[hoje.month - 1]}"
 
 
 def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[str, str]], sair_tudo: str) -> tuple[str, str, str]:
@@ -389,9 +394,9 @@ def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[st
             corpo.append('<div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div>')
         corpo += [_secao(s, "h3" if varios else "h2") for s in secoes]
         texto += [_puro(s) for s in secoes]
-        corpo.append(f'<p style="margin:12px 0 0;"><a href="{e(b["r"]["url"])}" style="display:block;padding:16px 20px;background:{VERDE};color:#ffffff;text-align:center;text-decoration:none;font-weight:600;font-size:17px;">Ver a página de {e(nome)}</a></p>')
-        texto.append(f"Ver a página de {nome}: {b['r']['url']}")
-    passe = f"**Conhece alguém de {titulos[0]}?** Encaminhe este e-mail. Se achou um erro ou ficou com dúvida, é só responder."
+        corpo.append(f'<p style="margin:12px 0 0;"><a href="{e(b["r"]["url"])}" style="display:block;padding:16px 20px;background:{VERDE};color:#ffffff;text-align:center;text-decoration:none;font-weight:600;font-size:17px;">Ver a página {e(_de(b["r"], nome))}</a></p>')
+        texto.append(f"Ver a página {_de(b['r'], nome)}: {b['r']['url']}")
+    passe = f"**Conhece alguém {_de(blocos[0]['r'], titulos[0])}?** Encaminhe este e-mail. Se achou um erro ou ficou com dúvida, é só responder."
     corpo.append(f'<div style="margin:26px 0 0;padding:20px 0 0;border-top:1px solid {LINHA};">{_p(passe)}</div>')
     porque = f"Você recebe este e-mail porque pediu para seguir {juntar(titulos)}. Os números vêm do Tesouro, da CGU, do Portal Nacional de Contratações Públicas e de outras fontes oficiais."
     links = "".join(f'<a href="{e(u)}" style="display:inline-block;padding:8px 18px 8px 0;color:{VERDE};">Parar de seguir {e(t)}</a> ' for t, u in sair)

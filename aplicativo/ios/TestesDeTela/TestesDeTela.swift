@@ -53,6 +53,7 @@ final class TestesDeTela: XCTestCase {
 
     private func aba(_ nome: String) { app.tabBars.buttons[nome].tap() }
 
+    // Os testes rodam em ordem alfabética, e este precisa do aplicativo recém-instalado: os que escolhem cidade têm nome que vem depois.
     func testPrimeiraVezEAviso() {
         app.launch()
         ver("Dinheiro público é de todos.", espera: 60)
@@ -167,7 +168,7 @@ final class TestesDeTela: XCTestCase {
     }
 
     /// O mapa do dinheiro: as abas levam o mapa de um lugar a outro, os dedos arrastam e aproximam, e a folha de baixo sobe com a lista.
-    func testMapaDoDinheiro() throws {
+    func testUsarOMapaDoDinheiro() throws {
         app.launch()
         if pagina.buttons["Começar"].waitForExistence(timeout: 30) {
             comecar()
@@ -202,7 +203,7 @@ final class TestesDeTela: XCTestCase {
 
     /// Apontar um problema pelo mapa: o que viu, onde está (com a pergunta do iPhone), o endereço escrito com o teclado aberto, e o texto pronto.
     @available(iOS 16.4, *)   // dizer ao simulador onde ele está
-    func testApontarPeloMapa() {
+    func testUsarOApontar() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: -18.9177, longitude: -48.2620))   // uma rua de Uberlândia
         app.launch()
         if pagina.buttons["Começar"].waitForExistence(timeout: 20) {

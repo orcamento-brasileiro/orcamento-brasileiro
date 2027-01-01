@@ -365,7 +365,8 @@ def _titulo(b: dict, nome: str, hoje: dt.date) -> str:
 
 
 def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[str, str]], sair_tudo: str) -> tuple[str, str, str]:
-    """(assunto, HTML, texto puro). `sair` é (nome do lugar, link) de cada lugar do e-mail."""
+    """(assunto, HTML, texto puro). `sair` é (nome do lugar, link) de cada lugar do e-mail, na ordem dos blocos."""
+    sair = [(_o(b["r"], t), u) for b, (t, u) in zip(blocos, sair)]
     titulos, varios = nomes([b["r"] for b in blocos]), len(blocos) > 1
     todos_novos = all(b["primeiro"] for b in blocos)
     ass = assunto(blocos, hoje)

@@ -50,6 +50,8 @@ export interface DocJuros {
   selic_media: Record<string, number>;
   /** [dia da decisão, taxa nova], desde 2014 */
   mudancas: [string, number][];
+  /** [dia, taxa decidida] das reuniões do Copom, da última mudança para cá: as que vêm depois da primeira mantiveram a taxa */
+  reunioes?: [string, number][];
   recordes: {
     minimo: { valor: number; de: string; ate: string };
     /** a maior taxa dos últimos anos e o ano em que tinha sido tão alta pela última vez */

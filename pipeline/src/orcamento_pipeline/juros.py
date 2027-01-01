@@ -13,6 +13,8 @@ Fontes (todas públicas, sem chave):
     20716  taxa média de juros do crédito a pessoas físicas (todas as operações), % ao ano
     20740  o mesmo, só no crédito com recursos livres
     20593 e 20539  saldo do crédito com recursos direcionados e saldo total
+- Banco Central, histórico das taxas de juros (bcb.gov.br): o dia de cada reunião do Copom e a taxa decidida. A
+  série 432 só mostra as mudanças; daqui saem as reuniões que mantiveram a taxa.
 - Tesouro Nacional, Tesouro Direto: taxas dos títulos em cada dia (taxa de compra da manhã).
 - Federal Reserve Bank of St. Louis (FRED), série DFII10: juro de verdade (acima da inflação) dos títulos de
   10 anos do Tesouro dos Estados Unidos.
@@ -32,7 +34,7 @@ A meta de inflação de hoje e a regra de descumprimento (REGRA) são de norma, 
 nº 5.141 e Decreto nº 12.079, os dois de 26 de junho de 2024.
 
 As listas mensais seguem "meses" (de janeiro de 2014 ao último mês com Selic); null onde falta o dado.
-Se uma fonte opcional falhar (crédito, Tesouro Direto, FRED), fica o bloco da cópia versionada.
+Se uma fonte opcional falhar (reuniões, crédito, Tesouro Direto, FRED), fica o bloco da cópia versionada.
 """
 
 from __future__ import annotations
@@ -53,6 +55,7 @@ from .divida_federal import SGS, _get, ultimo_do_mes
 
 URL_TD = ("https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/"
           "796d2059-14e9-44e3-80c9-2d9e30b405c1/download/PrecoTaxaTesouroDireto.csv")
+URL_COPOM = "https://www.bcb.gov.br/api/servico/sitebcb/historicotaxasjuros"
 URL_EUA = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "federal" / "juros.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "juros.json"
@@ -120,6 +123,19 @@ def mudancas(serie: list[tuple[date, float]]) -> list[tuple[date, float]]:
             saida.append((decisao(dia), valor))
         anterior = valor
     return saida
+
+
+def ler_reunioes(dados: bytes, desde: str, ate: date) -> list[list]:
+    """As reuniões do Copom de `desde` (o dia da última mudança da Selic) até `ate`: [[dia, taxa decidida], …], em
+    ordem. Com mais de uma, a taxa foi mantida nas que vieram depois da primeira. Só entram as decisões que já valem."""
+    saida = []
+    for r in json.loads(dados)["conteudo"]:
+        dia, vigora, taxa = (r["DataReuniaoCopom"] or "")[:10], (r["DataInicioVigencia"] or "")[:10], r["MetaSelic"]
+        if taxa is not None and dia >= desde and vigora and vigora <= ate.isoformat():
+            saida.append([dia, float(taxa)])
+    if not saida:
+        raise ValueError(f"nenhuma reunião do Copom desde {desde}")
+    return sorted(saida)
 
 
 def medias_por_ano(serie: list[tuple[date, float]], desde: int) -> dict[str, float]:
@@ -416,6 +432,11 @@ def conferir(doc: dict) -> list[str]:
         erros.append("duas mudanças seguidas da Selic têm a mesma taxa")
     if doc["mudancas"] and doc["mudancas"][-1][1] != doc["selic"][-1]:
         erros.append("a última mudança da Selic não bate com a taxa do último mês")
+    if doc.get("reunioes"):
+        if doc["reunioes"][0][0] != doc["mudancas"][-1][0]:
+            erros.append("as reuniões do Copom não começam na última mudança da Selic")
+        if any(taxa != doc["selic"][-1] for _, taxa in doc["reunioes"]):
+            erros.append("uma reunião do Copom depois da última mudança tem outra taxa")
     for campo in ("familias", "familias_livre", "direcionado"):
         if "credito" in doc and len(doc["credito"][campo]) != len(meses):
             erros.append(f"'credito.{campo}' não segue os meses")
@@ -479,6 +500,12 @@ def main() -> None:
             return
         raise
     anterior = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else {}
+
+    reunioes = _opcional("reuniões do Copom", lambda: ler_reunioes(_get(URL_COPOM), doc["mudancas"][-1][0], date.today()))
+    if reunioes:
+        doc["reunioes"] = reunioes
+    elif anterior.get("mudancas") and anterior["mudancas"][-1] == doc["mudancas"][-1] and "reunioes" in anterior:
+        doc["reunioes"] = anterior["reunioes"]   # a taxa não mudou desde a cópia versionada: as reuniões dela valem
 
     series = _opcional("crédito (SGS)", lambda: {s: mensal(s) for s in (20716, 20740, 20593, 20539)})
     if series:

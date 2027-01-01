@@ -108,6 +108,8 @@ function calcular(d: DocTesouroBc) {
     serieComp: comUltimo(d, d.serie.compromissadas, b.deve.compromissadas),
     compNaDivida: (100 * b.deve.compromissadas) / d.divida_bruta,
     cobertos: resultado.filter((x) => x.tesouro < -0.05).map((x) => x.ano),
+    // o último prejuízo que o Tesouro teve de cobrir
+    coberto: resultado.filter((x) => x.tesouro < -0.05).at(-1) ?? null,
     reservaAgora: reserva[reserva.length - 1] ?? 0, reservaAntes: reserva[reserva.length - 2] ?? 0,
     cada10: (r.reais * 10) / 100,
   };
@@ -148,7 +150,10 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
             <div><strong class="num">{tri(k.b.deve.conta_unica)}</strong><span>é quanto o Banco Central deve ao Tesouro: o saldo da conta onde o governo guarda o dinheiro.</span></div>
             <div><strong class="num">R$ 0</strong><span>é quanto o Banco Central pode emprestar ao Tesouro. A Constituição proíbe.</span></div>
           </div>
-          <p>Um não pode pagar a conta do outro. É essa separação que impede o governo de cobrir gasto criando dinheiro.</p>
+          <p>
+            O Banco Central não pode emprestar ao governo. É essa separação que impede o governo de cobrir gasto criando dinheiro.
+            {k.coberto && <>{" "}O contrário acontece: quando o prejuízo do Banco Central passa do que ele tem guardado, o Tesouro paga o resto. Do prejuízo de {k.coberto.ano}, pagou {triTexto(Math.abs(k.coberto.tesouro))}. <a href="#destino">Quem cobre o prejuízo →</a></>}
+          </p>
         </section>
 
         <nav class="indice" aria-label="Nesta página">

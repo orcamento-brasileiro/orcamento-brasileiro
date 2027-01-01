@@ -100,9 +100,9 @@ download).
 
 | Arquivo | Página | O que é digitado | Fonte e ritmo |
 | --- | --- | --- | --- |
-| `referencia/regra-fiscal.json` (`regra-fiscal`) | /regra-fiscal | limite, meta, descontos, gasto segurado | Relatório de Avaliação de Receitas e Despesas Primárias (PDF, a cada 2 meses) e LDO (anual) |
+| `referencia/regra-fiscal.json` (`regra-fiscal`) | /regra-fiscal | limite, meta, descontos, gasto segurado; o máximo menor para quando a dívida sobe (`regra.freio`) | Relatório de Avaliação de Receitas e Despesas Primárias (PDF, a cada 2 meses) e LDO (anual); o máximo menor é da Emenda Constitucional 143/2026 |
 | `referencia/impostos-renuncias.json` (`impostos-renuncias`) | /impostos/carga-e-renuncias | carga por esfera, base e imposto; renúncias por tributo | boletim da carga tributária do Tesouro e anexo de renúncias do PLDO (PDF, abril) |
-| `referencia/gasto-obrigatorio-manual.json` | /gastos-obrigatorios | benefícios do INSS por faixa, salário mínimo, custo de cada R$ 1 de aumento | Boletim Estatístico da Previdência (mensal), decretos do mínimo, Anexo de Riscos Fiscais (anual) |
+| `referencia/gasto-obrigatorio-manual.json` | /gastos-obrigatorios | benefícios do INSS por faixa, salário mínimo, valor mínimo do Bolsa Família, custo de cada R$ 1 de aumento | Boletim Estatístico da Previdência (mensal); decreto do mínimo (fim de dezembro: pôr o valor em `valores`, e a previsão do projeto some da página sozinha); decreto do Bolsa Família, quando sai; Anexo de Riscos Fiscais (anual) |
 | `referencia/previsoes-orcamento-manual.json` | /previsoes | aposta do projeto, previsões antigas, sensibilidade, o que o Congresso mudou | informativo das consultorias (setembro), PLDO (abril) |
 | `referencia/tesouro-bc-manual.json` | /tesouro-e-banco-central | resultado do BC e o que vai ao Tesouro | demonstrações financeiras anuais do BC (PDF) |
 | `referencia/defesa-manual.json` | /defesa | anexo 14 do RREO antes de 2023 | fixo (anos passados) |

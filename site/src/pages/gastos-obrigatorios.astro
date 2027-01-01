@@ -105,7 +105,11 @@ function calcular(d: DocGastoObrigatorio) {
   const m = d.minimo, cr = m.custo_por_real;
   const [anoMinimo, minimo] = m.valores[m.valores.length - 1];
   const previsto = m.previsto && m.previsto.ano > anoMinimo ? m.previsto : null;
-  const alta = previsto ? previsto.valor - minimo : null;
+  const minimoAntes = m.valores[m.valores.length - 2]?.[1] ?? null;
+  // O aumento do exemplo: o previsto para o ano que vem ou, com o decreto já publicado, o último.
+  const alta = previsto ? previsto.valor - minimo : minimoAntes !== null ? minimo - minimoAntes : null;
+  // O boletim do INSS é de um mês passado: o piso daquele mês é o do ano dele, não o de hoje.
+  const pisoDoBoletim = m.valores.filter(([a]) => a <= Number(p.mes.slice(0, 4))).at(-1) ?? [anoMinimo, minimo];
   const umSalario = p.um_rgps + p.um_assistenciais;
   const areasCom = AREAS.filter((a) => a.id !== "demais").map((a) => ({ nome: a.nome.toLowerCase(), valor: v(`escolha_${a.id}`) }));
   const opcoes = [...new Set([1, 50, alta ?? 100, 200])].sort((a, b) => a - b).map((reais) => {
@@ -118,7 +122,7 @@ function calcular(d: DocGastoObrigatorio) {
         : menor ? `É mais do que tudo o que o governo escolheu gastar em ${menor.nome} em ${ano}: ${biTexto(menor.valor)}.` : null;
     return {
       reais, nota, atual: reais === (alta ?? 50),
-      rotulo: `Se o mínimo subir R$ ${nf0.format(reais)}${reais === alta && previsto ? `, como prevê o projeto de orçamento de ${previsto.ano}` : ""}, o gasto federal cresce`,
+      rotulo: `Se o mínimo subir R$ ${nf0.format(reais)}${reais !== alta ? "" : previsto ? `, como prevê o projeto de orçamento de ${previsto.ano}` : `, como subiu em ${anoMinimo}`}, o gasto federal cresce`,
       valor: `R$ ${nf1.format(custo)} bi por ano`,
     };
   });
@@ -153,9 +157,9 @@ function calcular(d: DocGastoObrigatorio) {
     emDez: Math.round((10 * fx.um) / p.beneficios), cobertura, coberturaHoje: cobertura[cobertura.length - 1],
     serieBpc, serieTodos, antesBpc, pibPessoal: pibDe("pessoal"), pibInss: pibDe("inss"), soEleEncolheu,
     aumento, deltaInss: inss - v("inss", antes), subiram, cairam,
-    m, cr, anoMinimo, minimo, previsto, alta, umSalario, opcoes, cadaReal, degraus,
+    m, cr, anoMinimo, minimo, minimoAntes, pisoDoBoletim, mediaAntes: p.valor / p.beneficios, previsto, alta, umSalario, opcoes, cadaReal, degraus,
     anosEscolha, anosTabela, tabela, areas, comMinimo, emendas,
-    teto: docRegra?.regra.teto ?? m.regra.teto, v,
+    teto: docRegra?.regra.teto ?? m.regra.teto, freio: docRegra?.regra.freio ?? null, bf: d.regras.bolsa_familia ?? null, v,
   };
 }
 
@@ -229,7 +233,7 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
                     <tbody>
                       <tr><td>Quem define o valor</td><td>A lei: quantas pessoas têm direito, vezes quanto cada uma recebe</td><td>O orçamento de cada ano</td></tr>
                       <tr><td>Se o dinheiro não der</td><td>É pago do mesmo jeito</td><td>Pode ser segurado ou cortado</td></tr>
-                      <tr><td>Para mudar</td><td>Só mudando a lei ou a Constituição</td><td>Basta mudar o orçamento</td></tr>
+                      <tr><td>Para mudar</td><td>Quase sempre, só mudando a lei ou a Constituição</td><td>Basta mudar o orçamento</td></tr>
                       <tr><td>Exemplos</td><td>Aposentadoria, salário de servidor, BPC, Bolsa Família</td><td>Obra, bolsa de pesquisa, compra de equipamento</td></tr>
                     </tbody>
                   </table>
@@ -313,7 +317,8 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
                   Em {mesDe(k.p.mes)} o INSS pagou {mi(k.p.beneficios)} de benefícios: {mi(k.p.rgps)} de aposentadorias, pensões e auxílios e{" "}
                   {mi(k.p.assistenciais)} de BPC, que é pago pelo INSS mas não exige contribuição.
                 </p>
-                <p>O valor médio foi de R$ {nf0.format(k.p.valor_medio)} por mês. A maioria recebe menos que isso: {mi(k.fx.um)} de benefícios valem exatamente um salário mínimo, R$ {nf0.format(k.minimo)}.</p>
+                <p>O valor médio foi de R$ {nf0.format(k.p.valor_medio)} por mês, já com os descontos, como o imposto de renda. Antes deles, foi de R$ {nf0.format(k.mediaAntes)}.</p>
+                <p>A maioria recebe menos que isso: {mi(k.fx.um)} de benefícios valem exatamente um salário mínimo, que era de R$ {nf0.format(k.pisoDoBoletim[1])} em {k.pisoDoBoletim[0]}.</p>
                 <p>No campo, quase todos: de cada 100 benefícios rurais, {Math.round((100 * k.p.rurais_um) / k.p.rurais)} valem um salário mínimo.</p>
                 <p>Benefício alto é raro. Só {Math.round((100 * k.fx.mais_de_tres) / k.p.beneficios)} de cada 100 passam de três salários mínimos.</p>
                 <p class="menor">Uma pessoa pode receber mais de um benefício, como aposentadoria e pensão. Por isso o número de benefícios é maior que o de pessoas.</p>
@@ -332,9 +337,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
                     <li><i class="l-cl"></i>De um a dois: {k.quadros.ateDois}</li>
                     <li><i class="l-am"></i>Mais de dois: {k.quadros.mais}</li>
                   </ul>
-                  <div class="par"><span>Valor médio de um benefício</span><strong class="num">R$ {nf0.format(k.p.valor_medio)}</strong></div>
-                  <div class="par"><span>Salário mínimo em {k.anoMinimo}</span><strong class="num">R$ {nf0.format(k.minimo)}</strong></div>
-                  <div class="par"><span>De cada R$ 100 pagos, quanto vai para benefícios de um salário mínimo</span><strong class="num">R$ {nf0.format((100 * k.p.valor_um) / k.p.valor)}</strong></div>
+                  <div class="par"><span>Valor médio de um benefício, já com os descontos</span><strong class="num">R$ {nf0.format(k.p.valor_medio)}</strong></div>
+                  <div class="par"><span>Valor médio antes dos descontos</span><strong class="num">R$ {nf0.format(k.mediaAntes)}</strong></div>
+                  <div class="par"><span>Salário mínimo em {k.pisoDoBoletim[0]}</span><strong class="num">R$ {nf0.format(k.pisoDoBoletim[1])}</strong></div>
+                  <div class="par"><span>De cada R$ 100, antes dos descontos, quanto vai para benefícios de um salário mínimo</span><strong class="num">R$ {nf0.format((100 * k.p.valor_um) / k.p.valor)}</strong></div>
                 </div>
               </div>
             </div>
@@ -528,6 +534,9 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
                 {k.previsto && k.alta && (
                   <p>O projeto de orçamento de {k.previsto.ano} prevê o mínimo em R$ {nf0.format(k.previsto.valor)}, R$ {nf0.format(k.alta)} acima do de hoje. O custo fica perto de R$ {nf0.format((k.alta * k.cr.despesa) / 1000)} bilhões.</p>
                 )}
+                {!k.previsto && k.alta && k.minimoAntes !== null && (
+                  <p>Em {k.anoMinimo}, o mínimo passou de R$ {nf0.format(k.minimoAntes)} para R$ {nf0.format(k.minimo)}: R$ {nf0.format(k.alta)} a mais. O custo fica perto de R$ {nf0.format((k.alta * k.cr.despesa) / 1000)} bilhões por ano.</p>
+                )}
                 <p class="menor">O aumento do mínimo também melhora a renda de quem recebe. A conta aqui é só a do gasto federal.</p>
               </div>
               <div class="gr">
@@ -608,7 +617,7 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
             </div>
             <div class="q-c">
               <div class="tx">
-                <p>Fica <strong>espremido</strong>. O limite de gasto cresce no máximo {nf1.format(k.teto)}% acima da inflação por ano. Quando o obrigatório cresce mais que isso, o espaço sai do que o governo escolhe.</p>
+                <p>Fica <strong>espremido</strong>. O limite de gasto cresce no máximo {nf1.format(k.teto)}% acima da inflação por ano{k.freio && <>, ou {nf1.format(k.freio.teto)}% quando a dívida sobe</>}. Quando o obrigatório cresce mais que isso, o espaço sai do que o governo escolhe.</p>
                 <p>A regra fiscal põe um limite para o gasto total. Dentro dele cabem o obrigatório e o que o governo escolhe. Se o primeiro cresce mais rápido que o limite, o segundo tem de encolher.</p>
                 {k.anosEscolha.some((x) => x.ano === 2014) && (
                   <p>Já vem acontecendo. Em 2014, de cada R$ 100 gastos, o governo escolhia {rs(Math.round((k.anosEscolha.find((x) => x.ano === 2014)?.cem ?? 0) * 10) / 10)}. Em {k.ano}, {rs(k.cEscolha)}.</p>
@@ -657,8 +666,14 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
             </div>
             <div class="q-c">
               <div class="tx">
-                <p>O <strong>Congresso</strong>, mudando a lei ou a Constituição. O governo sozinho não pode, e o orçamento do ano também não.</p>
-                <p>Como o gasto nasce de uma lei, só outra lei muda. O governo pode propor, mas quem aprova são deputados e senadores.</p>
+                <p>O <strong>Congresso</strong>, mudando a lei ou a Constituição. O orçamento do ano não pode. O governo sozinho só muda o que a lei deixa.</p>
+                <p>Como o gasto nasce de uma lei, quase sempre só outra lei muda. O governo pode propor, mas quem aprova são deputados e senadores.</p>
+                {k.bf && (
+                  <p>
+                    O Bolsa Família é uma exceção: a <a href={k.bf.lei_url}>lei</a> deixa o governo aumentar o valor por decreto, mas não diminuir. Foi assim em {mesDe(k.bf.data)}, quando o mínimo por família
+                    passou de R$ {nf0.format(k.bf.por_familia[0])} para <a href={k.bf.decreto_url}>R$ {nf0.format(k.bf.por_familia[1])}</a>.
+                  </p>
+                )}
                 <p>O que está na Constituição é mais difícil de mudar: precisa de três de cada cinco votos, em duas votações, na Câmara e no Senado.</p>
                 <p>E mudança em benefício quase sempre vale para a frente. Quem já recebe continua recebendo. Por isso o efeito no gasto demora anos para aparecer.</p>
               </div>
@@ -674,9 +689,16 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
                       </tr>
                       <tr>
                         <td>Lei</td>
-                        <td>O reajuste do salário mínimo, o valor do Bolsa Família, as regras do seguro-desemprego e do acesso ao BPC, os salários dos servidores</td>
+                        <td>O reajuste do salário mínimo, quem recebe o Bolsa Família, as regras do seguro-desemprego e do acesso ao BPC, os salários dos servidores</td>
                         <td>A maioria dos votos de quem está na sessão, na Câmara e no Senado</td>
                       </tr>
+                      {k.bf && (
+                        <tr>
+                          <td>Decreto, quando a lei deixa</td>
+                          <td>O valor do Bolsa Família, que pode subir mas não cair</td>
+                          <td>A assinatura do presidente, se couber no orçamento</td>
+                        </tr>
+                      )}
                       <tr>
                         <td>Orçamento do ano</td>
                         <td>Obras, custeio, bolsas, compras: o que o governo escolhe</td>
@@ -800,7 +822,7 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
             <li>
               As regras: a <a href={k.doc.regras.constituicao_url}>Constituição</a> (artigos 60, 198, 201, 203, 212 e 239), a <a href={k.m.regra.lei_url}>{k.m.regra.lei}</a> (o reajuste do salário mínimo),
               a <a href={k.m.regra.limite_url}>{k.m.regra.limite}</a> (o limite do reajuste e o cadastro do BPC), a <a href={k.doc.regras.bpc_url}>{k.doc.regras.bpc}</a> (o BPC),
-              a <a href={k.doc.regras.reforma_url}>{k.doc.regras.reforma}</a> (a reforma da Previdência) e o <a href={k.m.decreto_url}>{k.m.decreto}</a> (o salário mínimo de {k.anoMinimo}).
+              a <a href={k.doc.regras.reforma_url}>{k.doc.regras.reforma}</a> (a reforma da Previdência){k.bf && <>, a <a href={k.bf.lei_url}>{k.bf.lei}</a> e o <a href={k.bf.decreto_url}>{k.bf.decreto}</a> (o Bolsa Família)</>} e o <a href={k.m.decreto_url}>{k.m.decreto}</a> (o salário mínimo de {k.anoMinimo}).
             </li>
             {k.emendas && <li>Controladoria-Geral da União, Portal da Transparência: as emendas pagas em {k.ano}, como na <a href="/emendas">página das emendas</a>.</li>}
           </ul>
@@ -815,7 +837,7 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
 </Base>
 
 <script is:inline>
-  // A conta do "e se": cada botão mostra o painel do seu aumento. Sem JavaScript, fica a conta do aumento previsto.
+  // A conta do "e se": cada botão mostra o painel do seu aumento. Sem JavaScript, fica a conta do aumento previsto ou do último.
   (() => {
     const el = document.getElementById("e-se-minimo");
     if (!el) return;

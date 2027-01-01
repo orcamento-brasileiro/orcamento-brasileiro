@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 
 from orcamento_pipeline import analise_trava_beneficios as at
@@ -20,11 +21,30 @@ class Contas(unittest.TestCase):
         self.assertEqual(at.anos_com_trava(res, 2), [2027, 2029])
 
     def test_lei_de_2026_so_tem_trava_na_leitura_1(self):
-        ins = {"leis_2026": {"lista": [{"data": "2026-02-13", "renuncia": 800}, {"data": "2027-01-05", "renuncia": 10}]}}
-        a, b = at.leis_2026(ins, "2026-01-30", [2026], [2027])
+        a, b = at.marcar([{"data": "2026-02-13"}, {"data": "2027-01-05"}], "2026-01-30", [2026], [2027])
         self.assertTrue(a["depois_da_divulgacao"] and a["com_trava_leitura_1"])
         self.assertFalse(a["com_trava_leitura_2"])
         self.assertTrue(b["com_trava_leitura_1"] is False and b["com_trava_leitura_2"])
+
+    def test_contagem_separa_a_lista_do_governo_da_nossa(self):
+        lei = lambda norma, cita, um: {"norma": norma, "cita_6a": cita, "com_trava_leitura_1": um, "com_trava_leitura_2": not um}  # noqa: E731
+        n = at.contar([lei("A", False, True)], [lei("B", True, True), lei("C", False, False)])
+        self.assertEqual((n["total"], n["governo"], n["nossas"]), (3, 1, 2))
+        self.assertEqual(n["falam_da_trava"], ["B"])
+        self.assertEqual((n["com_trava_leitura_1"], n["com_trava_leitura_2"]), (2, 1))
+
+    def test_as_leis_da_nossa_lista(self):
+        ins = json.loads(at.INSUMOS.read_text(encoding="utf-8"))
+        nossas, governo = ins["leis_2026_nossa"]["lista"], ins["leis_2026"]["lista"]
+        datas = [l["data"] for l in nossas]
+        self.assertEqual(datas, sorted(datas))
+        # Só as de 2026 que saíram depois de o Banco Central divulgar o déficit, sem repetir a lista do governo.
+        self.assertTrue(all(ins["banco_central"]["divulgado_em"] < d <= ins["leis_2026_nossa"]["ate"] for d in datas))
+        self.assertEqual(len({l["norma"] for l in nossas + governo}), len(nossas) + len(governo))
+        for l in nossas:
+            self.assertIn(l["como"], ("concede", "amplia", "prorroga"))
+            # Quem fala da trava traz o trecho da lei que fala.
+            self.assertEqual(l["cita_6a"], "art. 6º-A" in l.get("texto", ""), l["norma"])
 
     def test_exemplo_de_100_reais(self):
         lei = {"aliquota_cheia": [1.65, 7.6], "aliquota_antes": [1.52, 7.0], "aliquota_depois": [0.62, 2.83]}

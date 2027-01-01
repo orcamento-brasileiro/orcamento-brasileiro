@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-16",
+ "atualizado_em": "2027-01-01",
  "nota": "Valores em R$ milhões, salvo quando o nome diz outra coisa. Cada bloco traz a fonte oficial.",
  "lei": {
   "norma": "Lei Complementar 200/2023, art. 6º-A, incluído pela Lei Complementar 211/2024",
@@ -19,6 +19,21 @@
   "fonte": "Consultorias de Orçamento da Câmara e do Senado, Informativo do PLOA 2027, setembro de 2026, item 8.1",
   "url": "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ploainformativo2027.pdf",
   "frase": "Tendo o Banco Central do Brasil divulgado a ocorrência de déficit primário do governo central em 2025, aplicam-se ao PLOA 2027 as vedações do art. 6º-A da Lei Complementar nº 200/2023, as quais permanecem até a constatação de superávit primário anual."
+ },
+ "diretrizes": {
+  "nota": "As leis de diretrizes do orçamento de 2026 e de 2027. A de 2027 cita o art. 6º-A no art. 11 (pede um quadro que mostre o cumprimento) e no art. 139 (limita o gasto com pessoal). A de 2026 não cita.",
+  "de_2026": {
+   "norma": "Lei 15.321/2025",
+   "data": "2025-12-31",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15321.htm",
+   "cita_6a": false
+  },
+  "de_2027": {
+   "norma": "Lei 15.623/2026",
+   "data": "2026-12-31",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15623.htm",
+   "cita_6a": true
+  }
  },
  "leis_2026": {
   "fonte": "Ministério do Planejamento, projeto de lei de diretrizes de 2027, Anexo IV.16 (Desonerações instituídas em 2026, até abril)",
@@ -52,35 +67,169 @@
   ],
   "decretos": "A mesma lista traz quatro decretos que baixam PIS e Cofins de diesel, biodiesel e querosene de aviação. Decreto não é lei: o art. 6º-A não fala deles."
  },
- "projetos": {
-  "nota": "Projetos de lei que dão, ampliam ou prorrogam benefício de imposto e que já passaram pela Câmara. Cada um tem um pull request no repositório legislacao-tributaria-em-lean, com as contas em Lean.",
+ "leis_2026_nossa": {
+  "nota": "Nossa leitura, não é lista oficial. Procuramos palavras de imposto e de benefício no texto de todas as leis federais de 2026 (procurar_leis.py) e lemos as que tinham. Entram as que saíram depois de o Banco Central divulgar o déficit de 2025, não estão na lista do governo e dão, aumentam ou esticam benefício de imposto federal.",
+  "indice": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/_leis2026.htm",
+  "lidas": {
+   "comuns": 302,
+   "complementares": 19
+  },
+  "ate": "2026-12-31",
   "lista": [
    {
-    "nome": "PL 5.742/2026",
-    "o_que": "isenta de impostos federais a FIFA, a CBF, as seleções e quem trabalha na Copa do Mundo Feminina de 2027",
+    "norma": "Lei 15.394/2026",
+    "data": "2026-04-22",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15394.htm",
     "como": "concede",
-    "situacao": "aprovado na Câmara; no Senado desde 15/12/2026",
+    "cita_6a": false,
+    "o_que": "tira o PIS e a Cofins da venda de sucata e material reciclável para a indústria e deixa quem compra descontar esses impostos"
+   },
+   {
+    "norma": "Lei Complementar 235/2026",
+    "data": "2026-08-27",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp235.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "dá crédito para pagar imposto a fábricas de fertilizantes, de até R$ 1 bilhão por ano, de 2027 a 2031 (art. 7º)"
+   },
+   {
+    "norma": "Lei 15.502/2026",
+    "data": "2026-09-10",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15502.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "zera o imposto de importação de remédio sem similar no Brasil que a pessoa compra no exterior para tratar doença rara ou negligenciada, e deixa o ministro da Fazenda zerar o das compras de até US$ 50"
+   },
+   {
+    "norma": "Lei 15.504/2026",
+    "data": "2026-09-15",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15504.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "tira PIS, Cofins, IPI e imposto de importação dos equipamentos de datacenters que cumprirem as condições da lei (Redata)"
+   },
+   {
+    "norma": "Lei 15.506/2026",
+    "data": "2026-09-16",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15506.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "dá crédito para pagar imposto a empresas que processam minerais críticos, de até R$ 1 bilhão por ano, de 2030 a 2034, e isenta os fundos do setor"
+   },
+   {
+    "norma": "Lei 15.513/2026",
+    "data": "2026-09-22",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15513.htm",
+    "como": "prorroga",
+    "cita_6a": false,
+    "o_que": "estica até 2031 o desconto no imposto de renda das empresas que doam para projetos de tratamento de câncer e de apoio a pessoas com deficiência (Pronon e Pronas)"
+   },
+   {
+    "norma": "Lei 15.525/2026",
+    "data": "2026-09-28",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15525.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "baixa de 15% para 9% a CSLL das resseguradoras, que fazem o seguro das seguradoras, e tira delas o adicional do imposto de renda"
+   },
+   {
+    "norma": "Lei Complementar 238/2026",
+    "data": "2026-10-21",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp238.htm",
+    "como": "amplia",
+    "cita_6a": false,
+    "o_que": "aumenta quanto o microempreendedor (MEI) pode vender por ano e continuar pagando o valor fixo de imposto: de R$ 81 mil para R$ 110 mil em 2027 e R$ 140 mil depois"
+   },
+   {
+    "norma": "Lei Complementar 242/2026",
+    "data": "2026-12-18",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp242.htm",
+    "como": "amplia",
+    "cita_6a": false,
+    "o_que": "aumenta o crédito de quem compra reciclável de catadores e o desconto das companhias aéreas com voos regionais, e muda benefícios da cultura, do audiovisual, do esporte e das parcerias do SUS",
+    "era": "PLP 321/2026",
+    "renuncia_2027": 1540,
+    "quem_diz": "o relator na Câmara, só para as partes da cultura (R$ 700 milhões), do audiovisual (R$ 100 milhões), do esporte (R$ 240 milhões) e das parcerias do SUS (R$ 500 milhões)",
+    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/12"
+   },
+   {
+    "norma": "Lei 15.599/2026",
+    "data": "2026-12-28",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15599.htm",
+    "como": "prorroga",
+    "cita_6a": false,
+    "o_que": "estica até 8 de janeiro de 2027 a isenção da contribuição sobre o frete de navio (AFRMM) para carga que sai do Norte ou do Nordeste ou vai para lá"
+   },
+   {
+    "norma": "Lei 15.601/2026",
+    "data": "2026-12-28",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15601.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "baixa de 20% para 10% a contribuição à Previdência que a empresa paga no contrato de primeiro emprego de quem tem de 18 a 29 anos"
+   },
+   {
+    "norma": "Lei Complementar 240/2026",
+    "data": "2026-12-28",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp240.htm",
+    "como": "prorroga",
+    "cita_6a": true,
+    "data_nota": "A lei é de 4 de dezembro. O trecho do benefício tinha sido vetado; o Congresso derrubou o veto e ele foi promulgado em 28 de dezembro.",
+    "veto": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/msg/vep/vep-934-26.htm",
+    "texto": "Não se aplicam à prorrogação do benefício tributário prevista nesta Lei Complementar nem aos atos do Poder Executivo dela decorrentes as disposições do inciso I do caput do art. 6º-A [...] da Lei Complementar nº 200",
+    "o_que": "estica até 2031 o desconto que empresas de telefonia e internet têm na contribuição ao Fust, o fundo de telecomunicações, quando fazem projetos aprovados por ele"
+   },
+   {
+    "norma": "Lei 15.621/2026",
+    "data": "2026-12-29",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15621.htm",
+    "como": "concede",
+    "cita_6a": false,
+    "o_que": "isenta de impostos federais a FIFA, a CBF, as seleções e quem trabalha na Copa do Mundo Feminina de 2027",
+    "era": "PL 5.742/2026",
     "renuncia_2027": 72.45,
-    "quem_diz": "Ministério da Fazenda, exposição de motivos 1.982/2026 (R$ 69,67 milhões em tributos da Receita mais R$ 2,78 milhões de outros órgãos)",
+    "quem_diz": "o Ministério da Fazenda, na exposição de motivos 1.982/2026 (R$ 69,67 milhões em tributos da Receita mais R$ 2,78 milhões de outros órgãos)",
     "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/6"
    },
+   {
+    "norma": "Lei Complementar 243/2026",
+    "data": "2026-12-30",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp243.htm",
+    "como": "prorroga",
+    "cita_6a": true,
+    "texto": "Não se aplica a esta Lei Complementar e aos atos do Poder Executivo dela decorrentes: [...] II – o disposto no art. 6º-A da Lei Complementar nº 200",
+    "o_que": "estica até 8 de janeiro de 2032 a isenção da contribuição sobre o frete de navio (AFRMM) no transporte pela costa, por rios e por lagos, para carga que sai do Norte ou do Nordeste ou vai para lá"
+   }
+  ],
+  "fora": [
+   ["Lei 15.588", "tira mais benefício do que dá; está em projetos.ao_contrario"],
+   ["Lei 15.616", "cria uma contribuição nova, do streaming, já com desconto"],
+   ["Lei 15.574", "só esclarece de que ano é a calamidade que conta no imposto rural (ITR)"],
+   ["Lei 15.371", "aumenta a licença-paternidade; o incentivo às empresas já existia"],
+   ["Lei 15.427", "diz com outras palavras que a venda de jogador não entra na conta do imposto dos clubes-empresa nos cinco primeiros anos; já era assim desde 2021"],
+   ["Lei 15.486", "diz como ler uma regra sobre dívidas de entidades filantrópicas"],
+   ["Lei 15.496", "o programa dos fertilizantes (Profert), sem o benefício de imposto, que está na LC 235"],
+   ["Lei 15.577", "deixa manter, na dívida renegociada, um crédito de imposto que já existia"],
+   ["LC 232", "trata do ISS, que é dos municípios"],
+   ["LC 229 e LC 237", "livram projetos de outras regras fiscais; não dão benefício por conta própria"],
+   ["LC 225, LC 226 e LC 227", "saíram em janeiro, antes de o Banco Central divulgar o déficit"],
+   ["Medidas provisórias e decretos", "a trava fala de lei"]
+  ]
+ },
+ "projetos": {
+  "nota": "O projeto de lei de benefício de imposto que já passou pelas duas Casas e espera a sanção. Em dezembro eram três: o PL 5.742/2026 virou a Lei 15.621, e o PLP 321/2026, a Lei Complementar 242 (em leis_2026_nossa). O texto final e os pareceres do Senado (24/2026 da Comissão de Meio Ambiente e 276/2026 do Plenário) não citam o art. 6º-A.",
+  "lista": [
    {
     "nome": "PL 1.361/2025",
     "o_que": "tira o prazo final do incentivo à reciclagem (acabaria em 31/12/2026) e sobe o limite de desconto das empresas de 1% para 4% do imposto de renda",
     "como": "amplia e prorroga",
-    "situacao": "aprovado na Câmara (8/7/2026) e no Senado (15/12/2026); vai à sanção",
+    "situacao": "aprovado na Câmara (8/7/2026) e no Senado (15/12/2026); na Presidência desde 18/12/2026, à espera da sanção",
     "renuncia_2027": null,
     "quem_diz": "nenhum órgão publicou estimativa; o relator na Câmara diz que as empresas e pessoas puseram R$ 63 milhões em 2025",
-    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/8"
-   },
-   {
-    "nome": "PLP 321/2026",
-    "o_que": "aumenta o crédito de quem compra reciclável de catadores e muda benefícios da cultura, do audiovisual, do esporte e das parcerias do SUS",
-    "como": "amplia",
-    "situacao": "aprovado na Câmara em 15/12/2026; vai ao Senado",
-    "renuncia_2027": 1540,
-    "quem_diz": "o relator, para as partes da cultura (R$ 700 milhões), do audiovisual (R$ 100 milhões), do esporte (R$ 240 milhões) e das parcerias do SUS (R$ 500 milhões); sem estimativa para a parte dos catadores",
-    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/12"
+    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/8",
+    "recebido_em": "2026-12-18",
+    "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/175223",
+    "conferido_em": "2027-01-01"
    }
   ],
   "ao_contrario": {

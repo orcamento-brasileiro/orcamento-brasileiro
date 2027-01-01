@@ -28,6 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 import duckdb
 
 from . import cidades as c
+from .emendas_mapa import SEM_NUMERO
 from .explorador_emendas import NAO_LIBERADO
 from .fichas_emendas import slug
 
@@ -220,8 +221,9 @@ def gerar(pagamentos: str, textos: str, ano_contas: int, so: str | None = None) 
     desde = (ano - 1) * 100 + ultimo % 100
     con.execute(f"CREATE TABLE r AS SELECT * FROM p WHERE ano * 100 + mes > {desde}")
     # O plano de emenda Pix que o governo não liberou não é o destino do dinheiro que chegou (explorador_emendas.situacao_do_plano).
+    # Pagamento sem o número da emenda não ganha objeto: seria o de qualquer convênio sem número de quem tem o mesmo nome.
     con.execute(f"""CREATE TABLE t AS SELECT emenda, codigo, beneficiario, objeto FROM read_parquet('{textos}')
-                    WHERE emenda IN (SELECT emenda FROM r) AND situacao <> '{NAO_LIBERADO}'""")
+                    WHERE emenda IN (SELECT emenda FROM r) AND emenda <> '{SEM_NUMERO}' AND situacao <> '{NAO_LIBERADO}'""")
 
     pedidos: dict[tuple[str, str], list[str]] = defaultdict(list)
     for emenda, codigo, nome, objeto in con.execute("SELECT DISTINCT emenda, codigo, beneficiario, objeto FROM t ORDER BY ALL").fetchall():

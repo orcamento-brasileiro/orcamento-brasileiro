@@ -47,6 +47,7 @@ from . import contatos
 from . import fichas_emendas
 from . import fns
 from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
+from .emendas import emendas_por_codigo
 from .nomes_ibge import nomes_ibge
 from .rfb import casador
 
@@ -290,7 +291,7 @@ def main() -> None:
         return
 
     z = zipfile.ZipFile(ZIP)
-    principal = {r["Código da Emenda"]: r for r in linhas(z, "EmendasParlamentares.csv")}
+    principal = emendas_por_codigo(z)   # o pagamento e o convênio sem código ficam sem a área, o ano, o autor e o lugar
     ibge_de = casador()
     oficiais = nomes_ibge()
     ano_fechado = ultimo_ano_fechado({int(a) for r in linhas(z, "EmendasParlamentares_PorFavorecido.csv")

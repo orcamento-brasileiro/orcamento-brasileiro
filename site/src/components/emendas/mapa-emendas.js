@@ -1200,13 +1200,13 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
   /** A frase embaixo do total: a área que levou mais, em cada R$ 100. */
   function fraseDaArea(ls) {
     const total = d3.sum(ls, (l) => l[5]); if (!(total > 0)) return "";
-    const [area, v] = [...d3.rollup(ls, (g) => d3.sum(g, (l) => l[5]), (l) => l[7])].sort((a, b) => b[1] - a[1])[0];
+    const [area, v] = [...d3.rollup(ls, (g) => d3.sum(g, (l) => l[5]), (l) => l[7] ?? "")].sort((a, b) => b[1] - a[1])[0];
     if (ESTADUAL && ["Não informado", "Outros"].includes(area)) return "";   // não diz nada a quem lê
     const n = Math.round((100 * v) / total);
     const PARA = { "Saúde": "para a saúde", "Encargos especiais": "por repasse direto, sem área definida", "Transferência especial": "por repasse direto (Pix), sem área definida", "Múltiplo": "para emendas de várias áreas",
       "Educação": "para a educação", "Agricultura": "para a agricultura", "Assistência social": "para a assistência social", "Segurança pública": "para a segurança",
-      "Cultura": "para a cultura", "Defesa nacional": "para a defesa", "Transporte": "para o transporte" };
-    const para = PARA[area] ?? `para ${(AREAS[area]?.[0] ?? area ?? "áreas não informadas").toLowerCase()}`;
+      "Cultura": "para a cultura", "Defesa nacional": "para a defesa", "Transporte": "para o transporte", "": "para emendas sem área informada" };
+    const para = PARA[area] ?? `para ${(AREAS[area]?.[0] ?? area).toLowerCase()}`;
     return n >= 100 ? `${v === total ? "Tudo" : "Quase tudo"} foi ${para}.` : `De cada R$ 100, R$ ${n} foram ${para}.`;
   }
 

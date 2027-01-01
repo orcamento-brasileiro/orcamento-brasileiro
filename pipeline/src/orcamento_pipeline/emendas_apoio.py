@@ -151,7 +151,7 @@ ACOES = {
 # Sem o código da ação (o pagamento não está na lista, ou a CGU não informou), vale a área do orçamento.
 AREAS = {"Encargos especiais": "Outras despesas", "Múltiplo": "Várias áreas", "Desporto e lazer": "Esporte e lazer", "Urbanismo": "Ruas, praças e obras",
          "Organização agrária": "Reforma agrária", "Comércio e serviços": "Comércio, serviços e turismo", "Gestão ambiental": "Meio ambiente"}
-SEM_ACAO = "Área não informada"
+SEM_ACAO = e.SEM_AREA
 EMPRESA = "*"                                              # no lugar do nome da entidade, no item da cidade
 DE_EMPRESA = " (pago a uma empresa com sede lá)"           # depois do uso, na linha do político
 
@@ -286,7 +286,7 @@ def ler_pagamentos():
     sem_numero = defaultdict(float)
     ultimo = ""
     with zipfile.ZipFile(ZIP) as z:
-        area = {r["Código da Emenda"]: r["Nome Função"] for r in e.linhas(z, "EmendasParlamentares.csv")}
+        area = {codigo: r["Nome Função"] for codigo, r in e.emendas_por_codigo(z).items()}
         for i, r in enumerate(e.linhas(z, "EmendasParlamentares_PorFavorecido.csv")):
             am, tipo = r["Ano/Mês"].strip(), r["Tipo de Emenda"]
             if not am[:4].isdigit() or not ("Comiss" in tipo or "Bancada" in tipo):

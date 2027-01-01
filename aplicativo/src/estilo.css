@@ -715,6 +715,54 @@ a.fora { align-self: flex-start; }
 .texto-pronto p + p { margin-top: 12px; }
 .perguntas li > div { padding: 13px 0; }
 
+/* ---- a conversa (desligada) ---- */
+.pergunte { display: flex; align-items: center; min-height: 58px; margin-top: 14px; padding: 6px 18px; border: 1.5px solid var(--borda); border-radius: 30px; font-size: 18px; line-height: 1.2; color: var(--cinza); text-decoration: none; }
+.conversa { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 10px var(--lado) 0; }
+.conversa header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado); background: #fff; }
+.conversa header h1 { margin: 0; font-size: 19px; line-height: 1.2; }
+.fechar { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--suave); }
+.falas { flex: 1; display: flex; flex-direction: column; padding-bottom: 14px; }
+.o-que { margin: 14px 0 0; font-size: 30px; line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
+.exemplos { margin-top: 18px; }
+.exemplos li + li { margin-top: 10px; }
+.exemplos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--suave); font-size: 18px; line-height: 1.2; font-weight: 600; text-align: left; }
+.exemplos .desenho { flex: none; width: 32px; height: 32px; }
+.exemplos span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.exemplos + .nota { margin-top: auto; padding-top: 18px; }
+.minha { align-self: flex-end; max-width: 88%; margin-top: 18px; padding: 11px 16px; border-radius: 18px 18px 4px 18px; background: var(--suave); font-size: 18px; line-height: 1.25; overflow-wrap: break-word; scroll-margin-top: 70px; }
+.dela p { margin-top: 14px; font-size: 20px; line-height: 1.38; overflow-wrap: break-word; }
+.cartao-da-conversa { display: block; margin-top: 16px; padding: 14px 16px 4px; border: 1.5px solid var(--risco); border-radius: 18px; text-decoration: none; }
+.cartao-da-conversa .grande { margin: 0; }
+.cartao-da-conversa .cem { margin: 10px 0 12px; }
+.cartao-da-conversa .cem i { background: var(--cor); }
+.cartao-da-conversa .abrir { display: flex; align-items: center; gap: 10px; min-height: 56px; border-top: 1px solid var(--risco); font-size: 17px; line-height: 1.2; }
+.abrir .desenho { flex: none; width: 28px; height: 28px; }
+.abrir b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: break-word; }
+.da-resposta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 8px; }
+.da-resposta > * { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 2px; border: 0; background: none; font-size: 17px; font-weight: 600; text-decoration: none; }
+.conversa .dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.conversa .dois > :only-child { grid-column: 1 / -1; }
+.conversa .dois > * { min-height: 56px; margin: 0; padding: 6px 10px; }
+.parada { margin: 22px 0; }
+.parada h2 { margin-top: 10px; font-size: 26px; line-height: 1.12; }
+.parada .botao { margin-top: 18px; }
+.pe-da-conversa { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado) 14px; background: #fff; }
+.pe-da-conversa .contorno { margin: 0; }
+.conversa form { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 18px; border: 1.5px solid var(--borda); border-radius: 30px; }
+.conversa form:focus-within { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.conversa input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: none; font-size: 18px; text-overflow: ellipsis; }
+.conversa input::placeholder { color: var(--cinza); opacity: 1; }
+.conversa form button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--tinta); color: #fff; }
+.conversa form button:disabled { background: #b9b3a6; }
+.o-que-vai { margin: 14px 0 0; }
+.o-que-vai div { padding: 13px 0; }
+.o-que-vai div + div { border-top: 1px solid var(--risco); }
+.o-que-vai dt { font-size: 19px; line-height: 1.2; font-weight: 600; }
+.o-que-vai dd { margin: 3px 0 0; font-size: 18px; line-height: 1.3; }
+.conversa .perguntas { padding: 0; margin-top: 14px; }
+.conversa .perguntas button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 8px 0; border: 0; background: none; text-align: left; }
+.conversa .perguntas button b { flex: 1; }
+
 /* a imagem de "Mandar para alguém" é desenhada a partir desta folha, fora da tela (mandar.js) */
 .retrato { position: fixed; left: -9999px; top: 0; display: flex; flex-direction: column; background: #fff; font-variant-numeric: normal; }
 .retrato *, .retrato { view-transition-name: none !important; font-variant-numeric: normal !important; }

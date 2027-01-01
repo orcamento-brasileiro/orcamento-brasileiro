@@ -9,6 +9,7 @@ import { bandeira, desenhoDoAssunto, mapinha } from "./desenhos.js";
 import { deUf, emUf, paraUf } from "./lugar.js";
 import { milhar, porCimaDe, sairDeCima, SETA } from "./telas.js";
 import { aCidade, deCidade, emCidade, escapar as x, UFS } from "./texto.js";
+import { LIGADO } from "./ligado.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
 const href = (onde) => x(onde.startsWith("#") ? onde : SITE + onde);
@@ -25,6 +26,7 @@ export function telaDoInicio({ marca, cidade: c, gosta }) {
     <h1 tabindex="-1">Escolha um assunto</h1>
     <p class="linha">${!c ? "Veja o que o governo federal faz com o dinheiro." : df ? "Compare Brasília e o país." : "Compare a cidade, o estado e o país."}</p>
     <div class="botoes${assuntos.length > 4 ? "" : " altos"}">${assuntos.map((a) => `<a href="${abre(a)}">${desenhoDoAssunto(a[0])}<span>${a[1]}</span></a>`).join("")}</div>
+    ${LIGADO.conversa ? `<a class="pergunte" href="#/perguntar"><span>Ou pergunte do seu jeito</span></a>` : ""}
     <h2>Ou veja um lugar inteiro</h2>
     <div class="tres-lugares${onde.some((l) => /\S{12}/.test(l.nome)) ? " longo" : ""}"><ul class="inteiros">${onde.map((l) => `<li><a href="${href(l.endereco)}">${mapinha(l.lugar, c)}${bandeira(l.lugar, c)}<span><b${menor}>${x(l.nome)}</b><small>${l.tipo}</small></span>${SETA}</a></li>`).join("")}</ul></div>
     ${c ? "" : `<a class="contorno" href="#/cidade">Escolher a minha cidade</a>`}

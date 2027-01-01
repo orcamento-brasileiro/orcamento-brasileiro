@@ -75,6 +75,9 @@ export const combinou = () => ler("combinado") === true;
 export const combinar = () => gravar("combinado", true);
 export const respondi = (id) => (ler("respostas") ?? {})[id];
 export const responder = (id, r) => gravar("respostas", { ...ler("respostas"), [id]: r });
+/** A conversa (conversa.js, desligada): se a pessoa deixou mandar as perguntas e quantas fez hoje. As perguntas não ficam guardadas. */
+export const conversou = () => ({ pode: false, dia: "", n: 0, ...ler("conversa") });
+export const guardarConversa = (c) => gravar("conversa", c);
 /** Quem preferiu começar pelo Brasil inteiro não vê a pergunta da cidade de novo. */
 export const pulou = () => ler("pulou") === true;
 export const pular = () => gravar("pulou", true);

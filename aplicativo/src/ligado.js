@@ -3,6 +3,6 @@
 // Para experimentar sem mexer aqui: VITE_LIGAR="conversa,vizinhos" numa cópia de teste. Sem isso, tudo fica desligado (teste/ligado.test.js).
 const TESTE = (import.meta.env?.VITE_LIGAR ?? "").split(",");
 export const LIGADO = {
-  conversa: TESTE.includes("conversa"),    // perguntar por escrito ou por voz (conversa.js); precisa do servidor que fala com a inteligência artificial
+  conversa: TESTE.includes("conversa"),    // perguntar por escrito (conversa.js); precisa do servidor que fala com a inteligência artificial
   vizinhos: TESTE.includes("vizinhos"),    // o mapa dos problemas apontados pelos moradores (vizinhos.js); precisa de quem guarde e confira as fotos
 };

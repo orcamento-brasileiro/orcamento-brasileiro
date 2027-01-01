@@ -5,6 +5,7 @@
 // deixa um passo no "voltar": a pessoa volta para onde estava antes do Início.
 import { CAPITULOS, lugares } from "./assuntos.js";
 import { dica, grupo, resultado } from "./busca.js";
+import { deixarPergunta } from "./ouvir.js";
 import { arquivo, gosta } from "./dados.js";
 import { bandeira, desenho, MARCA } from "./desenhos.js";
 import { guardadas } from "./guardar.js";
@@ -79,7 +80,7 @@ export function telaDoLugar(lugar, c, dentro, pop, nota = null) {
       <input class="busca lupa" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${diz}" style="--largo: ${largo}" aria-label="Procurar um assunto, uma cidade ou um político" enterkeyhint="search">
       <p class="nota" role="status"></p>
       <p class="so-leitor" role="status" id="quantos"></p>
-      ${LIGADO.conversa ? `<a class="pergunte" href="#/perguntar"><span>Ou pergunte do seu jeito</span></a>` : ""}
+      ${LIGADO.conversa && !LIGADO.ajudante ? `<a class="pergunte" href="#/perguntar"><span>Ou pergunte do seu jeito</span></a>` : ""}
       ${c || lugar.outra ? "" : `<a class="contorno" href="#/cidade">Escolher a minha cidade</a>`}
     </div>
     <div id="achados"></div>
@@ -95,13 +96,15 @@ export function achadosDe(texto, procurar, c, dados) {
   const [nome = [], ...fala] = procurar?.(texto) ?? [], outros = resultado(texto, c, dados), fim = [...nome.slice(MUITOS), ...fala.flat()], linhas = (l) => l.map((o) => linhaDoIndice(o.onde, o.nome, x(o.sub)));
   return grupo("Assuntos", linhas(nome.slice(0, MUITOS))) + outros + grupo(nome.length ? "Mais assuntos" : "Assuntos", linhas(fim));
 }
+/** O mesmo campo procura e pergunta: a primeira linha leva à conversa o que foi escrito (ajudante.js, desligado em ligado.js). */
+const perguntarIsto = (texto) => (LIGADO.ajudante && texto.length > 2 ? `<ul class="perguntas menores perguntar-isto"><li><a href="#/ajudante" data-perguntar><span><b>${x(texto)}</b><small>Perguntar isto</small></span>${SETA}</a></li></ul>` : "");
 /** `ja`: os números, quando já estão no aparelho. Com eles a busca acha os assuntos na hora, e quem volta encontra a lista inteira. */
 function ligarBusca(tela, c, lugar, numeros, ja) {
   const campo = tela.querySelector(".busca"), achados = tela.querySelector("#achados"), resto = tela.querySelector("#do-lugar-inteiro"), aviso = tela.querySelector(".cabeca .nota"), quantos = tela.querySelector("#quantos");
   const acha = ([d, p]) => d && buscaNosAssuntos(d, lugar, p);
   let relogio, dados = null, veio = false, procurar = ja && acha(ja);
   campo.oninput = () => {
-    const texto = campo.value.trim(), html = texto ? achadosDe(texto, procurar, c, dados) : "";
+    const texto = campo.value.trim(), achou = texto && achadosDe(texto, procurar, c, dados), html = !texto ? "" : / \S+ \S/.test(texto) ? perguntarIsto(texto) + achou : achou + perguntarIsto(texto);   // um nome só: o lugar antes; uma frase: a pergunta antes
     resto.hidden = !!texto;
     achados.innerHTML = html;
     achados.classList.toggle("procurando", !!texto);
@@ -113,6 +116,8 @@ function ligarBusca(tela, c, lugar, numeros, ja) {
     if (texto && document.activeElement === campo) campo.scrollIntoView({ block: "start" });   // o teclado cobre metade da tela
   };
   // O político abre no site, e a volta carrega esta tela de novo: a busca vai junto com o endereço, e volta uma vez só.
+  achados.addEventListener("click", (e) => { if (e.target.closest("[data-perguntar]")) deixarPergunta(campo.value); });
+  campo.addEventListener("keydown", (e) => { if (LIGADO.ajudante && e.key === "Enter" && campo.value.trim()) { deixarPergunta(campo.value); location.hash = "#/ajudante"; } });
   achados.addEventListener("click", (e) => { if (e.target.closest(`a[href^="${SITE}/"]`)) history.replaceState({ ...history.state, busca: campo.value }, ""); });
   const { busca: antes, ...estado } = history.state ?? {};
   if (antes) { history.replaceState(estado, ""); campo.value = antes; campo.oninput(); }

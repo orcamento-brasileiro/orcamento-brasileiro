@@ -16,7 +16,7 @@ enum Site {
     static func botao(_ url: String) -> String? {
         guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return nil }
         switch nome {
-        case "boas-vindas", "sem-rede", "de": return nil   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
+        case "boas-vindas", "sem-rede", "de", "ajudante": return nil   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
         case "mapa": return "mapa"
         case "participar", "sugerir", "apontar", "perguntar": return "participar"
         default: return "inicio"

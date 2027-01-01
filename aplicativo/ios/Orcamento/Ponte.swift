@@ -51,6 +51,23 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
             return ([String: Any](), nil)
         case "leitor":   // com o VoiceOver ou o Controle Assistivo, as perguntas não passam sozinhas
             return (["ligado": UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning], nil)
+        case "ajudante":   // o botão de perguntar, ao lado da barra, e o que este iPhone sabe fazer (desligado: ../src/ligado.js)
+            tela?.comAjudante()
+            return (["voz": tela?.voz.tem ?? false, "modelo": Modelo.estado], nil)
+        case "ouvir":
+            return (["ouvindo": await tela?.ouvir(sozinha: true) ?? false], nil)
+        case "parar":
+            tela?.voz.parar()
+            return ([String: Any](), nil)
+        case "modelo":
+            let campos = (corpo["campos"] as? [[Any]] ?? []).compactMap { c in (c.first as? String).flatMap { n in (c.last as? [String]).map { (nome: n, opcoes: $0) } } }
+            do { return (try await Modelo.responder(instrucoes: corpo["instrucoes"] as? String ?? "", pedido: corpo["texto"] as? String ?? "", campos: campos), nil) } catch { return (["erro": "\(error)"], nil) }
+        #if DEBUG
+        case "gravar":   // só na cópia de teste: o resultado de uma medida, para buscar pelo cabo
+            let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            try? (corpo["texto"] as? String ?? "").write(to: pasta.appendingPathComponent("medida.json"), atomically: true, encoding: .utf8)
+            return ([String: Any](), nil)
+        #endif
         case "onde":
             return (await lugar.achar(), nil)
         case "posicao":

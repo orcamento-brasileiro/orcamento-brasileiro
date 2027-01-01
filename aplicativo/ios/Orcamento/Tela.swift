@@ -29,6 +29,11 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     var pronta = false
     /// A tela do aplicativo que está aberta é a das perguntas, que tem as ações dela no lugar da barra.
     private var lendo = false
+    /// O botão de perguntar, ao lado da barra: tocar abre a conversa, segurar escuta. Só existe quando a tela pede (../src/ajudante.js, desligado em ligado.js).
+    private lazy var botaoDePerguntar = criarBotao()
+    private var barraInteira: NSLayoutConstraint!
+    private var comBotao = false
+    let voz = Voz()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -73,9 +78,10 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         comBarra = pagina.bottomAnchor.constraint(equalTo: barra.topAnchor)
         semBarra = pagina.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         let seguro = view.safeAreaLayoutGuide
+        barraInteira = barra.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         NSLayoutConstraint.activate([
             pagina.topAnchor.constraint(equalTo: seguro.topAnchor), pagina.leadingAnchor.constraint(equalTo: seguro.leadingAnchor), pagina.trailingAnchor.constraint(equalTo: seguro.trailingAnchor), comBarra,
-            barra.leadingAnchor.constraint(equalTo: view.leadingAnchor), barra.trailingAnchor.constraint(equalTo: view.trailingAnchor), barra.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            barra.leadingAnchor.constraint(equalTo: view.leadingAnchor), barraInteira, barra.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             carregando.topAnchor.constraint(equalTo: seguro.topAnchor), carregando.leadingAnchor.constraint(equalTo: view.leadingAnchor), carregando.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
         olhos = [
@@ -83,6 +89,10 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
             pagina.observe(\.estimatedProgress) { [weak self] v, _ in self?.carregando.setProgress(max(0.15, Float(v.estimatedProgress)), animated: true) },
         ]
         mostrarBarra(false)
+        #if DEBUG
+        let pedidos = ProcessInfo.processInfo.arguments   // "-medir ajuste,0,60": teste/ajudante/aparelho.js
+        if let i = pedidos.firstIndex(of: "-medir"), i + 1 < pedidos.count { return abrir("\(Site.esquema)://app/?medir=\(pedidos[i + 1])") }
+        #endif
         abrir("\(Site.esquema)://app/")
     }
 
@@ -155,6 +165,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
 
     private func mostrarBarra(_ sim: Bool) {
         barra.isHidden = !sim
+        if comBotao { botaoDePerguntar.isHidden = !sim }
         comBarra.isActive = false
         semBarra.isActive = !sim
         comBarra.isActive = sim
@@ -181,6 +192,83 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         let itens = doSite ? botoes : Array(botoes.dropLast())
         if barra.items?.count != itens.count { barra.setItems(itens, animated: false) }
         barra.selectedItem = botoes[marcada.rawValue]
+    }
+
+    // MARK: Perguntar (desligado: ../src/ligado.js)
+
+    func comAjudante() {
+        guard !comBotao else { return }
+        comBotao = true
+        view.addSubview(botaoDePerguntar)
+        barraInteira.isActive = false
+        NSLayoutConstraint.activate([
+            barra.trailingAnchor.constraint(equalTo: botaoDePerguntar.leadingAnchor, constant: -2),
+            botaoDePerguntar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            botaoDePerguntar.centerYAnchor.constraint(equalTo: barra.topAnchor, constant: 27),
+            botaoDePerguntar.widthAnchor.constraint(equalToConstant: 56), botaoDePerguntar.heightAnchor.constraint(equalToConstant: 56),
+        ])
+        botaoDePerguntar.isHidden = barra.isHidden
+        voz.ouviu = { [weak self] texto, fim in self?.contar(fim ? "fim" : "texto", texto) }
+    }
+
+    private func criarBotao() -> UIButton {
+        let b = UIButton(type: .custom)
+        b.translatesAutoresizingMaskIntoConstraints = false
+        b.setImage(UIImage(systemName: "mic.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)), for: .normal)
+        b.tintColor = .white
+        b.backgroundColor = UIColor(red: 0x1E / 255, green: 0x1D / 255, blue: 0x1A / 255, alpha: 1)
+        b.layer.cornerRadius = 28
+        b.accessibilityLabel = "Perguntar"
+        b.accessibilityHint = "Abre a conversa. Na conversa, começa a escutar."
+        b.addTarget(self, action: #selector(tocouEmPerguntar), for: .touchUpInside)
+        let segurar = UILongPressGestureRecognizer(target: self, action: #selector(segurou))
+        segurar.minimumPressDuration = 0.25
+        segurar.allowableMovement = 200
+        b.addGestureRecognizer(segurar)
+        return b
+    }
+
+    private var naConversa: Bool { Site.eTela(pagina.url?.absoluteString ?? "", "ajudante") }
+
+    /// Na conversa, o toque começa e termina de escutar; em outra tela, abre a conversa.
+    @objc private func tocouEmPerguntar() {
+        guard naConversa else { return abrir(Site.local("ajudante")) }
+        if voz.ouvindo { return voz.parar() }
+        Task { await ouvir(sozinha: true) }
+    }
+
+    @objc private func segurou(_ g: UILongPressGestureRecognizer) {
+        switch g.state {
+        case .began:
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            if !naConversa { abrir(Site.local("ajudante")) }
+            Task { await ouvir(sozinha: false); if g.state != .began && g.state != .changed { voz.parar() } }   // soltou antes de começar
+        case .ended: voz.parar()
+        case .cancelled, .failed: voz.cancelar(); contar("fim", "")
+        default: break
+        }
+    }
+
+    /// Na primeira vez, o iPhone pergunta se pode: a janela dele tira o dedo do botão, e a pessoa segura de novo depois.
+    @discardableResult
+    func ouvir(sozinha: Bool) async -> Bool {
+        guard voz.tem else { contar("sem", ""); return false }
+        if !voz.permitida {
+            let sim = await voz.pedir()
+            contar(sim ? "pode" : "negado", "")
+            return false
+        }
+        let foi = voz.comecar(sozinha: sozinha)
+        contar(foi ? "ouvindo" : "sem", "")
+        botaoDePerguntar.backgroundColor = foi ? UIColor(red: 0xB3 / 255, green: 0x26 / 255, blue: 0x1E / 255, alpha: 1) : botaoDePerguntar.backgroundColor
+        return foi
+    }
+
+    /// O que a voz fez, para a conversa (../src/ouvir.js). Só para as telas do aplicativo: o site não fica sabendo.
+    private func contar(_ o: String, _ texto: String) {
+        if o == "fim" || o == "sem" { botaoDePerguntar.backgroundColor = UIColor(red: 0x1E / 255, green: 0x1D / 255, blue: 0x1A / 255, alpha: 1) }
+        guard pagina.url?.scheme == Site.esquema, let d = try? JSONSerialization.data(withJSONObject: ["o": o, "texto": texto]), let j = String(data: d, encoding: .utf8) else { return }
+        pagina.evaluateJavaScript("dispatchEvent(new CustomEvent('voz', { detail: \(j) }))")
     }
 
     func tabBar(_ b: UITabBar, didSelect item: UITabBarItem) {

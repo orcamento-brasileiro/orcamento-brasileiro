@@ -8,7 +8,7 @@ import { deCidade, escapar as x } from "./texto.js";
 const FAZER = [
   ["Sugerir o orçamento", `Divida os ${reais(100)} da prefeitura do seu jeito e mande para quem quiser`, "moedas", "servidores", "#/sugerir", (c) => c.uf !== "DF"],
   ["Apontar um problema", "Buraco, lixo ou luz apagada: o texto sai pronto para a ouvidoria", "cone", "15", "#/apontar", () => true],
-  ["Perguntar", "Escreva a pergunta do seu jeito", "balao", "20", "#/perguntar", () => LIGADO.conversa],
+  ["Perguntar", "Escreva a pergunta do seu jeito", "balao", "20", LIGADO.ajudante ? "#/ajudante" : "#/perguntar", () => LIGADO.ajudante || LIGADO.conversa],
 ];
 export const telaDeParticipar = (c) => `<main class="pagina participar">
     <h1 tabindex="-1">Participar</h1>

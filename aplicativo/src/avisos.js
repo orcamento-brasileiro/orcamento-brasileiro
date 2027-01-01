@@ -59,6 +59,12 @@ export function barraDeBaixo(sim) {
 export async function leitorDeTela() {
   try { return !!Avisos && (await Avisos.leitor()).ligado; } catch { return false; }
 }
+/** O ajudante (desligado em ligado.js): mostra o botão de perguntar e diz o que o aparelho sabe fazer: {voz, modelo: "sim" ou por que não}. */
+export async function ajudante() { try { return (await Avisos?.ajudante?.()) ?? {}; } catch { return {}; } }
+/** O pedido ao modelo de linguagem do próprio aparelho (modelo.js). */
+export const modelo = (pedido) => Avisos.modelo(pedido);
+/** Só na cópia de teste: guarda o resultado de uma medida. */
+export const gravarMedida = (texto) => Avisos?.gravar({ texto });
 /** Dá para perguntar ao aparelho onde a pessoa está? No navegador, não: ele não diz o nome do bairro. */
 export const sabeOnde = !!Avisos;
 /** O bairro, o CEP, a cidade e o estado de onde a pessoa está: {bairro, cep, cidade, estado}, {negado: true}, {desligado: true} ou {}. A posição em si não chega aqui. */

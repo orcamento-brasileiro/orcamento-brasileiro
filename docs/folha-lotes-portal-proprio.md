@@ -70,7 +70,7 @@ Terminar o lote quer dizer: todo órgão dele passou por um robô e ficou `colet
    ```
 5. Colete de verdade, de dentro de `pipeline/`:
    ```
-   FOLHA_MUNICIPAL_DADOS=/Users/guilherme.prokisch/Projects/orcamento-br/.claude/worktrees/folha-municipal/data/folha-municipal \
+   FOLHA_MUNICIPAL_DADOS=~/Projects/orcamento-br/.claude/worktrees/folha-municipal/data/folha-municipal \
      uv run -q folha-municipal coletar --robo <robô> --meses 12 --paralelo 2
    ```
    Confira à mão, contra o site, o salário de um prefeito e de dois vereadores por família.
@@ -112,5 +112,5 @@ quem ficou de fora, e a lista de órgãos que você não conseguiu fechar.
 
 **Ambiente**
 - O arquivo do TSE é `data/raw/tse/consulta_cand_2024.zip`, na raiz do worktree. Se faltar, crie o link:
-  `ln -s /Users/guilherme.prokisch/Projects/orcamento-br/data/raw/tse data/raw/tse`.
+  `ln -s ~/Projects/orcamento-br/data/raw/tse data/raw/tse`.
 - O shell é zsh com zoxide. Use `builtin cd`, `command cp -f` e `command rm -f`.

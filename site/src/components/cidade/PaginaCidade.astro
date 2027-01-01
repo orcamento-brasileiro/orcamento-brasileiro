@@ -202,6 +202,7 @@ const DENTRO = [
             <div class="n"><b><a href={`#${ANCORA[f.cod] ?? "areas"}`}>{f.nome}</a></b>{f.sub && <small>{f.sub}</small>}</div>
             <div class="t"><span class:list={["b", { neutra: f.neutra }]} style={`width:${pct(f.n, maior(h.areas))}`}></span>{f.par !== null && <span class="r" style={`left:calc(${pct(Math.round(f.par), maior(h.areas))} - 4.5px)`}></span>}</div>
             <div class="v"><strong>{f.texto}</strong>{f.par !== null && <small>parecidas {Math.round(f.par)}</small>}</div>
+            {f.onibus && <p class="nota">A prefeitura informou que, desses {f.texto}, <strong>{reais(f.onibus.n)} {f.onibus.n === 1 ? "é" : "são"} de transporte coletivo</strong>, como o ônibus. Sem ele, a área fica com {reais(f.onibus.sem)}. As outras cidades quase sempre anotam esse gasto em outra área; a regra permite as duas formas.</p>}
           </li>)}</ul>
         </div>
       </section>

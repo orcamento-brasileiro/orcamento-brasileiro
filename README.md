@@ -86,7 +86,7 @@ O que está em andamento e o que vem depois: [docs/plano-de-melhorias.md](docs/p
 
 ## Licença
 
-Copyright (C) 2026 Guilherme Prokisch.
+Copyright (C) 2026 Orçamento Brasileiro.
 
 O código deste repositório é software livre, sob a licença GNU Affero General Public License, versão 3 (AGPL-3.0; ver [LICENSE](LICENSE)). Você pode usar, estudar, mudar e distribuir. Se distribuir o programa, ou puser no ar uma versão modificada (um site, por exemplo), tem que oferecer o código dela sob a mesma licença. Contribuições são bem-vindas e entram sob essa licença.
 

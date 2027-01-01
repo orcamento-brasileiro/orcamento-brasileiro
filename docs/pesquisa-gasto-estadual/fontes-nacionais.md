@@ -293,7 +293,7 @@ A Paraíba publica o município em cada despesa. Aplicar os rateios acima à Par
 
 ## Arquivos baixados (pasta de trabalho desta pesquisa)
 
-Em `/private/tmp/claude-502/-Users-guilherme-prokisch-Projects-orcamento-br/b76ddc94-fa87-43c6-b2af-0278d8ef0d4b/scratchpad/pesquisa-estados/`:
+Na pasta temporária da pesquisa (`pesquisa-estados/`, fora do git):
 
 - `dl/rais/layout2020.xls` e `dl/rais/comunicado2024.htm` (layout e comunicado da RAIS)
 - `dl/pisp/bases_2020_2025.zip` e `dl/pisp/q.xlsx` (Pesquisa Perfil: base publicada e formulário por município)

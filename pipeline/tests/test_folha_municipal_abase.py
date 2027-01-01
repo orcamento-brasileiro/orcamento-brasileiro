@@ -182,6 +182,22 @@ class SistemaGespam(unittest.TestCase):
             ("2026-11", "vice-prefeito", 11452.1, 9000.0, "Afastado"),
             ("2026-11", "prefeito", 16360.15, 11045.92, "Ativo")])
 
+    def test_em_janeiro_as_entidades_sao_as_do_ultimo_ano_com_entidades(self):
+        # em janeiro 2027 pode não estar na lista de anos, ou estar e ainda não ter entidade nenhuma
+        def entidades(p, f):
+            return {"status": "success", "data": ENTIDADES if p["ano"] == 2026 else []}
+
+        o = ORGAO | {"orgao": "prefeitura", "link": "https://transparencia.abase.com.br/folha-de-pagamento-contratos/"
+                                                    "WkaZ9hL8hQw=?entidade=0"}
+        for anos in ([2026, 2025], [2027, 2026, 2025]):
+            rotas = _gespam() | {
+                "Usuario/Transparencia/BuscaEntidades": entidades,
+                "Usuario/Transparencia/BuscaAnos": lambda p, f, anos=anos: {
+                    "status": "success", "data": [{"exercicio": x} for x in anos]}}
+            with self.subTest(anos=anos), unittest.mock.patch.object(abase, "date", Janeiro):
+                _, resumo = abase.coletar(o, 2, AbaseFalsa(rotas), com_liquido=False)
+                self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 2))
+
     def test_cai_no_outro_sistema(self):
         # o link é da página inicial; o sistema "folha-de-pagamento" não responde, o Gespam sim
         o = ORGAO | {"orgao": "prefeitura", "link": "https://transparencia.abase.com.br/home/Bv9IQ9%C3%87XVN4="}

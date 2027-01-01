@@ -20,7 +20,7 @@ dados** (abri uma resposta de verdade), **visto no dicionário** (só a document
 | UF | Prefeituras | O que há | Robô |
 |---|---|---|---|
 | **RJ** | 92 | TCE-RJ: API aberta, credor só pelo CNPJ, sem fonte. Capital: Contas Rio, com nome e **fonte do Tesouro**. | **Feito** (`pagamentos_rj.py`) |
-| **MT** | 142 | Painel público Qlik "Radar Despesa" do TCE-MT, com credor, pago e **fonte com os códigos de emenda** (706, 710, 3110, 3120, 3210, 3220). | Depende de decisão (abaixo) |
+| **MT** | 142 | Painel público Qlik "Radar Despesa" do TCE-MT, com credor, pago e **fonte com os códigos de emenda** (706, 710, 3110, 3120, 3210, 3220). | **Feito** (`pagamentos_mt.py`) |
 | **BA** | 417 | API aberta e documentada do TCM-BA, com credor, pago e **fonte (1706, 1710)**. A tela da mesma consulta tem captcha. | Depende de decisão |
 | **SE** | 75 | Painel Power BI do TCE-SE com credor, pago e **fonte com código de emenda** (17063110, 17103210, 16593120), mas com **CPF inteiro** de pessoas, sem login. | Não usar (regra do projeto) |
 | **GO** | 246 | API do TCM-GO com credor e fonte, mas pede chave (pedida em 20/11, sem resposta). O portal novo **expõe um token de acesso** do Power BI do tribunal. | Esperar a chave |
@@ -63,7 +63,7 @@ direto a cada servidor (pelo CPF) e aparece como "pessoas físicas"; nas outras 
 abaixo de 30% do pago. A empresa pública da própria prefeitura (a CLIN, em Niterói) conta como "outros órgãos
 públicos". Só 13 das 21.277 raízes de CNPJ não estavam no cadastro da Receita.
 
-### MT (TCE-MT) — tem tudo, falta decidir o acesso
+### MT (TCE-MT) — tem tudo, atrás de um filtro contra programas
 
 | Fonte | Formato | Anos | Credor e pago | Fonte e emenda | De fora | Grau |
 |---|---|---|---|---|---|---|
@@ -72,10 +72,13 @@ públicos". Só 13 das 21.277 raízes de CNPJ não estavam no cadastro da Receit
 O levantamento de 20/11 dizia que o Radar não tinha credor: estava errado. **CPF de pessoa física vem inteiro** no
 painel público (é o painel que o tribunal publica, não um interno): o robô teria de descartá-lo na leitura, como em SP.
 A leitura direta do Qlik (como fazemos em AC e SC) foi recusada pelo servidor (403 no websocket): ele só aceita a
-conexão vinda da página do Radar, que tem um filtro anti-robô (F5). Caminhos possíveis, para o dono escolher: (a) um
-navegador automático abrindo a página e usando a API do próprio painel, uma consulta por vez; (b) pedir ao TCE-MT o
-arquivo (o pedido de 20/11 já foi feito). Volume de 2025: ~4,6 milhões de linhas (empenho × data × fonte × credor),
-99,5 mil credores; fatiar por município e mês.
+conexão vinda da página do Radar, que tem um filtro anti-robô (F5). O robô (`pagamentos_mt.py`) abre a página num
+Chromium automático e usa a sessão criada ali para consultar o painel, uma cidade por vez. Por precisar do navegador, não
+roda no GitHub Actions. No índice de transparência, o tribunal leva a marca `anti-robo`.
+
+Carga de 17/12/2026, ano de 2025: 142 municípios, R$ 26,76 bi pagos (mais R$ 1,60 bi entre unidades da mesma prefeitura).
+137 das 140 cidades com contas de 2025 no Tesouro ficam a menos de 5% do que declararam; destoam São José do Rio Claro
+(+20%), Planalto da Serra (+18%) e Nova Nazaré (+6%).
 
 ### BA (TCM-BA) — API aberta, decisão do dono
 

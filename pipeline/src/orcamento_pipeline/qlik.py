@@ -48,7 +48,8 @@ class Websocket:
         self.buf = sobra
 
     @classmethod
-    def conectar(cls, host: str, caminho: str, porta: int = 443, timeout: float = 120, contexto: ssl.SSLContext | None = CONTEXTO_TLS) -> "Websocket":
+    def conectar(cls, host: str, caminho: str, porta: int = 443, timeout: float = 120, contexto: ssl.SSLContext | None = CONTEXTO_TLS,
+                 cabecalhos: dict[str, str] | None = None) -> "Websocket":
         try:
             sock = socket.create_connection((host, porta), timeout=timeout)
         except OSError as e:
@@ -56,18 +57,19 @@ class Websocket:
         try:
             if contexto is not None:
                 sock = contexto.wrap_socket(sock, server_hostname=host)
-            return cls._abrir(sock, host, caminho)
+            return cls._abrir(sock, host, caminho, cabecalhos)
         except BaseException:
             sock.close()
             raise
 
     @classmethod
-    def _abrir(cls, sock, host: str, caminho: str) -> "Websocket":
+    def _abrir(cls, sock, host: str, caminho: str, cabecalhos: dict[str, str] | None = None) -> "Websocket":
         chave = base64.b64encode(os.urandom(16)).decode()
+        extras = "".join(f"{k}: {v}\r\n" for k, v in (cabecalhos or {}).items())
         pedido = (
             f"GET {caminho} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
             f"Sec-WebSocket-Key: {chave}\r\nSec-WebSocket-Version: 13\r\nOrigin: https://{host}\r\n"
-            "User-Agent: Mozilla/5.0 (orcamentobrasileiro.com.br)\r\n\r\n"
+            f"{extras}User-Agent: Mozilla/5.0 (orcamentobrasileiro.com.br)\r\n\r\n"
         )
         sock.sendall(pedido.encode())
         cabecalho = b""

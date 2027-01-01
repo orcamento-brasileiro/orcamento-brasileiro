@@ -7,7 +7,7 @@ import { resultado } from "./busca.js";
 import { desenho } from "./desenhos.js";
 import { abrirModelo, continua, entender } from "./entende.js";
 import { fixa, gravar, guardadas } from "./guardar.js";
-import { comModelo } from "./modelo.js";
+import { comModelo, CONTA } from "./modelo.js";
 import { escutar, pegarPergunta } from "./ouvir.js";
 import { responder, telasPara } from "./responde.js";
 import { COMUNS } from "./sabe.js";
@@ -79,14 +79,14 @@ export async function abrir(_, c, mostrar) {
         const achar = (qual) => { const k = cidades.find((o) => o[1] === qual || String(o[2]) === String(qual)); return k && { nome: k[0], uf: k[1], ibge: k[2], caminho: caminho(k) }; };
         const ferramentas = { arquivo, achar }, comEle = (sabe ?? (await olhando))?.modelo === "sim";
         let lido = mudar ?? continua(entender(pergunta, { cidades, c, modelo, comuns: COMUNS, politicos }), anterior);
-        // Um voto, um nome de político, um lugar com xará ou uma ação não passam pelo modelo de linguagem: as regras já resolvem.
-        if (comEle && !mudar && !["n:voto", "n:pessoa"].includes(lido.tema) && !lido.politico && lido.onde.lugar !== "duvida" && !(lido.faz === "abrir" && lido.tema.startsWith("f:"))) {
+        // O modelo de linguagem só desempata quando o nosso está em dúvida. Um voto, um nome de político, um lugar com xará, uma ação e uma recusa não passam por ele.
+        if (comEle && !mudar && lido.faz === "opcoes" && !lido.politico && lido.onde.lugar !== "duvida") {
           const conversa = falas.slice(0, -1).filter((o) => o.resposta?.texto).map((o) => [o.pergunta, o.resposta.texto.join(" ")]);
           lido = (await esperto.escolher(pergunta, await telasPara(lido, c, ferramentas), lido, conversa, anterior)) ?? lido;
         }
         f.lido = lido;
         f.resposta = await responder(lido, c, ferramentas, antes);
-        if (comEle && f.resposta.fatos && !f.resposta.nao) { const t = await esperto.contar(pergunta, f.resposta.fatos); if (t) { f.resposta.texto = [x(t).replace(/R\$ ?\d[\d.,]*(?: (?:mil|mi|bi|tri|milhão|milhões|bilhão|bilhões|trilhão|trilhões)\b)?|\d[\d.,]*%/g, (n) => `<b>${n.replaceAll(" ", "\u00a0")}</b>`)]; f.resposta.doModelo = true; } }
+        if (CONTA && comEle && f.resposta.fatos && !f.resposta.nao) { const t = await esperto.contar(pergunta, f.resposta.fatos); if (t) { f.resposta.texto = [x(t).replace(/R\$ ?\d[\d.,]*(?: (?:mil|mi|bi|tri|milhão|milhões|bilhão|bilhões|trilhão|trilhões)\b)?|\d[\d.,]*%/g, (n) => `<b>${n.replaceAll(" ", "\u00a0")}</b>`)]; f.resposta.doModelo = true; } }
         if (f.resposta.guardar && !guardar(f.resposta.guardar)) f.resposta = { texto: ["Não deu para guardar: o telefone está sem espaço."] };
       } catch { f.resposta = { rede: true }; } finally { ocupado = false; }
       ver(true);

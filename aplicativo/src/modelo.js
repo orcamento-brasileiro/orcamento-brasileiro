@@ -1,6 +1,7 @@
 // O modelo de linguagem que já vem no iPhone (ios/Orcamento/Modelo.swift) ajuda em duas coisas: escolher a tela que responde à pergunta e contar o que há nela. Ele nunca dá um número por
 // conta própria: recebe o texto da tela, feito pelo programa com os nossos dados, e a frase dele só aparece se cada número, e cada "subiu" ou "caiu", estiver nesse texto. Senão, fica a
-// resposta do programa. Sem o modelo, ou se ele demora, tudo segue como antes (entende.js e responde.js). Não sabe nada da tela, para dar para testar sozinho (teste/modelo.test.js).
+// resposta do programa. Contar está desligado (CONTA): conferir os números não basta. Um modelo pequeno, medido em 01/01/2027, escreveu frases com os números certos e o sentido errado
+// ("sim, a cidade é perigosa"), e elas passaram. Sem o modelo, ou se ele demora, tudo segue como antes (entende.js e responde.js). Não sabe nada da tela, para dar para testar sozinho (teste/modelo.test.js).
 import { semMarcas, simples } from "./texto.js";
 
 const limpo = (t) => semMarcas(String(t ?? "")).replace(/<[^>]*>/g, "").replaceAll("&nbsp;", " ").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
@@ -33,6 +34,8 @@ export function escolhido(r, telas, lido, anterior) {
 }
 
 // ---- Contar a resposta ----
+/** Só liga depois de medir, lendo as frases uma a uma. */
+export const CONTA = false;
 const CONTAR = `Você conta, em português do Brasil, o que um aplicativo de dinheiro público sabe. Responda à pergunta usando só os fatos dados.
 Regras:
 - Uma a três frases curtas, com palavras de conversa. Comece pela resposta.

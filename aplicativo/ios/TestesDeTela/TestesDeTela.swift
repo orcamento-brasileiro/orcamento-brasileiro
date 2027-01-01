@@ -107,6 +107,55 @@ final class TestesDeTela: XCTestCase {
         foto("07-toque-no-aviso")
     }
 
+    /// As perguntas de um assunto passam de lado, com o dedo ou pelo nome da próxima, no pé. Roda por último, pela ordem do nome: o primeiro uso precisa do aplicativo recém-instalado.
+    /// O arrasto da beirada se confere à mão no simulador: o do XCTest o iPhone não reconhece como vindo da beirada.
+    func testVaiDeLado() throws {
+        app.launch()
+        if pagina.buttons["Começar"].waitForExistence(timeout: 30) {
+            comecar()
+            ver("Começar pelo Brasil inteiro").tap()
+        }
+        // Quem tem uma cidade escolhida vê as abas; quem começou pelo Brasil já está nele.
+        let brasil = pagina.links["Brasil"].firstMatch, assunto = pagina.links["Dívida"].firstMatch
+        if brasil.waitForExistence(timeout: 5) { brasil.tap() }
+        try XCTSkipUnless(assunto.waitForExistence(timeout: 20), "sem os números do governo federal no servidor, não há perguntas")
+        ver("Tudo sobre o governo federal")
+        assunto.tap()
+        pagina.links.matching(NSPredicate(format: "label ENDSWITH '?' OR label CONTAINS '? '")).firstMatch.tap()
+
+        let passos = pagina.images.matching(NSPredicate(format: "label BEGINSWITH 'Pergunta '")).firstMatch
+        XCTAssertTrue(passos.waitForExistence(timeout: 15), "não abriu uma pergunta")
+        func naPergunta(_ n: Int, linha: UInt = #line) {
+            wait(for: [expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Pergunta \(n) de"), evaluatedWith: passos)], timeout: 8)
+            XCTAssertTrue(passos.label.hasPrefix("Pergunta \(n) de"), "devia estar na pergunta \(n): \(passos.label)", line: linha)
+        }
+        func dedo(_ de: CGFloat, _ ate: CGFloat, y: CGFloat = 0.3) {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: de, dy: y)), b = app.coordinate(withNormalizedOffset: CGVector(dx: ate, dy: y))
+            a.press(forDuration: 0.02, thenDragTo: b, withVelocity: .default, thenHoldForDuration: 0)
+            sleep(1)
+        }
+        naPergunta(1)
+        foto("20-pergunta-1")
+        dedo(0.85, 0.15)
+        naPergunta(2)
+        foto("21-pergunta-2")
+        dedo(0.85, 0.15)
+        naPergunta(3)
+        dedo(0.2, 0.9)
+        naPergunta(2)
+        dedo(0.2, 0.9)
+        naPergunta(1)
+        pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Próxima: '")).firstMatch.tap()
+        naPergunta(2)
+        pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Anterior: '")).firstMatch.tap()
+        naPergunta(1)
+        sleep(1)
+        // O último toque, no alto, volta ao assunto, com as perguntas dele.
+        pagina.buttons["A dívida do governo federal"].firstMatch.tap()
+        XCTAssertTrue(passos.waitForNonExistence(timeout: 8), "voltar, no alto, tem de sair das perguntas")
+        foto("22-de-volta-ao-assunto")
+    }
+
     func testSite() {
         app.launch()
         if pagina.buttons["Começar"].waitForExistence(timeout: 30) {

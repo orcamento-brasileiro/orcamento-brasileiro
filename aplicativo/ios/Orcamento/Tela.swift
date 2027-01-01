@@ -111,11 +111,21 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     private static let script = WKUserScript(source: "if (location.protocol === '\(Site.esquema):') addEventListener('hashchange', () => webkit.messageHandlers.telas.postMessage(''))", injectionTime: .atDocumentStart, forMainFrameOnly: true)
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
-        guard m.frameInfo.securityOrigin.protocol == Site.esquema, desistir() else { return }
+        guard m.frameInfo.securityOrigin.protocol == Site.esquema else { return }
+        // Nas perguntas que passam de lado, arrastar da beirada esquerda só volta de tela na primeira: nas outras, volta uma pergunta (src/telas.js). O da direita passa para a próxima,
+        // em vez de ir para a tela de onde a pessoa voltou. Em qualquer outra tela, os dois são os do iPhone.
+        let recado = m.body as? String ?? ""
+        beirada(volta: recado != "beirada:passa", adiante: recado.isEmpty)
+        guard recado.isEmpty, desistir() else { return }
         // Para quem voltou, a lista do iPhone ficou uma tela atrasada, e o próximo "voltar" não faria nada.
         let aqui = m.frameInfo.request.url, lista = pagina.backForwardList
         if let antes = lista.backItem, antes.url == aqui, lista.currentItem?.url != aqui { pagina.go(to: antes) }
         pagina.evaluateJavaScript(Tela.deNovo)
+    }
+
+    /// Liga ou desliga o dedo que vem de cada beirada. Trocar `allowsBackForwardNavigationGestures` não serve: depois de religado, o gesto não volta mais (iOS 26).
+    private func beirada(volta: Bool, adiante: Bool) {
+        for case let da as UIScreenEdgePanGestureRecognizer in pagina.gestureRecognizers ?? [] { da.isEnabled = da.edges == .right ? adiante : volta }
     }
 
     /// Sai das telas do aplicativo para o site: a página que o aviso pediu, a que não abriu, a da cidade ou o início.
@@ -223,7 +233,10 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         abrir(Site.local("sem-rede"))
     }
 
-    func webView(_ v: WKWebView, didCommit n: WKNavigation!) { chegou() }
+    func webView(_ v: WKWebView, didCommit n: WKNavigation!) {
+        chegou()
+        beirada(volta: true, adiante: true)
+    }
 
     func webView(_ v: WKWebView, didFinish n: WKNavigation!) {
         carregando.isHidden = true

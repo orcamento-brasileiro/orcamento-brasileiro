@@ -6,7 +6,7 @@ import { abrirCartao } from "./telas.js";
 import { escapar as x } from "./texto.js";
 
 const LARGO = 390, ALTO = 430, MAIS_ALTO = 640, ESCALA = 1080 / LARGO;
-const FORA = ".fora-da-imagem, .so-leitor, .ir, .dica, .botao, .contorno, .comparar-com, .perguntas, .tudo, .de-quem, .alto, .passe, .fora, .da-comparacao .seta, .da-comparacao .ir-para, details";
+const FORA = ".fora-da-imagem, .so-leitor, .pe-do-quadro, .botao, .contorno, .comparar-com, .perguntas, .tudo, .de-quem, .alto, .passe, .fora, .da-comparacao .seta, .da-comparacao .ir-para, details";
 
 /** Uma cópia do quadro só com o que cabe na imagem: a pergunta, a resposta e as figuras, enquanto houver lugar. */
 function copiar(tela, folha) {

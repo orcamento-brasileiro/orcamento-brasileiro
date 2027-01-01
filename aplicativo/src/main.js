@@ -215,7 +215,7 @@ addEventListener("touchstart", () => {}, { passive: true });
 addEventListener("tentar", navegar);   // "Tentar de novo" (telas.js)
 tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, { ...(lugarDe(location.hash, cidade(), achar)[0] ?? oBrasil), ...daVez()?.assina }, b); });
 // Tocar numa ligação para a própria tela, ou de novo no botão de baixo em que já se está (MainActivity.java e Tela.swift): a busca se esvazia e a tela volta ao começo.
-const aoComeco = () => { const campo = tela.querySelector(".busca"); if (campo?.value) { campo.value = ""; campo.oninput?.(); } scrollTo(0, 0); };
+const aoComeco = () => { const campo = tela.querySelector(".busca"); if (campo?.value) { campo.value = ""; campo.oninput?.(); } (tela.querySelector(".quadro.vez") ?? document.documentElement).scrollTop = 0; };
 addEventListener("alto", aoComeco);
 tela.addEventListener("click", (e) => { if (!e.defaultPrevented && e.target.closest('a[href^="#"]')?.getAttribute("href") === location.hash) { e.preventDefault(); aoComeco(); } });
 // A palavra explicada, na tela ou dentro de uma folha.

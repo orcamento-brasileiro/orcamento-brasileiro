@@ -3,8 +3,8 @@ import { acertarTiras } from "./figuras.js";
 import { escapar as x } from "./texto.js";
 
 const ponta = (d, classe) => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-export const SETA = ponta("M9 5l7 7-7 7", "seta"), VOLTA = ponta("M15 5l-7 7 7 7", "volta"), FORA = ponta("M7 17L17 7M9 7h8v8", "seta"), SOBE = ponta("M5 15l7-7 7 7", "sobe");
-const DUVIDA = ponta("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6M12 16.6h.01", ""), MANDAR = ponta("M12 15V3.5M7.5 7.5L12 3l4.500 4.500M5 12.5V20h14v-7.5", "");
+export const SETA = ponta("M9 5l7 7-7 7", "seta"), VOLTA = ponta("M15 5l-7 7 7 7", "volta"), FORA = ponta("M7 17L17 7M9 7h8v8", "seta"), LISTA = ponta("M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", "seta");
+const DUVIDA = ponta("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6M12 16.6h.01", ""), MANDAR = ponta("M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12.5V20h14v-7.5", "");
 export const reais = (n) => `R$\u00a0${n}`;
 export const milhar = (n) => new Intl.NumberFormat("pt-BR", Number.isInteger(n) ? {} : { minimumFractionDigits: n < 10 ? 2 : 0 }).format(n);
 
@@ -18,7 +18,7 @@ if (globalThis.history) { history.replaceState({ ...history.state, i: aqui }, ""
 addEventListener("hashchange", () => {
   const i = history.state?.i, busca = document.querySelector("#tela .busca"), lista = document.querySelector("#tela #lista");
   // O que a pessoa tinha escrito na busca, até onde tinha ido: volta igual, se ela voltar.
-  lembrar[aqui] = { tela: trilha[aqui], y: scrollY, busca: busca?.value ?? "", filtro: document.querySelector("#tela #filtro")?.value ?? "", vistos: lista?.children.length ?? 0, anos: [...document.querySelectorAll("#tela .ano select")].map((a) => a.value) };
+  lembrar[aqui] = { tela: trilha[aqui], y: rolo().scrollTop, busca: busca?.value ?? "", filtro: document.querySelector("#tela #filtro")?.value ?? "", vistos: lista?.children.length ?? 0, anos: [...document.querySelectorAll("#tela .ano select")].map((a) => a.value) };
   voltou = i !== undefined && i < aqui;
   if (i !== undefined) aqui = i;
   else { if (!trocando) { aqui++; trilha.length = lembrar.length = aqui; } history.replaceState({ i: aqui }, ""); }
@@ -54,17 +54,18 @@ export function repor(tela) {
   if (busca && antes.busca) { busca.value = antes.busca; busca.oninput?.(); }
   tela.querySelectorAll(".ano select").forEach((a, i) => { if (antes.anos?.[i] && antes.anos[i] !== a.value) { a.value = antes.anos[i]; a.onchange?.(); } });
   while (mais && !mais.hidden && lista.children.length < antes.vistos) mais.onclick();
-  soltar();
-  scrollTo(0, antes.y);
-  if (scrollY < antes.y - 1) falta = { tela: location.hash, y: antes.y, ate: scrollY };
+  const r = rolo();
+  r.scrollTop = antes.y;
+  if (r.scrollTop < antes.y - 1) falta = { tela: location.hash, y: antes.y, ate: r.scrollTop };
   busca?.addEventListener("input", () => { falta = null; }, { once: true });
 }
 /** O resto da tela chegou depois de desenhada: desce até onde a pessoa estava, se ela ainda não mexeu em nada. */
 export function continuar() {
   if (!falta) return;
-  if (falta.tela !== location.hash || Math.abs(scrollY - falta.ate) > 2) { falta = null; return; }
-  scrollTo(0, falta.y);
-  falta.ate = scrollY;
+  const r = rolo();
+  if (falta.tela !== location.hash || Math.abs(r.scrollTop - falta.ate) > 2) { falta = null; return; }
+  r.scrollTop = falta.y;
+  falta.ate = r.scrollTop;
 }
 /** Se `tela` é a de antes, "voltar" leva a ela. */
 export const veioDe = (tela) => anterior() === tela;
@@ -156,65 +157,116 @@ export function semDados(c, mostrar, titulo = `Não deu para abrir os números $
   </main>`, ligar: (tela) => { tela.querySelector("#de-novo").onclick = () => dispatchEvent(new Event("tentar")); } }, mostrar);
 }
 
-// ---- Um quadro depois do outro ----
-// As perguntas de um assunto ficam numa tela só, uma embaixo da outra, cada uma do tamanho da tela. No pé aparece o nome da próxima: a pessoa toca nele ou
-// arrasta para cima. O endereço acompanha, e "voltar" leva sempre ao assunto. `quadros`: {rota, p (a pergunta), icone, html, site, fonte, ligar(quadro)}.
+// ---- Uma pergunta por tela ----
+// As perguntas de um assunto ficam lado a lado, cada uma do tamanho da tela, e passam de lado, como nos Stories: com o dedo, ou tocando no nome da próxima, que
+// fica no pé. Nenhuma passa sozinha. A que é maior do que a tela rola para baixo, dentro dela. O endereço acompanha, e "voltar" leva sempre ao assunto.
+// `quadros`: {rota, p (a pergunta), icone, html, site, fonte, ligar(quadro)}.
 export function leitura({ cor, volta, nomeDaVolta, quadros, rota, fim }) {
   const qual = Math.max(0, quadros.findIndex((q) => q.rota === rota)), so = quadros.length === 1;
+  const passar = (i, classe, dentro) => `<button type="button" class="${classe}" data-para="${i}" aria-label="${classe === "passa" ? "Próxima" : "Anterior"}: ${x(quadros[i].p)}">${dentro}</button>`;
+  const pe = (i) => `<div class="pe-do-quadro">${i ? passar(i - 1, "repassa", VOLTA) : ""}${i < quadros.length - 1
+    ? passar(i + 1, "passa", `<span><b>${x(quadros[i + 1].p)}</b>${i === qual && !jaPassou() ? `<small class="dica">toque ou arraste</small>` : ""}</span>${SETA}`)
+    : `<button type="button" class="fim-da-leitura" data-voltar="${volta}">${so ? VOLTA : LISTA}<span>${x(fim)}</span></button>`}<i class="desce" aria-hidden="true">${SETA}</i></div>`;
   return { nome: quadros[qual].p, html: `<main class="cheia leitura cor-${cor}">
     <header class="alto"><div class="linha-do-alto">${botaoVoltar(volta, nomeDaVolta)}<span class="acoes">${BOTAO_FONTE}${BOTAO_MANDAR}</span></div>${so ? "" : `<div class="passos" role="img">${quadros.map(() => "<i></i>").join("")}</div>`}</header>
-    ${quadros.map((q, i) => `<section class="quadro${so ? " so" : ""}" data-lado="${q.lado ?? ""}">
-      <div class="cab">${q.icone}<span><h2 tabindex="-1"${q.p.length > 55 ? ' class="longa mais"' : q.p.length > 32 ? ' class="longa"' : ""}>${x(q.p)}</h2>${i === qual + 1 && !jaArrastou() ? `<small class="dica">toque ou arraste para cima</small>` : ""}</span><button type="button" class="ir" aria-label="Ir para: ${x(q.p)}">${SOBE}</button></div>
+    <div class="fileira">${quadros.map((q, i) => `<section class="quadro" data-lado="${q.lado ?? ""}">
+      <div class="cab">${q.icone}<div><h2 tabindex="-1"${q.p.length > 55 ? ' class="longa mais"' : q.p.length > 32 ? ' class="longa"' : ""}>${x(q.p)}</h2></div></div>
       <div class="dentro">${q.html}</div>
       <span class="so-leitor"><button type="button" data-fonte tabindex="-1">De onde vem este número</button><button type="button" data-mandar tabindex="-1">Mandar para alguém</button></span>
-    </section>`).join("")}
-    <button type="button" class="fim-da-leitura" data-voltar="${volta}">${VOLTA}<span>${x(fim)}</span></button>
+      ${pe(i)}
+    </section>`).join("")}</div>
   </main>`, ligar: (tela) => ligarLeitura(tela, quadros, qual) };
 }
-const jaArrastou = () => { try { return localStorage.getItem("arrastou") === "1"; } catch { return false; } };
-let site = "", quadroDaVez = null, soltar = () => {};
+const jaPassou = () => { try { return localStorage.getItem("de-lado") === "1"; } catch { return false; } };
+let site = "", quadroDaVez = null;
 /** O quadro que a pessoa está vendo (ou a tela inteira), para "de onde vem" e "mandar". */
 export const daVez = () => quadroDaVez;
+/** Onde esta tela rola para baixo: a página ou, numa leitura, a pergunta da vez. */
+const rolo = () => document.querySelector("#tela .quadro.vez") ?? document.documentElement;
+/** No iPhone, arrastar da beirada esquerda volta de tela. Da segunda pergunta em diante, esse mesmo gesto volta uma pergunta, e o da beirada direita é sempre a próxima (Tela.swift). */
+const beirada = (volta) => globalThis.webkit?.messageHandlers?.telas?.postMessage(volta ? "beirada:volta" : "beirada:passa");
 function ligarLeitura(tela, quadros, qual) {
-  const secoes = [...tela.querySelectorAll(".quadro")], alto = tela.querySelector(".alto"), passos = [...tela.querySelectorAll(".passos i")], barra = tela.querySelector(".passos"), raiz = document.documentElement;
-  const titulo = document.title;
-  let atual = -1, relogio;
-  // Cada quadro deixa no pé exatamente o lugar da próxima pergunta, que pode ter uma ou duas linhas.
-  const medir = () => { raiz.style.setProperty("--topo", `${alto.offsetHeight}px`); secoes.forEach((s, i) => { const proxima = secoes[i + 1]?.querySelector(".cab"); s.style.setProperty("--pe", `${proxima?.offsetHeight ?? 63}px`); }); };
-  medir();
-  const olho = new ResizeObserver(medir);
-  [alto, ...secoes.map((s) => s.querySelector(".cab"))].forEach((e) => olho.observe(e));
+  const fileira = tela.querySelector(".fileira"), secoes = [...fileira.children], passos = [...tela.querySelectorAll(".passos i")], barra = tela.querySelector(".passos"), raiz = document.documentElement;
+  const titulo = document.title, parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let atual = -1, parada = qual, indo = -1, largura = 0, comDedo = false, relogio;
+  /** A pergunta parou na tela: o endereço é o dela, o leitor de tela também, e as outras voltam ao começo. */
+  const assentar = () => {
+    if (comDedo || !fileira.isConnected || !quadros.some((q) => q.rota === location.hash)) return;   // a pessoa pode já ter tocado em outra tela, que ainda está abrindo
+    secoes.forEach((s, k) => { if (k !== atual) s.scrollTop = 0; });
+    const foco = document.activeElement;
+    if (atual !== parada && !secoes[atual].contains(foco) && !foco?.closest("dialog")) secoes[atual].querySelector("h2").focus({ preventScroll: true });
+    parada = atual;
+    renomear(quadros[atual].rota, quadros[atual].p, quadros.map((q) => q.rota));
+    beirada(atual === 0);
+  };
+  /** Só quando a fileira para e o dedo sai: antes disso, a pergunta de antes ainda está à vista, e a pessoa pode desistir. */
+  const esperar = () => { clearTimeout(relogio); relogio = setTimeout(assentar, 180); };
   const marcar = (i) => {
     if (i === atual) return;
-    if (atual >= 0 && i > atual) { try { localStorage.setItem("arrastou", "1"); } catch { /* só não guarda */ } tela.querySelector(".dica")?.remove(); }
+    if (atual >= 0) { try { localStorage.setItem("de-lado", "1"); } catch { /* só não guarda */ } tela.querySelector(".dica")?.remove(); }
     atual = i;
     quadroDaVez = quadros[i];
-    secoes.forEach((s, k) => s.classList.toggle("vez", k === i));
+    secoes.forEach((s, k) => { s.classList.toggle("vez", k === i); s.inert = k !== i; });
     passos.forEach((p, k) => { p.className = k <= i ? "foi" : ""; });
     barra?.setAttribute("aria-label", `Pergunta ${i + 1} de ${quadros.length}`);
     raiz.dataset.site = quadros[i].site ? new URL(quadros[i].site, site).href : site;
     document.title = titulo.replace(quadros[qual].p, () => quadros[i].p);   // é o que vai na mensagem, junto com o endereço
-    clearTimeout(relogio);
-    relogio = setTimeout(() => { if (alto.isConnected) renomear(quadros[i].rota, quadros[i].p, quadros.map((q) => q.rota)); }, 220);
+    esperar();
   };
-  const olhar = () => {
-    if (!alto.isConnected) return removeEventListener("scroll", olhar);
-    const linha = alto.offsetHeight + (innerHeight - alto.offsetHeight) * 0.4, fundo = scrollY + innerHeight >= raiz.scrollHeight - 4;
-    marcar(fundo ? secoes.length - 1 : Math.max(0, secoes.findLastIndex((s) => s.getBoundingClientRect().top <= linha)));
+  const irPara = (i, jeito) => fileira.scrollTo({ left: i * largura, behavior: jeito });
+  // Com o dedo, a pergunta da vez é a que ocupa mais da metade da tela. Pelo botão já é a nova, desde o toque.
+  fileira.addEventListener("scroll", () => {
+    esperar();
+    if (fileira.getBoundingClientRect().width !== largura) return;   // o telefone virou: quem acerta o lugar é `medir`
+    const i = Math.max(0, Math.min(secoes.length - 1, Math.round(fileira.scrollLeft / largura)));
+    if (indo >= 0 && i !== indo) return;
+    indo = -1;
+    marcar(i);
+  }, { passive: true });
+  for (const g of ["pointerdown", "touchstart", "wheel"]) fileira.addEventListener(g, () => { indo = -1; }, { passive: true });
+  fileira.addEventListener("touchstart", () => { comDedo = true; }, { passive: true });
+  for (const g of ["touchend", "touchcancel"]) fileira.addEventListener(g, (e) => { comDedo = e.touches.length > 0; esperar(); }, { passive: true });
+  const passar = (i) => {
+    if (!secoes[i]) return;
+    const perto = Math.abs(i - atual) === 1;
+    marcar(i);
+    secoes[i].querySelector("h2").focus({ preventScroll: true });
+    indo = i;
+    irPara(i, parado || !perto ? "auto" : "smooth");
   };
-  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const irPara = (i, jeito) => scrollTo({ top: i === 0 ? 0 : secoes[i].getBoundingClientRect().top + scrollY - alto.offsetHeight, behavior: jeito });
-  secoes.forEach((s, i) => { s.querySelector(".ir").onclick = () => { irPara(i, parado ? "auto" : "smooth"); s.querySelector("h2").focus({ preventScroll: true }); }; quadros[i].ligar?.(s); });
-  irPara(qual, "auto");
+  tela.querySelectorAll("[data-para]").forEach((b) => { b.onclick = () => passar(Number(b.dataset.para)); });
+  // Em toques seguidos, o botão que vem parar debaixo do dedo (a anterior, a próxima ou "Voltar para…") não é o que a pessoa quis tocar.
+  let tocado = "", quando = 0;
+  fileira.addEventListener("click", (e) => {
+    const b = e.target.closest(".pe-do-quadro button"), agora = performance.now();
+    if (!b) return;
+    if (tocado && tocado !== b.className && agora - quando < 600) e.stopPropagation(); else tocado = b.className;
+    quando = agora;
+  }, true);
+  // Uma ligação para outra pergunta deste assunto só passa até ela: abrir de novo a mesma tela deixaria um "voltar" que não faz nada.
+  fileira.addEventListener("click", (e) => {
+    const i = quadros.findIndex((q) => q.rota === e.target.closest("a[href]")?.getAttribute("href"));
+    if (i < 0 || i === atual || e.defaultPrevented) return;
+    e.preventDefault();
+    passar(i);
+  });
+  // O dedo que passa por cima da barra do alto também troca de pergunta.
+  const alto = tela.querySelector(".alto");
+  let de = null;
+  alto.addEventListener("touchstart", (e) => { de = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  alto.addEventListener("touchend", (e) => { const ate = e.changedTouches[0], dx = de ? ate.clientX - de.clientX : 0; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(ate.clientY - de.clientY)) passar(atual - Math.sign(dx)); de = null; }, { passive: true });
+  // A pergunta que continua para baixo mostra uma seta em cima do pé, até a pessoa chegar ao fim dela.
+  const continua = (s) => s.classList.toggle("continua", s.scrollHeight - s.clientHeight - s.scrollTop > 24), altura = new ResizeObserver(() => (fileira.isConnected ? secoes.forEach(continua) : altura.disconnect()));
+  secoes.forEach((s) => { s.addEventListener("scroll", () => continua(s), { passive: true }); altura.observe(s); altura.observe(s.querySelector(".dentro")); });
+  secoes.forEach((s, i) => quadros[i].ligar?.(s));
+  if (!quadros.some((q) => q.rota === location.hash)) renomear(quadros[qual].rota, quadros[qual].p, [location.hash]);   // uma pergunta que este lugar não tem
   marcar(qual);
-  // Enquanto a letra e as figuras terminam de carregar, os quadros de cima mudam de altura: a pergunta continua no alto, até a pessoa mexer na tela.
-  const altura = new ResizeObserver(() => { if (alto.isConnected) irPara(qual, "auto"); }), gestos = ["pointerdown", "wheel", "keydown", "click"];
-  const solta = () => { altura.disconnect(); gestos.forEach((g) => removeEventListener(g, solta, true)); };
-  soltar();
-  soltar = solta;
-  if (qual > 0) { gestos.forEach((g) => addEventListener(g, solta, { capture: true, passive: true })); setTimeout(solta, 2000); altura.observe(tela.querySelector("main")); }
+  beirada(qual === 0);
+  // Ao virar o telefone, a largura muda, e a pergunta continua a mesma.
+  const medir = () => { const l = fileira.getBoundingClientRect().width; if (l && l !== largura) { largura = l; irPara(atual, "auto"); } }, olho = new ResizeObserver(() => (fileira.isConnected ? medir() : olho.disconnect()));
+  medir();
+  olho.observe(fileira);
   secoes[qual].querySelector("h2").focus({ preventScroll: true });
-  addEventListener("scroll", olhar, { passive: true });
 }
 
 // ---- As peças ----
@@ -251,7 +303,8 @@ export function ligarColunas(tela) {
     };
     bs.forEach((b) => { b.onclick = () => mostrar(b); });
     // Passar o dedo por cima vale como tocar em cada uma.
-    c.querySelector(".fila").addEventListener("pointermove", (e) => { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".fila button"); if (b && c.contains(b)) mostrar(b); });
+    const fila = c.querySelector(".fila"), ler = (e) => { const r = fila.getBoundingClientRect(), b = document.elementFromPoint(e.clientX, (r.top + r.bottom) / 2)?.closest?.(".fila button"); if (b && c.contains(b)) mostrar(b); };
+    for (const f of c.querySelectorAll(".fila, .pontas")) f.addEventListener("pointermove", ler);   // e por cima de "passe o dedo", que fica logo embaixo
     mostrar(bs.find((b) => b.dataset.nome === c.dataset.abre) ?? bs.findLast((b) => !/falta|riscada/.test(b.querySelector("i").className)) ?? bs.at(-1));
   });
 }

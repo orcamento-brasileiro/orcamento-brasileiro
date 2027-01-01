@@ -146,10 +146,11 @@ function ligarPalpite(quadro, certo, responder) {
     if (noBotao) resposta.focus({ preventScroll: true });
     ver.remove();
   };
-  grade.onpointerdown = (e) => { if (pronto) return; pintando = true; try { grade.setPointerCapture(e.pointerId); } catch { /* sem captura, vale enquanto o dedo está em cima */ } pintar(naGrade(e)); };
-  grade.onpointermove = (e) => { if (!pronto && pintando) pintar(naGrade(e)); };
-  grade.onpointerup = () => { if (pintando) { pintando = false; abrir(); } };
-  grade.onpointercancel = () => { pintando = false; if (!pronto) pintar(0); };
+  // O dedo pode começar ao lado das bolinhas. Ali, só o toque, sem arrastar, não é palpite.
+  figura.onpointerdown = (e) => { if (pronto) return; pintando = true; try { figura.setPointerCapture(e.pointerId); } catch { /* sem captura, vale enquanto o dedo está em cima */ } if (grade.contains(e.target)) pintar(naGrade(e)); };
+  figura.onpointermove = (e) => { if (!pronto && pintando) pintar(naGrade(e)); };
+  figura.onpointerup = () => { if (pintando) { pintando = false; if (disse) abrir(); } };
+  figura.onpointercancel = () => { pintando = false; if (!pronto) pintar(0); };
   ver.onclick = abrir;
 }
 

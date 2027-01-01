@@ -3,8 +3,7 @@
   --tinta: #1d1c1a; --cinza: #5f5b52; --suave: #f6f4ef; --risco: #e6e2d9; --resto: #e0dcd2; --outro: #b9b3a6; --borda: #9a9384;
   --letra: "Gabarito Variable", system-ui, sans-serif;
   --cor: #9b927f; --claro: #e9e5dc;
-  --topo: 62px;   /* a altura da barra do alto; telas.js mede */
-  --pe: 82px;     /* a altura da próxima pergunta, que aparece no pé; telas.js mede */
+  --topo: 62px;   /* a altura da barra do alto */
   --lado: 20px;
   --z: 1;         /* quanto a letra do telefone está maior; main.js mede */
 }
@@ -37,7 +36,7 @@ svg { flex: none; }
 .desenho { flex: none; width: 36px; height: 36px; }
 .desenho .mancha { fill: var(--claro); }
 .desenho .traco { fill: none; stroke: var(--tinta); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.seta, .sobe { color: var(--borda); }
+.seta { color: var(--borda); }
 .seta { width: 18px; height: 18px; }
 
 /* ---- os botões ---- */
@@ -291,22 +290,33 @@ main:has(.vai) .titulo { view-transition-name: none; }
 .grade .seta { display: none; }
 
 /* ---- uma pergunta por tela ---- */
-html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--topo); }
-.quadro { display: flex; flex-direction: column; min-height: calc(100dvh - var(--topo) - var(--pe)); scroll-snap-align: start; border-top: 1px solid var(--risco); }
-.quadro:first-of-type { border-top: 0; }
-.quadro.so { min-height: calc(100dvh - var(--topo) - 63px); }
-.quadro > .cab { position: relative; flex: none; display: flex; align-items: center; gap: 12px; min-height: 82px; padding: 10px var(--lado); }
-.cab > span { flex: 1; min-width: 0; }
+.leitura { flex: none; width: 100vw; height: 100vh; height: 100dvh; margin-inline: calc(50% - 50vw); }   /* de ponta a ponta: deitado ou num aparelho largo, o dedo também vale nas margens */
+.leitura .linha-do-alto { padding-inline: max(10px, calc(50% - 270px)) max(8px, calc(50% - 272px)); }
+.leitura .passos { padding-inline: max(var(--lado), calc(50% - 260px)); }
+.fileira { flex: 1; min-height: 0; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.fileira::-webkit-scrollbar { display: none; }
+.quadro { position: relative; flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior-y: contain; scroll-padding-bottom: 76px; scroll-snap-align: start; scroll-snap-stop: always; }   /* relative: o que é absolute dentro dela (.so-leitor) não pode alargar a página */
+.quadro > .cab { flex: none; display: flex; align-items: center; gap: 12px; min-height: 82px; padding: 10px max(var(--lado), calc(50% - 260px)); }
+.cab > div { flex: 1; min-width: 0; }   /* na imagem de mandar, o nome do assunto entra em cima da pergunta */
 .cab h2 { font-size: clamp(25px, 7.2vw, 29px); line-height: 1.08; text-wrap: balance; }
 .cab h2.longa { font-size: clamp(23px, 6.4vw, 26px); line-height: 1.1; text-wrap: pretty; }
 .cab h2.mais { font-size: 22px; }
 .cab .desenho { width: 40px; height: 40px; }
-.dica { display: block; margin-top: 3px; font-size: 15px; line-height: 1.2; }
-.ir { flex: none; display: grid; place-items: center; width: 20px; height: 44px; margin-left: -4px; padding: 0; border: 0; background: none; transition: opacity .2s; }
-.ir::after { content: ""; position: absolute; inset: 0; }   /* a faixa inteira é o botão */
-.vez .ir { visibility: hidden; }
-.dentro { flex: 1; display: flex; flex-direction: column; padding: 0 var(--lado) 14px; }
-.fim-da-leitura { display: flex; align-items: center; gap: 6px; min-height: 62px; padding: 8px var(--lado) 8px 14px; border: 0; border-top: 1px solid var(--risco); background: #fff; font-size: 18px; line-height: 1.2; font-weight: 600; text-align: left; scroll-snap-align: end; }
+.dentro { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0 max(var(--lado), calc(50% - 260px)) 14px; }
+/* o pé fica sempre à vista: o nome da próxima pergunta e, à esquerda, a anterior */
+.pe-do-quadro { position: sticky; bottom: 0; z-index: 1; flex: none; display: flex; padding-inline: max(0px, calc(50% - 280px)); border-top: 1px solid var(--risco); background: #fff; box-shadow: 0 2px 0 #fff; }   /* a sombra tapa o pingo de tela que sobra embaixo quando a altura não é inteira */
+.pe-do-quadro button { display: flex; align-items: center; gap: 8px; min-height: 62px; padding: 8px 14px; border: 0; background: none; font-size: 18px; line-height: 1.16; font-weight: 600; text-align: left; }
+.pe-do-quadro button:active { background: var(--suave); }
+.repassa { flex: none; width: 54px; justify-content: center; border-right: 1px solid var(--risco) !important; }
+:is(.passa, .fim-da-leitura) { flex: 1; min-width: 0; }
+:is(.passa, .fim-da-leitura) span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+:is(.passa, .fim-da-leitura):first-child { padding-left: var(--lado); }
+.desce { position: absolute; inset: auto 0 calc(100% + 1px); display: grid; place-items: end center; height: 54px; padding-bottom: 3px; background: linear-gradient(#fff0, #fff 58%); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.desce .seta { width: 22px; height: 22px; color: var(--cinza); transform: rotate(90deg); }
+.continua > .pe-do-quadro .desce { opacity: 1; }
+.passa b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; }
+.dica { display: block; margin-top: 3px; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--cinza); }
+@media (max-height: 430px) { .pe-do-quadro { position: static; } .quadro { scroll-padding-bottom: 0; } .desce { display: none; } }   /* deitado, o pé tomaria o lugar da resposta */
 
 /* a resposta: o número na frente, a frase ao lado */
 .grande { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
@@ -354,6 +364,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .bolinhas i { aspect-ratio: 1; border-radius: 50%; background: var(--resto); transition: background .18s, box-shadow .18s; }
 .bolinhas .sim { background: var(--cor); }
 .bolinhas.poucas { width: min(300px, 100%); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.palpite { touch-action: pan-y; }
 .palpite .bolinhas { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .palpite .bolinhas i { pointer-events: none; }
 .palpite .bolinhas i:not(.sim) { background: #fff; box-shadow: inset 0 0 0 1.5px var(--borda); }
@@ -426,6 +437,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .lida b { font-size: 24px; font-weight: 700; }
 .lida b.comprido { font-size: 19px; }
 .lida small { flex: 1 0 100%; min-height: 2.6em; margin-top: 2px; }   /* duas linhas guardadas: as colunas não pulam quando o dedo passa */
+.pontas { touch-action: pan-y; }
 .fila { display: flex; align-items: stretch; height: 150px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .fila button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; padding: 0 2px; border: 0; background: none; }
 .fila i { flex: none; width: 100%; border-radius: 5px 5px 0 0; background: var(--resto); transition: background .12s; }
@@ -544,6 +556,7 @@ a.fora { align-self: flex-start; }
 .tabela tr > :first-child { padding-left: 0; text-align: left; font-weight: 500; }
 .tabela thead th { padding-top: 0; font-size: 16px; font-weight: 500; color: var(--cinza); }
 .tabela tbody tr:last-child > * { border-bottom: 0; }
+@container (max-width: 22.5em) { .tabela.larga :is(th, td) { padding-inline: 4px 0; font-size: 15px; } .tabela.larga :is(th, td):first-child { padding-left: 0; } }
 @container (max-width: 21em) {   /* com três colunas de números ou mais, cada linha vira um bloco; a primeira palavra do alto fica, porque diz o ano e a unidade */
   .tabela.larga, .tabela.larga :is(thead, tbody, tr, th) { display: block; }
   .tabela.larga thead th:not(:first-child) { display: none; }
@@ -802,7 +815,7 @@ a.fora { align-self: flex-start; }
 /* a imagem de "Mandar para alguém" é desenhada a partir desta folha, fora da tela (mandar.js) */
 .retrato { position: fixed; left: -9999px; top: 0; display: flex; flex-direction: column; background: #fff; font-variant-numeric: normal; }
 .retrato *, .retrato { view-transition-name: none !important; font-variant-numeric: normal !important; }
-.retrato :is(.quadro, main) { flex: 1; width: 100%; min-height: 0; padding-top: 10px; border: 0; scroll-snap-align: none; }
+.retrato :is(.quadro, main) { flex: 1; width: 100%; min-height: 0; padding-top: 10px; border: 0; overflow: visible; }
 .retrato :is(.termo, a) { border: 0; text-decoration: none; }
 .assunto-da-imagem { display: block; margin-bottom: 2px; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--cinza); }
 .retrato .cab h2 { font-size: 28px; } .retrato .cab h2.longa { font-size: 25px; } .retrato .cab h2.mais { font-size: 22px; }
@@ -916,6 +929,7 @@ a.fora { align-self: flex-start; }
   .pedaco:is(.g, .m, .g.comprido) > .corpo > b { font-size: 26px; }
   .pedaco.m .nome, .pedaco.g .nome, .corpo .nome { font-size: 18px; }
   .cab .desenho { width: 32px; height: 32px; }
+  .pe-do-quadro button { padding-inline: 10px; font-size: 16.5px; } .repassa { width: 46px; } .passa .seta { width: 18px; margin-right: -4px; }
   .lugares .desenho { width: 36px; height: 36px; }
   .lista p, .repasse > p, .miudas p, .barra p { flex-wrap: wrap; gap: 0 12px; } .lista p b { max-width: 100%; text-align: left; }
   .montes { gap: 0 14px; }

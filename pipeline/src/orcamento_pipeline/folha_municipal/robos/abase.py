@@ -161,7 +161,7 @@ class Usuario:
     def __init__(self, a: Abase, codigo: str):
         self.a, self.codigo = a, codigo
 
-    def entidades(self) -> list[dict]:
+    def entidades(self, anos: list[int]) -> list[dict]:
         return self.a.get("Usuario/Cargos_salarios/ListaEntidades", {"token": self.codigo}).get("data") or []
 
     def cargos(self, anos: list[int]) -> list[str]:
@@ -214,10 +214,14 @@ class Gespam:
                 self._agrupa = False
         return self._agrupa
 
-    def entidades(self) -> list[dict]:
-        r = self.a.get("Usuario/Transparencia/BuscaEntidades",
-                       {"token": self.codigo, "ano": date.today().year, "tela": TELA_GESPAM})
-        return r.get("data") or []
+    def entidades(self, anos: list[int]) -> list[dict]:
+        """As entidades do ano mais novo que tem alguma: em janeiro o ano corrente pode ainda não ter nenhuma."""
+        for ano in anos:
+            r = self.a.get("Usuario/Transparencia/BuscaEntidades",
+                           {"token": self.codigo, "ano": ano, "tela": TELA_GESPAM})
+            if r.get("data"):
+                return r["data"]
+        return []
 
     def anos(self) -> list[int]:
         r = self.a.get("Usuario/Transparencia/BuscaAnos", {"token": self.codigo, "tela": TELA_GESPAM})
@@ -313,7 +317,7 @@ def coletar(orgao: dict, meses: int, a: Abase | None = None, com_liquido: bool =
         inicio = _mes_corte(date.today(), 3 + meses - 1)[0]
         anos = [x for i, x in enumerate(anos) if i < (meses + 11) // 12 + 1 or x >= inicio]
         try:
-            entidade, nome_ent = escolher_entidade(s.entidades(), orgao["orgao"], ent_link)
+            entidade, nome_ent = escolher_entidade(s.entidades(anos), orgao["orgao"], ent_link)
         except SemConsulta as e:
             motivos.append(f"{s.nome}: {e}")
             continue

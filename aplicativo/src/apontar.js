@@ -8,6 +8,7 @@ import { arquivo } from "./dados.js";
 import { figura } from "./figura-do-caso.js";
 import { CAMERA, mapaDe, naFolha, numaLinha, pino, retratoDoMapa, vazio } from "./folha.js";
 import { LIGADO } from "./ligado.js";
+import { contatosDaOuvidoria } from "./ouvidoria.js";
 import { dinheiroDaArea, falta, gastoDaArea, nomeDoCaso, textoPronto, TIPOS } from "./problemas.js";
 import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, pintar, SETA, veioDe } from "./telas.js";
 import { deCidade, emCidade, escapar as x } from "./texto.js";
@@ -223,10 +224,11 @@ async function copiar(texto) {
 }
 /** Um quadrinho do fim: o que vai junto, e o toque para mudar. */
 const quadrinho = (id, passo, nome, dentro) => `<a href="${passo}" id="${id}"><span>${dentro}</span><b>${nome}</b></a>`;
-function telaDoTexto(c, tipo, d) {
+/** `contato`: o arquivo com os contatos da ouvidoria da cidade, que ainda pode estar vindo. */
+function telaDoTexto(c, tipo, d, contato) {
   Object.assign(agora, { pronto: true, conserta: false });
   const t = TIPOS[tipo], q = quem(c), df = c.uf === "DF", g = gastoDaArea(tipo, d), [n, frase] = g ? dinheiroDaArea(g, df ? "dele" : "dela") : [], texto = textoPronto(agora), incompleto = falta(agora), nota = t.nota && !(df && /prefeitura/.test(t.nota)) ? t.nota : "";
-  const procura = `https://www.google.com/search?q=${encodeURIComponent(df ? "ouvidoria governo do Distrito Federal" : `ouvidoria prefeitura ${c.nome} ${c.uf}`)}`, { ponto, foto, endereco } = agora;
+  const { ponto, foto, endereco } = agora;
   const fica = ["O texto", ponto || endereco ? "o lugar" : "", foto ? "a foto" : ""].filter(Boolean), junto = fica.length > 1 ? `${fica.slice(0, -1).join(", ")} e ${fica.at(-1)} ficam` : "O texto fica";
   return tela("O texto pronto", "O texto está pronto", botaoVoltar(...(agora.volta ?? [`#/apontar/${tipo}/foto`, "Tem uma foto?"])), `
       <h1 tabindex="-1">${t.dela ? `${t.dela} ${q.a}` : `${q.A} sabe dizer quem cuida`}</h1>
@@ -243,8 +245,10 @@ function telaDoTexto(c, tipo, d) {
     onde.querySelectorAll(".quadrinhos a").forEach((a) => { a.onclick = () => { agora.conserta = true; }; });
     bCopiar.onclick = async () => {
       const foi = await copiar(texto);
+      // Internet lenta: depois de um segundo e meio, fica a procura.
+      const para = contatosDaOuvidoria(await Promise.race([contato, new Promise((r) => setTimeout(r, 1500, null))]), { c, q, texto, assunto: `${nomeDoCaso(agora)}, ${c.nome}`, foto: !!foto });
       const cartao = abrirCartao(foi ? "Texto copiado. Agora mande para a ouvidoria" : "Mande para a ouvidoria", `${foi ? "" : "<p>Não deu para copiar sozinho. Veja o texto de novo e toque e segure nele para copiar.</p>"}<p>É onde ${q.para} recebe pedidos e reclamações. A lei dá 30 dias para a resposta, que podem virar 60.</p>`, bCopiar,
-        `<div class="pe-do-cartao"><a class="botao" href="${x(procura)}">Procurar a ouvidoria</a><button type="button" class="suave" id="enviar">${foto ? "Mandar com a foto" : "Mandar de outro jeito"}</button><button type="button" class="simples" data-fechar>Ver o texto de novo</button><p class="nota" role="status"></p></div>`);
+        `<div class="pe-do-cartao">${para.principal}<button type="button" class="suave" id="enviar">${foto ? "Mandar com a foto" : "Mandar de outro jeito"}</button>${para.outros}<button type="button" class="simples" data-fechar>Ver o texto de novo</button>${para.nota}<p class="nota" role="status"></p></div>`);
       const enviar = cartao?.querySelector("#enviar");
       if (enviar) enviar.onclick = async () => {
         enviar.disabled = true;
@@ -281,10 +285,11 @@ export async function abrir([, tipo, passo], c, mostrar) {
   if (passo === "caso" || passo === "onde") { comecar(c, tipo); return pintar((passo === "caso" ? telaDoCaso : telaDoLugar)(c, tipo), mostrar); }
   // Quem chega no meio do caminho (o aplicativo fechou e abriu de novo) recomeça: a foto e o lugar não ficaram guardados.
   if (agora.tipo !== tipo || agora.ibge !== c.ibge) return desviar(PRIMEIRO(tipo));
+  const contato = arquivo("ouvidorias", c.ibge);   // já vem vindo enquanto a pessoa marca o lugar
   const daFolha = { endereco: telaDoEndereco, fora: telaDeFora, foto: telaDaFoto }[passo];
   if (agora.mandado && passo !== "texto") return desviar("#/apontar");   // já foi: o botão de mandar não aparece de novo
   if (daFolha) return pintar(daFolha(c, tipo), mostrar);
   if (passo !== "texto" && !(LIGADO.vizinhos && agora.ponto)) return desviar(`#/apontar/${tipo}/texto`);
   const d = TIPOS[tipo].area ? await esperar(arquivo("", c.ibge), mostrar).catch(() => null) : null;   // sem os números, o texto sai do mesmo jeito
-  if (location.hash === rota) pintar((passo === "texto" ? telaDoTexto : telaDeQuem)(c, tipo, d), mostrar);
+  if (location.hash === rota) pintar((passo === "texto" ? telaDoTexto : telaDeQuem)(c, tipo, d, contato), mostrar);
 }

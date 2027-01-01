@@ -3,6 +3,7 @@
  * para qual cidade e quanto o governo do estado pagou. Cada estado publica de um jeito; onde ainda não dá para ler, a
  * página diz que ainda não temos.
  */
+import { anoFechadoEm } from "./ano-fechado";
 import { deUf, docCidades, docEstados, NOMES_UF, type Cidade } from "./cidades";
 import { caminhoPolitico, docPoliticos } from "./politicos";
 import type { PontoSerie } from "./indicadores";
@@ -60,7 +61,9 @@ interface DocEmendasEstaduais {
 const arquivos = import.meta.glob<DocEmendasEstaduais>("../../public/data/indicadores/emendas-estaduais.json", { eager: true, import: "default" });
 export const docEmendasEstaduais: DocEmendasEstaduais | null = Object.values(arquivos)[0] ?? null;
 
-const anoAtual = new Date().getFullYear();
+/** O ano ainda estava em andamento quando as emendas dos estados foram lidas? */
+const fechado = anoFechadoEm(docEmendasEstaduais?.gerado ?? new Date().toISOString());
+export const emendasEmAberto = (ano: string | number) => Number(ano) > fechado;
 
 /** A página de /politicos de um eleito, pela chave do TSE. */
 const porChave = new Map((docPoliticos?.politicos ?? []).map((p) => [p.chave, p]));
@@ -117,7 +120,7 @@ export function emendasEstaduaisDe(c: Cidade): EmendasEstaduaisCidade | null {
   const parecidas = (docCidades?.cidades ?? []).filter((x) => x.uf === c.uf && x.pop && x.faixa === c.faixa);
   const valores = parecidas.map((x) => (d.mun[String(x.ibge)]?.[String(ano)]?.v ?? 0) / x.pop);
   return {
-    uf: c.uf, estado, ano, andamento: ano >= anoAtual, item, pago: item.p !== null, porHab: item.v / c.pop,
+    uf: c.uf, estado, ano, andamento: emendasEmAberto(ano), item, pago: item.p !== null, porHab: item.v / c.pop,
     mediana: c.ibge === 53 || valores.length < 5 ? null : mediana(valores),
     autores: item.aut.map(([nome, valor, chave]) => {
       const p = politicoDaChave(chave);
@@ -126,14 +129,14 @@ export function emendasEstaduaisDe(c: Cidade): EmendasEstaduaisCidade | null {
     // Onde o estado publica o pago, um ano sem o pago completo (SE em 2025) mostra o indicado: a barra leva a marca †.
     serie: estado.anos.map((a) => {
       const x = porAno?.[String(a)];
-      return { ano: a, valor: (x?.v ?? 0) / 1e6, preliminar: a >= anoAtual, marca: estado.pago && !!x && x.p === null };
+      return { ano: a, valor: (x?.v ?? 0) / 1e6, preliminar: emendasEmAberto(a), marca: estado.pago && !!x && x.p === null };
     }),
   };
 }
 
 /** O ano que a conta mostra: o último fechado ou, se o estado só publica o corrente, o corrente. */
 export const anoDaConta = (estado: EstadoEmendas): number | undefined =>
-  estado.anos.filter((a) => a < anoAtual).at(-1) ?? estado.anos.at(-1);
+  estado.anos.filter((a) => !emendasEmAberto(a)).at(-1) ?? estado.anos.at(-1);
 
 /** Os estados que já estão na conta, para a frase "ainda não temos". */
 export const estadosComEmendas = (): string[] => Object.keys(docEmendasEstaduais?.estados ?? {});
@@ -192,7 +195,7 @@ export function emendasDoEstado(uf: string): EmendasDoEstado | null {
     .filter((x) => x.valor > 0)
     .sort((a, b) => b.valor - a.valor);
   return {
-    uf, nome: NOMES_UF[uf] ?? uf, estado, ano, andamento: ano >= anoAtual, item, pago: item.p !== null, porHab: item.v / pop,
+    uf, nome: NOMES_UF[uf] ?? uf, estado, ano, andamento: emendasEmAberto(ano), item, pago: item.p !== null, porHab: item.v / pop,
     autores: (item.aut ?? []).map(([nome, valor, chave]) => {
       const p = politicoDaChave(chave);
       return { nome: p?.nome ?? nomeLegivel(nome), href: p?.href ?? null, valor };
@@ -200,7 +203,7 @@ export function emendasDoEstado(uf: string): EmendasDoEstado | null {
     cidades: receberam.slice(0, 10), nCidades: receberam.length,
     serie: estado.anos.map((a) => {
       const x = d.uf[uf]?.[String(a)];
-      return { ano: a, valor: (x?.v ?? 0) / 1e6, preliminar: a >= anoAtual, marca: estado.pago && !!x && x.p === null };
+      return { ano: a, valor: (x?.v ?? 0) / 1e6, preliminar: emendasEmAberto(a), marca: estado.pago && !!x && x.p === null };
     }),
   };
 }

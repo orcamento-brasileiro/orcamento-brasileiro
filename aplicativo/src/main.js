@@ -34,7 +34,7 @@ const DIREITA = icone('<path d="M9 5l7 7-7 7"/>', "seta");
 /** Troca a tela. O título recebe o foco, para o leitor de tela anunciar onde a pessoa está. */
 function mostrar(html, titulo) {
   tela.innerHTML = html;
-  avisos.barraDeBaixo(!tela.querySelector(".leitura"));   // nas perguntas, as ações delas ficam no lugar da barra
+  avisos.barraDeBaixo(!tela.querySelector(".leitura, .tela-do-mapa"));   // nas perguntas e no mapa de apontar, as ações delas ficam no lugar da barra
   document.documentElement.dataset.site = "";   // o endereço desta tela no site, para enviar: só as da cidade e do estado têm (telas.js)
   document.title = `${titulo} · Orçamento Brasileiro`;
   scrollTo(0, 0);

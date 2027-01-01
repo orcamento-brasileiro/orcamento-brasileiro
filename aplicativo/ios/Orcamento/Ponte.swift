@@ -54,6 +54,7 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
         case "onde":
             return (await lugar.achar(), nil)
         case "posicao":
+            if corpo["soSeDeixou"] as? Bool == true, !Lugar.deixou { return (["semPermissao": true], nil) }   // ao abrir o mapa, sem perguntar nada
             return (await lugar.achar(ponto: true), nil)
         default:
             return (nil, "não existe")
@@ -71,6 +72,8 @@ final class Lugar: NSObject, CLLocationManagerDelegate {
     private var soPonto = false
 
     nonisolated override init() { super.init() }
+
+    static var deixou: Bool { [.authorizedWhenInUse, .authorizedAlways].contains(CLLocationManager().authorizationStatus) }
 
     func achar(ponto: Bool = false) async -> [String: Any] {
         responder([:])   // um segundo toque desiste do primeiro

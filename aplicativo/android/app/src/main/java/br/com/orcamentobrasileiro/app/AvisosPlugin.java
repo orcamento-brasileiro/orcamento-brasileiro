@@ -167,7 +167,8 @@ public class AvisosPlugin extends Plugin {
     /** O ponto do mapa em que a pessoa está, para "Apontar um problema" abrir o mapa ali. A tela não o manda a ninguém. */
     @PluginMethod
     public void posicao(PluginCall call) {
-        if (!Lugar.ligada(getContext())) call.resolve(new JSObject().put("desligado", true));
+        if (Boolean.TRUE.equals(call.getBoolean("soSeDeixou", false)) && !Lugar.deixa(getContext())) call.resolve(new JSObject().put("semPermissao", true));   // ao abrir o mapa, sem perguntar nada
+        else if (!Lugar.ligada(getContext())) call.resolve(new JSObject().put("desligado", true));
         else if (Lugar.deixa(getContext())) Lugar.achar(getContext(), true, call::resolve);
         else requestPermissionForAlias("lugar", call, "respondeuPosicao");
     }

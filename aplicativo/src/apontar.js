@@ -1,20 +1,22 @@
-// Apontar um problema: o que a pessoa viu, onde é, quem cuida e o texto pronto para a ouvidoria da prefeitura. Funciona sem servidor nenhum: a foto e o lugar ficam na
-// memória do telefone até a pessoa enviar, e somem quando ela fecha o aplicativo. Endereços: #/apontar, #/apontar/obra (qual das paradas), #/apontar/<tipo>/onde,
-// #/apontar/<tipo>/quem e #/apontar/<tipo>/texto; #/apontar/tipo é o mesmo que #/apontar quando o mapa dos vizinhos está ligado. O mapa dos vizinhos (vizinhos.js) é outra parte, e está desligado (ligado.js).
+// Apontar um problema, pelo mapa: o que a pessoa viu, o que aconteceu, onde é, a foto e o texto pronto para a ouvidoria da prefeitura. Funciona sem servidor nenhum: a foto, o lugar
+// e o que ela escreveu ficam na memória do telefone até ela enviar, e somem quando ela fecha o aplicativo. O mapa e a folha são de folha.js.
+// Endereços: #/apontar, #/apontar/obra (qual das paradas) e #/apontar/<tipo>/ com caso, onde, endereco, fora (o lugar é de outra cidade), foto e texto. Com o mapa dos vizinhos ligado,
+// #/apontar é ele, #/apontar/tipo é o começo, e antes do texto vem quem. O mapa dos vizinhos (vizinhos.js) é outra parte, e está desligado (ligado.js).
 // A lista de obras do TCU diz a cidade, e não o lugar: por isso não há mapa com as obras dentro da cidade.
-import { apagarOriginal, mandarFoto, posicao, sabeOnde } from "./avisos.js";
+import { apagarOriginal, mandarFoto } from "./avisos.js";
 import { arquivo } from "./dados.js";
-import { desenho } from "./desenhos.js";
+import { figura } from "./figura-do-caso.js";
+import { CAMERA, mapaDe, naFolha, numaLinha, pino, retratoDoMapa, vazio } from "./folha.js";
 import { LIGADO } from "./ligado.js";
 import { dinheiroDaArea, falta, gastoDaArea, nomeDoCaso, textoPronto, TIPOS } from "./problemas.js";
-import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, FORA, pintar, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, pintar, SETA, veioDe } from "./telas.js";
 import { deCidade, emCidade, escapar as x } from "./texto.js";
 
-/** O que a pessoa está apontando agora: {ibge, tipo, caso, obra, foto: {arquivo, url}, ponto: [longitude, latitude], rua}. Com o mapa dos vizinhos ligado, também: `mandado`, o
- *  ponto que já foi; `troca`, o que ganha outra foto; `cidade`, a dele; `volta`, para onde o texto pronto volta; `envio`, `mandando` e `falhou`, do pedido. */
+/** O que a pessoa está apontando agora: {ibge, tipo, caso, obra, foto: {arquivo, url}, ponto: [longitude, latitude], rua, mapinha: o desenho em volta do
+ *  ponto, endereco e escrito: o que ela escreveu, conserta: voltou do fim para mudar uma coisa só}. Com o mapa dos vizinhos ligado, também: `mandado`, o ponto que já foi; `troca`, o que ganha outra foto; `cidade`, a dele; `volta`, para onde o texto pronto volta; `envio`, `mandando` e `falhou`, do pedido. */
 let agora = {}, daLista = false;   // `daLista`: a pessoa passou por "Qual obra?"
 const LADO = 1600;   // a foto menor: abre em qualquer formulário, e ainda se vê o problema
-export const figura = ([nome, cor], classe = "") => desenho(nome, `cor-${cor} ${classe}`.trim());
+export { figura };
 /** Quem responde pela cidade: em Brasília não há prefeitura. */
 export const quem = (c) => (c.uf === "DF" ? { a: "o governo do Distrito Federal", A: "O governo do Distrito Federal", da: "do governo do Distrito Federal", para: "o governo", inteiro: "o governo do Distrito Federal" } : { a: "a prefeitura", A: "A prefeitura", da: "da prefeitura", para: "a prefeitura", inteiro: `a prefeitura ${deCidade(c.nome)}` });
 export const tela = (nome, titulo, voltar, html, ligar) => ({ nome, titulo, ligar, html: `<main class="cheia assunto cor-geral apontar">
@@ -24,23 +26,24 @@ export const tela = (nome, titulo, voltar, html, ligar) => ({ nome, titulo, liga
 
 // ---- 1. O que você viu? ----
 const ESCOLHA = LIGADO.vizinhos ? "#/apontar/tipo" : "#/apontar";
-const telaDoTipo = () => tela("O que você viu?", "Apontar um problema", LIGADO.vizinhos ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/participar", "Participar"), `
+const PRIMEIRO = (tipo) => `#/apontar/${tipo === "obra" ? "obra" : `${tipo}/caso`}`;
+const telaDoTipo = (c) => naFolha({ nome: "O que você viu?", titulo: "Apontar um problema", c, deNovo: true, voltar: LIGADO.vizinhos ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/participar", "Participar"), html: `
       <h1 tabindex="-1">O que você viu?</h1>
-      <div class="botoes altos">${Object.entries(TIPOS).map(([tipo, { nome, icone }]) => `<a href="#/apontar/${tipo === "obra" ? "obra" : `${tipo}/onde`}">${figura(icone)}<span>${nome}</span></a>`).join("")}</div>
-      <p class="nota">Perigo agora? Ligue <a href="tel:193">193</a>, bombeiros, ou <a href="tel:190">190</a>, polícia.</p>`);
+      <div class="nove">${Object.entries(TIPOS).map(([tipo, { nome, icone }]) => `<a href="${PRIMEIRO(tipo)}"><i>${figura(icone)}</i><span>${nome}</span></a>`).join("")}</div>
+      <p class="nota">Perigo agora? Ligue <a href="tel:193">193</a>, bombeiros, ou <a href="tel:190">190</a>, polícia.</p>` });
 
 /** Só quando a cidade tem obra na lista do TCU: qual delas é. */
 const obrasDe = (d) => d?.perguntas?.["obras-paradas"]?.b.findLast((k) => k.t === "lista")?.l.filter((o) => o.n && !/^[A-Z]{2} · /.test(o.s ?? "")) ?? [];   // a última lista: em Brasília, a primeira é de quem paga, e nesta há obra de outro lugar, sem cidade
-const telaDaObra = (c, obras) => tela("Qual obra?", "Qual obra?", botaoVoltar(ESCOLHA, "O que você viu?"), `
+const telaDaObra = (c, obras) => naFolha({ nome: "Qual obra?", c, ponto: agora.ponto, voltar: botaoVoltar(ESCOLHA, "O que você viu?"), html: `
       <h1 tabindex="-1">Qual obra?</h1>
-      <p class="texto">${obras.length === 1 ? "Esta está parada" : "Estas estão paradas"} ${x(emCidade(c.nome))}, segundo a lista do TCU de obras com dinheiro federal.</p>
+      <p class="orienta">${obras.length === 1 ? "Esta está parada" : "Estas estão paradas"}, segundo a lista do TCU de obras com dinheiro federal.</p>
       <ul class="perguntas menores">${obras.map((o, i) => `<li><a href="#/apontar/obra/onde" data-obra="${i}"><span><b>${x(o.n)}</b>${o.s ? `<small>${x(o.s)}</small>` : ""}</span>${SETA}</a></li>`).join("")}<li><a href="#/apontar/obra/onde" data-obra="-1"><span><b>Outra obra</b></span>${SETA}</a></li></ul>`,
-(t) => { t.querySelectorAll("[data-obra]").forEach((a) => { a.onclick = () => {
+ligar: (t) => { t.querySelectorAll("[data-obra]").forEach((a) => { a.onclick = () => {
   const qual = Number(a.dataset.obra), o = obras[qual];   // pelo lugar na lista: há cidades com duas obras do mesmo nome
   if ((agora.qual !== undefined && agora.qual !== qual) || agora.pronto) retomar({ ibge: c.ibge, tipo: "obra" });
   comecar(c, "obra");
   Object.assign(agora, { qual, obra: o?.n ?? "", daLista: o?.s ?? "" });
-}; }); });
+}; }); } });
 
 /** Outro problema, outra cidade ou um que já foi mandado começa do zero; voltar para conferir o mesmo, não. */
 function comecar(c, tipo) { if (agora.ibge !== c.ibge || agora.tipo !== tipo || agora.mandado) retomar({ ibge: c.ibge, tipo }); }
@@ -50,15 +53,98 @@ export function emOutraCidade({ ibge }) {
   if (!agora.tipo) return "apontar";
   if (agora.ibge === ibge) return `apontar/${agora.tipo}/onde`;
   Object.assign(agora, { ibge, qual: undefined, obra: "", daLista: "", pronto: false });
-  return `apontar/${agora.tipo === "obra" ? "obra" : `${agora.tipo}/onde`}`;
+  return agora.tipo === "obra" ? "apontar/obra" : `apontar/${agora.tipo}/onde`;
 }
 /** Um ponto que a pessoa já mandou volta para a mão: para fazer o texto da ouvidoria ou para mandar outra foto (meus.js). */
 export function retomar(p) {
   if (agora.foto) URL.revokeObjectURL(agora.foto.url);
-  agora = { caso: -1, obra: "", daLista: "", foto: null, ponto: null, rua: "", ...p };
+  agora = { caso: -1, obra: "", daLista: "", foto: null, ponto: null, rua: "", mapinha: "", endereco: "", escrito: "", ...p };
 }
 
-// ---- 2. Onde é? ----
+// ---- 2. O que aconteceu? ----
+/** Depois de cada passo: o seguinte ou, se a pessoa só veio mudar uma coisa, de volta ao texto. */
+const seguir = (tipo, passo) => { if (agora.conserta) desviar(`#/apontar/${tipo}/texto`); else location.hash = `#/apontar/${tipo}/${passo}`; };
+/** Um campo para escrever, com um botão só. O que se escreve fica na memória do telefone, e vai no texto. */
+const campoEBotao = (rotulo, campo) => `<form>${campo.replace(" ", ` id="escreva" aria-label="${rotulo}" maxlength="220" `)}<button type="submit" class="botao">Continuar</button></form>`;
+function ligarCampo(t, guardar) {
+  const f = t.querySelector("form"), campo = f.querySelector("#escreva"), b = f.querySelector(".botao"), ver = () => b.setAttribute("aria-disabled", String(vazio(campo.value)));
+  campo.oninput = ver;
+  f.onsubmit = (e) => { e.preventDefault(); if (vazio(campo.value)) return campo.focus(); campo.blur(); guardar(numaLinha(campo.value)); };
+  ver();
+}
+function telaDoCaso(c, tipo) {
+  const t = TIPOS[tipo], voltar = botaoVoltar(ESCOLHA, "O que você viu?");
+  if (tipo === "outra") return naFolha({ nome: "Conte o que você viu", titulo: "O que você viu?", c, ponto: agora.ponto, voltar, html: `
+      <h1 tabindex="-1">O que você viu?</h1>
+      <p class="orienta">Conte em poucas palavras, sem nome de ninguém.</p>
+      ${campoEBotao("O que você viu", `<textarea rows="2">${x(agora.escrito)}</textarea>`)}`, ligar: (onde) => ligarCampo(onde, (escrito) => { agora.escrito = escrito; seguir(tipo, "onde"); }) });
+  return naFolha({ nome: "O que aconteceu?", c, ponto: agora.ponto, icone: t.icone, voltar, html: `
+      <div class="com-figura">${figura(t.icone)}<h1 tabindex="-1">O que aconteceu?</h1></div>
+      <div class="escolher">${t.casos.map(([nome], i) => `<button type="button" data-i="${i}" aria-pressed="${agora.escolheu && agora.caso === i}">${nome}</button>`).join("")}</div>
+      <button type="button" class="simples" data-i="-1">Não é nenhum destes</button>`,
+    ligar: (onde) => onde.querySelectorAll("[data-i]").forEach((b) => { b.onclick = () => { Object.assign(agora, { caso: Number(b.dataset.i), escolheu: true }); seguir(tipo, "onde"); }; }) });
+}
+
+// ---- 3. Onde é? ----
+const semRede = () => (navigator.onLine === false ? "Sem internet, o mapa não abre." : "O mapa não abriu.");
+function telaDoLugar(c, tipo) {
+  const voltar = agora.troca ? botaoVoltar(`#/apontar/motivo/${agora.troca}`, "A sua foto") : tipo === "obra" ? (daLista ? botaoVoltar("#/apontar/obra", "Qual obra?") : botaoVoltar(ESCOLHA, "O que você viu?")) : botaoVoltar(`#/apontar/${tipo}/caso`, "O que aconteceu?");
+  return naFolha({ nome: "Onde é?", c, ponto: agora.ponto, icone: TIPOS[tipo].icone, voltar, html: `
+      <h1 tabindex="-1">Onde é?</h1>
+      <p class="orienta" id="diga" aria-live="polite">Abrindo o mapa…</p>
+      <button type="button" class="o-endereco" id="corrigir" aria-describedby="a-rua" hidden><span id="a-rua" aria-live="polite"><small>Perto de</small><b></b></span><u>Corrigir</u></button>
+      <button type="button" class="suave" id="escrever">Escrever o endereço</button>
+      <button type="button" class="botao" id="e-aqui" aria-disabled="true">É aqui</button>`, ligar: (onde, v) => {
+    onde.querySelector("#corrigir").onclick = onde.querySelector("#escrever").onclick = () => { location.hash = `#/apontar/${tipo}/endereco`; };
+    onde.querySelector("#e-aqui").onclick = async (e) => {
+      if (e.currentTarget.getAttribute("aria-disabled") === "true") return;
+      if (v.ruas) {
+        Object.assign(agora, { ponto: v.ruas.meio(), rua: v.ruas.rua(), endereco: "" });
+        const meu = agora, rota = location.hash, mapinha = await retratoDoMapa(v);
+        meu.mapinha = mapinha;
+        if (location.hash !== rota) return;
+        if (v.ruas.fora()) { location.hash = `#/apontar/${tipo}/fora`; return; }
+      }
+      seguir(tipo, "foto");
+    };
+  }, mudou: (v) => {
+    const t = document.querySelector(".folha"), diga = t.querySelector("#diga"), pronto = v.ruas ? v.marcou : v.caiu && !!agora.ponto, l = v.lugar, escrever = (q, texto) => { if (q.textContent !== texto) q.textContent = texto; };   // o leitor de tela só fala o que mudou
+    if (v.caiu && !agora.ponto) return desviar(`#/apontar/${tipo}/endereco`);
+    t.querySelector("#corrigir").hidden = !(v.ruas && pronto);
+    t.querySelector("#escrever").hidden = !!v.ruas && pronto;
+    t.querySelector("#e-aqui").setAttribute("aria-disabled", String(!pronto));
+    escrever(t.querySelector("#e-aqui"), v.caiu ? "Continuar" : "É aqui");
+    if (v.ruas && pronto) {
+      const rua = v.ruas.rua();
+      escrever(t.querySelector("#a-rua small"), rua ? "Perto de" : "O lugar");
+      escrever(t.querySelector("#a-rua b"), rua || "Marcado no mapa");
+    }
+    escrever(diga, v.caiu ? `${semRede()} O lugar que você já marcou continua valendo.` : !v.ruas ? "Abrindo o mapa…"
+      : pronto ? "Arraste o mapa até o ponto ficar no lugar."
+      : l?.desligado ? "A localização do telefone está desligada. Arraste o mapa ou toque no lugar."
+      : l && !l.semPermissao && l.lat === undefined ? "O telefone não disse onde você está. Arraste o mapa ou toque no lugar."
+      : l?.lat !== undefined ? "O telefone só disse a região. Arraste o mapa ou toque no lugar." : "Arraste o mapa ou toque no lugar.");
+  } });
+}
+/** A rua do lugar que já está marcado, para a pessoa só completar. Sem lugar marcado, o campo começa vazio: a rua do meio do mapa não é a dela. */
+const ruaDoPonto = (c) => { const v = mapaDe(c, agora.ponto); return v.ruas && v.marcou ? v.ruas.rua() : agora.rua; };
+/** O endereço escrito vale no lugar do ponto: o texto leva um ou outro. */
+function telaDoEndereco(c, tipo) {
+  return naFolha({ nome: "Qual é o endereço?", c, ponto: agora.ponto, onde: false, voltar: veioDe(`#/apontar/${tipo}/onde`) ? botaoVoltar(`#/apontar/${tipo}/onde`, "Onde é?").replace(/<span>.*?<\/span>/, "<span>Voltar ao mapa</span>") : tipo === "obra" ? botaoVoltar(ESCOLHA, "O que você viu?") : botaoVoltar(`#/apontar/${tipo}/caso`, "O que aconteceu?"), html: `
+      <h1 tabindex="-1">Qual é o endereço?</h1>
+      <p class="orienta" id="diga">Rua e número, ou um lugar conhecido perto.</p>
+      ${campoEBotao("O endereço", `<input type="text" autocomplete="street-address" enterkeyhint="next" value="${x(agora.endereco || ruaDoPonto(c))}">`)}`,
+    ligar: (onde) => ligarCampo(onde, (endereco) => { Object.assign(agora, { endereco, ponto: null, rua: "", mapinha: "" }); seguir(tipo, "foto"); }),
+    mudou: (v) => { if (v.caiu) document.querySelector("#diga").textContent = `${semRede()} Escreva a rua e o número, ou um lugar conhecido perto.`; } });
+}
+/** O contorno do mapa é simples, e a divisa pode passar por ali: a tela avisa, e quem sabe é a pessoa. */
+const telaDeFora = (c, tipo) => naFolha({ nome: "Outra cidade", c, ponto: agora.ponto, icone: TIPOS[tipo].icone, onde: false, voltar: botaoVoltar(`#/apontar/${tipo}/onde`, "Onde é?"), html: `
+      <h1 tabindex="-1">Este lugar parece ficar fora ${x(deCidade(c.nome))}</h1>
+      <p class="orienta">O texto vai para ${x(quem(c).inteiro)}.</p>
+      <a class="botao" href="#/cidade?problema">Mudar de cidade</a>
+      <button type="button" class="suave" id="mesmo">É ${x(emCidade(c.nome))} mesmo</button>`, ligar: (onde) => { onde.querySelector("#mesmo").onclick = () => seguir(tipo, "foto"); } });
+
+// ---- 4. Tem uma foto? ----
 /** A foto menor e refeita: o lugar, a hora e o aparelho, que a câmera esconde dentro do arquivo, ficam para trás. */
 async function refazer(arquivoDaFoto) {
   const url = URL.createObjectURL(arquivoDaFoto);
@@ -73,109 +159,41 @@ async function refazer(arquivoDaFoto) {
     return { arquivo: nova, url: URL.createObjectURL(nova) };
   } finally { URL.revokeObjectURL(url); apagarOriginal(); }
 }
-const PINO = (icone) => `<span class="pino" aria-hidden="true"><svg viewBox="0 0 42 50"><path d="M21 49C12 38 2 31 2 20.500a19 19 0 0 1 38 0C40 31 30 38 21 49z" fill="#fff" stroke="currentColor" stroke-width="1.800"/></svg>${figura(icone)}</span>`;
-function telaDoLugar(c, tipo) {
-  const t = TIPOS[tipo];
-  return tela("Onde é?", "Onde é?", agora.troca ? botaoVoltar(`#/apontar/motivo/${agora.troca}`, "A sua foto") : daLista && tipo === "obra" ? botaoVoltar("#/apontar/obra", "Qual obra?") : botaoVoltar(ESCOLHA, "O que você viu?"), `
-      <h1 tabindex="-1">Onde é?</h1>
-      <p class="texto" id="diga" aria-live="polite">Abrindo o mapa…</p>
-      <div class="ruas"><div id="ruas"></div>${PINO(t.icone)}<span class="mais-e-menos"><button type="button" data-zoom="1" aria-label="Aproximar o mapa">+</button><button type="button" data-zoom="-1" aria-label="Afastar o mapa">−</button></span><small>© OpenStreetMap</small></div>
-      <div class="lado-a-lado" id="do-mapa">${sabeOnde ? `<button type="button" class="contorno" id="aqui">Usar onde estou</button>` : ""}<button type="button" class="contorno" id="sem-mapa">Continuar sem o mapa</button></div>
-      <p class="nota" role="status"></p>
-      <p class="nota" id="outra-cidade" aria-live="polite"></p>
-      <h2>A foto</h2>
-      <div id="a-foto"></div>
-      <p class="nota">Não mostre o rosto de ninguém nem placa de carro.</p>
-      <button type="button" class="botao" id="continuar"></button>`, (onde) => {
-    const aviso = onde.querySelector("[role=status]"), continuar = onde.querySelector("#continuar"), foto = onde.querySelector("#a-foto"), quadro = onde.querySelector(".ruas"), outra = onde.querySelector("#outra-cidade"), diga = onde.querySelector("#diga"), rota = location.hash;
-    let ruas = null, marcou = !!agora.ponto, semMapa = false;
-    const mostrar = () => {
-      const pronto = marcou || semMapa;
-      continuar.textContent = pronto ? (agora.foto ? "Continuar" : "Continuar sem foto") : "Arraste o mapa até o lugar";
-      continuar.setAttribute("aria-disabled", String(!pronto));
-      foto.innerHTML = agora.foto ? `<div class="foto"><img src="${agora.foto.url}" alt="A sua foto"></div><button type="button" class="simples" id="tirar">Tirar esta foto daqui</button>`
-        : `<div class="dois"><label class="contorno">Tirar uma foto<input type="file" accept="image/*" capture="environment"></label><label class="contorno">Escolher uma foto<input type="file" accept="image/*"></label></div>`;
-      foto.querySelectorAll("input").forEach((i) => { i.onchange = async () => {
-        if (!i.files[0]) return;
-        aviso.textContent = "";
-        try { agora.foto = await refazer(i.files[0]); aviso.textContent = "Foto escolhida."; } catch { aviso.textContent = "Não deu para abrir essa foto. Tente outra."; }
-        if (!onde.contains(foto)) return;
-        mostrar();
-        foto.querySelector("#tirar, input").focus({ preventScroll: true });
-      }; });
-      const tirar = foto.querySelector("#tirar");
-      if (tirar) tirar.onclick = () => { URL.revokeObjectURL(agora.foto.url); agora.foto = null; aviso.textContent = ""; mostrar(); foto.querySelector("input").focus({ preventScroll: true }); };
-    };
-    /** Segue sem o mapa. O lugar já marcado só se perde quando é a pessoa que escolhe escrever o endereço. */
-    const sem = (porque) => {
-      const fica = agora.ponto && (porque || agora.troca);
-      semMapa = true;
-      marcou = false;
-      ruas?.mapa.remove();
-      ruas = null;
-      if (!fica) Object.assign(agora, { ponto: null, rua: "" });
-      quadro.hidden = true;
-      const botoes = onde.querySelector("#do-mapa"), ESCREVE = "Você escreve o endereço no fim, na hora de mandar o texto.";
-      if (fica && !agora.troca) {   // sem o mapa, não dá para arrastar: quem marcou o lugar errado ainda pode desistir dele
-        botoes.innerHTML = `<button type="button" class="contorno">Escrever o endereço</button>`;
-        botoes.firstChild.onclick = () => { Object.assign(agora, { ponto: null, rua: "" }); botoes.remove(); diga.textContent = ESCREVE; continuar.focus({ preventScroll: true }); };
-      } else botoes.remove();
-      aviso.textContent = outra.textContent = "";
-      diga.textContent = `${porque}${fica ? "O lugar que você já marcou continua valendo." : ESCREVE}`;
-      mostrar();
-    };
-    const SEM_REDE = "O mapa das ruas precisa de internet. ";
-    /** O texto vai para quem cuida da cidade escolhida: um ponto em outra cidade só avisa, porque o contorno do mapa é simples. */
-    const conferirCidade = () => { const fora = ruas && marcou && ruas.fora(); outra.innerHTML = fora ? `Este lugar parece ficar fora ${x(deCidade(c.nome))}. O texto é para ${x(quem(c).inteiro)}. <a href="#/cidade?problema">Mudar de cidade</a>` : ""; };
-    mostrar();
-    const abriu = navigator.onLine === false ? sem(SEM_REDE) : import("./ruas.js").then((m) => m.abrirRuas(onde.querySelector("#ruas"), { cidade: c, ponto: agora.ponto, mexeu: () => { marcou = true; mostrar(); }, parou: () => conferirCidade() })).then((r) => {
-      if (location.hash !== rota || !quadro.isConnected || semMapa) return r.mapa.remove();
-      ruas = r;
-      quadro.classList.add("pronto");
-      diga.textContent = `Arraste o mapa ${deCidade(c.nome)} até o ponto ficar no lugar.`;
-      conferirCidade();
-    }, () => { if (quadro.isConnected && !semMapa) sem(SEM_REDE); });
-    onde.querySelector("#sem-mapa")?.addEventListener("click", () => { sem(""); continuar.focus({ preventScroll: true }); });
-    const guardar = () => { if (ruas && marcou) { agora.ponto = ruas.meio(); agora.rua = ruas.rua(); } };
-    // Ao sair da tela o mapa fecha, para não gastar a memória do telefone; o ponto fica.
-    addEventListener("hashchange", () => { guardar(); ruas?.mapa.remove(); ruas = null; }, { once: true });
-    onde.querySelectorAll("[data-zoom]").forEach((b) => { b.onclick = () => { if (!ruas) return; ruas.mapa.zoomTo(ruas.mapa.getZoom() + Number(b.dataset.zoom)); }; });
-    const aqui = onde.querySelector("#aqui");
-    if (aqui) aqui.onclick = async () => {
-      aqui.disabled = true;
-      aviso.textContent = "Procurando…";
-      const [p] = await Promise.all([posicao(), abriu]);   // o lugar pode chegar antes de o mapa abrir
-      aqui.disabled = false;
-      if (!ruas) return;
-      if (p.lat === undefined) { aviso.textContent = p.negado ? "O telefone não deixou ver onde você está. Arraste o mapa." : p.desligado ? "A localização do telefone está desligada. Arraste o mapa." : "Não deu para achar onde você está. Arraste o mapa."; return; }
-      // Com a localização aproximada, o telefone erra por quarteirões ou por quilômetros: o mapa vai até lá, e quem marca o lugar é a pessoa.
-      const certo = !(p.erro > 100);
-      marcou = certo;
-      ruas.ir([p.lng, p.lat], certo ? 17 : 15);
-      mostrar();
-      conferirCidade();
-      aviso.textContent = certo ? "Confira se o ponto ficou no lugar certo." : "O telefone só disse a região. Arraste o mapa até o lugar.";
-    };
-    continuar.onclick = () => { if (continuar.getAttribute("aria-disabled") === "false") { guardar(); location.hash = `#/apontar/${tipo}/quem`; } };
-  });
+function telaDaFoto(c, tipo) {
+  const depois = LIGADO.vizinhos && agora.ponto && !agora.mandado ? "quem" : "texto";
+  return naFolha({ nome: "Tem uma foto?", c, ponto: agora.ponto, icone: agora.ponto ? TIPOS[tipo].icone : null, onde: false, voltar: botaoVoltar(`#/apontar/${tipo}/${agora.endereco ? "endereco" : "onde"}`, agora.endereco ? "Qual é o endereço?" : "Onde é?"), html: `
+      <h1 tabindex="-1">Tem uma foto?</h1>
+      <p class="orienta">Não mostre o rosto de ninguém nem placa de carro.</p>
+      <label class="botao da-foto">${CAMERA}<span>Tirar uma foto</span><input type="file" accept="image/*" capture="environment"></label>
+      <div class="dois"><label class="suave da-foto"><span>Da galeria</span><input type="file" accept="image/*"></label><button type="button" class="suave" id="sem-foto">Sem foto</button></div>
+      <p class="nota" role="status"></p>`, ligar: (onde) => {
+    const aviso = onde.querySelector("[role=status]"), meu = agora, rota = location.hash, entrada = [...onde.querySelectorAll("input")];
+    const por = (foto) => { if (meu.foto && meu.foto !== foto) URL.revokeObjectURL(meu.foto.url); meu.foto = foto; };
+    entrada.forEach((i) => { i.onchange = async () => {
+      if (!i.files[0]) return;
+      aviso.textContent = "Abrindo a foto…";
+      try { por(await refazer(i.files[0])); } catch { aviso.textContent = "Não deu para abrir essa foto. Tente outra."; i.value = ""; return; }
+      if (agora === meu && location.hash === rota) seguir(tipo, depois);
+    }; });
+    onde.querySelector("#sem-foto").onclick = () => { por(null); seguir(tipo, depois); };
+  } });
 }
 
-// ---- 3. Quem cuida, e quanto gastou ----
+// ---- Quem cuida: só com o mapa dos vizinhos ligado, antes de mandar o ponto ----
 function telaDeQuem(c, tipo, d) {
   const t = TIPOS[tipo], q = quem(c), g = gastoDaArea(tipo, d), [n, frase] = g ? dinheiroDaArea(g, q.da) : [];
-  return tela("Quem cuida", "Quem cuida disso", botaoVoltar(`#/apontar/${tipo}/onde`, "Onde é?"), `
+  return tela("Quem cuida", "Quem cuida disso", botaoVoltar(`#/apontar/${tipo}/foto`, "Tem uma foto?"), `
       <h1 tabindex="-1">${t.dela ? `${t.dela} ${q.a}` : `${q.A} sabe dizer quem cuida`}</h1>
       ${t.nota && !(c.uf === "DF" && /prefeitura/.test(t.nota)) ? `<p class="texto">${t.nota}</p>` : ""}
       ${agora.daLista ? `<p class="texto">O que a lista do TCU diz dela: ${x(agora.daLista)}.</p>` : ""}
       ${g ? `<div class="gasto-da-area cor-${t.area}"><p class="grande"><span class="num p">${n}</span><span class="ao-lado">${x(frase)}</span></p><span class="cem"><i style="width:${g.n}%"></i></span><p class="nota">${g.v ? `${x(g.v)} em ${g.ano}` : `Em ${g.ano}`}</p>${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}</div>` : ""}
-      ${t.casos.length ? `<h2>O que aconteceu?</h2><div class="escolher" role="group" aria-label="O que aconteceu?">${t.casos.map(([nome], i) => `<button type="button" data-i="${i}">${nome}</button>`).join("")}</div>` : ""}
-      <h2>${LIGADO.vizinhos && agora.ponto ? "O que vai aparecer no mapa" : "O que vai no texto"}</h2>
-      <div class="no-texto">${figura(t.icone)}<span><b></b><small>${[agora.ponto ? "o lugar" : "", agora.foto ? "a foto" : ""].filter(Boolean).join(" e ") || "o que você viu"}, sem o seu nome</small></span></div>
-      ${LIGADO.vizinhos && agora.ponto ? `<button type="button" class="botao" id="mandar-ponto">Mandar</button><p class="nota">A foto é conferida antes de aparecer para os outros.</p><a class="contorno" id="sem-mandar" href="#/apontar/${tipo}/texto" hidden>Fazer o texto para a ouvidoria</a>` : `<a class="botao" href="#/apontar/${tipo}/texto">Fazer o texto</a>`}`, (onde) => {
+      <h2>O que vai aparecer no mapa</h2>
+      <div class="no-texto">${figura(t.icone)}<span><b>${x(nomeDoCaso(agora))}</b><small>${agora.foto ? "o lugar e a foto" : "o lugar"}, sem o seu nome</small></span></div>
+      <button type="button" class="botao" id="mandar-ponto">Mandar</button><p class="nota">A foto é conferida antes de aparecer para os outros.</p><a class="contorno" id="sem-mandar" href="#/apontar/${tipo}/texto" hidden>Fazer o texto para a ouvidoria</a>`, (onde) => {
     const mandar = onde.querySelector("#mandar-ponto"), meu = agora, rota = location.hash;
     // Mandar demora, e a pessoa pode sair desta tela e voltar: o que está acontecendo fica no problema, e não no botão.
     const mostrarEnvio = () => { const b = document.querySelector("#mandar-ponto"); if (!b || agora !== meu) return; b.disabled = !!meu.mandando; b.textContent = meu.mandando ? "Mandando…" : "Mandar"; document.querySelector("#sem-mandar").hidden = !meu.falhou; };
-    if (mandar) mandar.onclick = async () => {
+    mandar.onclick = async () => {
       if (meu.mandando) return;
       Object.assign(meu, { mandando: true, falhou: false });
       mostrarEnvio();
@@ -184,15 +202,11 @@ function telaDeQuem(c, tipo, d) {
       mostrarEnvio();
       if (id && agora === meu && location.hash === rota) desviar(`#/apontar/anotado/${tipo}`);
     };
-    if (mandar) mostrarEnvio();
-    const grupo = onde.querySelector(".escolher"), nome = onde.querySelector(".no-texto b");
-    const mostrar = () => { nome.textContent = nomeDoCaso(agora); grupo?.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === agora.caso))); };
-    if (grupo) grupo.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const i = Number(b.dataset.i); agora.caso = agora.caso === i ? -1 : i; mostrar(); };
-    mostrar();
+    mostrarEnvio();
   });
 }
 
-// ---- 4. O texto pronto ----
+// ---- 5. Quem cuida e o texto pronto ----
 /** O iPhone só deixa a página copiar sozinha em endereço da internet; aqui dentro, o texto é copiado de um campo, como a pessoa faria. */
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); return true; } catch { /* tenta do outro jeito */ }
@@ -203,26 +217,38 @@ async function copiar(texto) {
   campo.setSelectionRange(0, texto.length);
   try { return document.execCommand("copy"); } finally { campo.remove(); }
 }
-function telaDoTexto(c, tipo) {
-  agora.pronto = true;
-  const q = quem(c), df = c.uf === "DF", texto = textoPronto(agora), incompleto = falta(agora), procura = `https://www.google.com/search?q=${encodeURIComponent(df ? "ouvidoria governo do Distrito Federal" : `ouvidoria prefeitura ${c.nome} ${c.uf}`)}`;
-  return tela("O texto pronto", "O texto está pronto", botaoVoltar(...(agora.volta ?? [`#/apontar/${tipo}/quem`, "Quem cuida"])), `
-      <h1 tabindex="-1">${incompleto.length ? `Falta você escrever ${incompleto.join(" e ")}` : `O texto para ${x(q.inteiro)} está pronto`}</h1>
-      ${incompleto.length ? `<p class="texto">O texto é para ${x(q.inteiro)}. Complete onde está “escreva aqui” na hora de mandar.</p>` : ""}
+/** Um quadrinho do fim: o que vai junto, e o toque para mudar. */
+const quadrinho = (id, passo, nome, dentro) => `<a href="${passo}" id="${id}"><span>${dentro}</span><b>${nome}</b></a>`;
+function telaDoTexto(c, tipo, d) {
+  Object.assign(agora, { pronto: true, conserta: false });
+  const t = TIPOS[tipo], q = quem(c), df = c.uf === "DF", g = gastoDaArea(tipo, d), [n, frase] = g ? dinheiroDaArea(g, df ? "dele" : "dela") : [], texto = textoPronto(agora), incompleto = falta(agora), nota = t.nota && !(df && /prefeitura/.test(t.nota)) ? t.nota : "";
+  const procura = `https://www.google.com/search?q=${encodeURIComponent(df ? "ouvidoria governo do Distrito Federal" : `ouvidoria prefeitura ${c.nome} ${c.uf}`)}`, { ponto, foto, endereco } = agora;
+  const fica = ["O texto", ponto || endereco ? "o lugar" : "", foto ? "a foto" : ""].filter(Boolean), junto = fica.length > 1 ? `${fica.slice(0, -1).join(", ")} e ${fica.at(-1)} ficam` : "O texto fica";
+  return tela("O texto pronto", "O texto está pronto", botaoVoltar(...(agora.volta ?? [`#/apontar/${tipo}/foto`, "Tem uma foto?"])), `
+      <h1 tabindex="-1">${t.dela ? `${t.dela} ${q.a}` : `${q.A} sabe dizer quem cuida`}</h1>
+      ${nota ? `<p class="texto">${nota}</p>` : ""}
+      ${agora.daLista ? `<p class="texto">O que a lista do TCU diz da obra: ${x(agora.daLista)}.</p>` : ""}
+      ${g ? `<div class="o-gasto cor-${t.area}"><p><b>${n}</b><span>${x(frase)} em ${g.ano}</span></p><span class="cem"><i style="width:${g.n}%"></i></span>${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}</div>` : ""}
+      <h2>${incompleto.length ? `Falta você escrever ${incompleto.join(" e ")}` : "O seu texto está pronto"}</h2>
+      ${agora.mandado ? "" : `<div class="quadrinhos">${endereco || !ponto ? quadrinho("mudar-lugar", `#/apontar/${tipo}/${endereco ? "endereco" : "onde"}`, endereco ? "Mudar o endereço" : "Pôr o lugar", endereco ? `<em>${x(endereco)}</em>` : "") : quadrinho("mudar-lugar", `#/apontar/${tipo}/onde`, "Mudar o lugar", `${agora.mapinha ? `<img src="${agora.mapinha}" alt="">` : ""}${pino(t.icone)}`)}${quadrinho("mudar-foto", `#/apontar/${tipo}/foto`, foto ? "Trocar a foto" : "Pôr uma foto", foto ? `<img src="${foto.url}" alt="">` : CAMERA)}</div>`}
       <div class="texto-pronto">${texto.split("\n\n").map((p) => `<p>${x(p)}</p>`).join("")}</div>
+      ${incompleto.length ? `<p class="nota">Complete onde está “escreva aqui” na hora de mandar.</p>` : ""}
       <button type="button" class="botao" id="copiar">Copiar o texto</button>
-      <button type="button" class="contorno" id="enviar">${agora.foto ? "Enviar com a foto" : "Enviar"}</button>
-      <p class="nota" role="status"></p>
-      <ul class="perguntas menores">
-        <li><a href="${x(procura)}"><span><b>Para onde eu mando?</b><small>Para a ouvidoria ${q.da}. Ela é obrigada a responder. Toque para procurar o endereço na internet.</small></span>${FORA}</a></li>
-        <li><div><b>Quanto tempo ela tem?</b><small>30 dias, que podem virar 60. É o artigo 16 da Lei 13.460, de 2017.</small></div></li>
-      </ul>
-      ${agora.mandado || !(agora.ponto || agora.foto) ? "" : `<p class="nota">${agora.ponto && agora.foto ? "A foto e o ponto marcado ficam" : agora.foto ? "A foto fica" : "O ponto marcado fica"} só no seu telefone até você enviar.${agora.ponto ? " O desenho das ruas vem da internet, e quem o entrega fica sabendo a região que você olhou." : ""}</p>`}`, (onde) => {
-    const aviso = onde.querySelector("[role=status]"), bCopiar = onde.querySelector("#copiar"), enviar = onde.querySelector("#enviar");
-    bCopiar.onclick = async () => { const foi = await copiar(texto); bCopiar.textContent = foi ? "Copiado" : "Copiar o texto"; aviso.textContent = foi ? (agora.foto ? "O texto está copiado. A foto vai à parte." : "O texto está copiado.") : "Não deu para copiar. Toque e segure no texto para copiar."; };
-    enviar.onclick = async () => {
-      enviar.disabled = true;
-      try { if (await mandarFoto(agora.foto?.arquivo, texto) === false) bCopiar.click(); } catch { abrirCartao("Não deu para enviar", "<p>Copie o texto e mande a foto pela sua galeria.</p>", enviar); } finally { enviar.disabled = false; }
+      ${agora.mandado ? "" : `<p class="nota">${junto} só no seu telefone até você mandar.${ponto ? " O desenho das ruas vem da internet, e quem o entrega fica sabendo a região que você olhou." : ""}</p>`}`, (onde) => {
+    const bCopiar = onde.querySelector("#copiar");
+    onde.querySelectorAll(".quadrinhos a").forEach((a) => { a.onclick = () => { agora.conserta = true; }; });
+    bCopiar.onclick = async () => {
+      const foi = await copiar(texto);
+      const cartao = abrirCartao(foi ? "Texto copiado. Agora mande para a ouvidoria" : "Mande para a ouvidoria", `${foi ? "" : "<p>Não deu para copiar sozinho. Veja o texto de novo e toque e segure nele para copiar.</p>"}<p>É onde ${q.para} recebe pedidos e reclamações. A lei dá 30 dias para a resposta, que podem virar 60.</p>`, bCopiar,
+        `<div class="pe-do-cartao"><a class="botao" href="${x(procura)}">Procurar a ouvidoria</a><button type="button" class="suave" id="enviar">${foto ? "Mandar com a foto" : "Mandar de outro jeito"}</button><button type="button" class="simples" data-fechar>Ver o texto de novo</button><p class="nota" role="status"></p></div>`);
+      const enviar = cartao?.querySelector("#enviar");
+      if (enviar) enviar.onclick = async () => {
+        enviar.disabled = true;
+        let deu = true;
+        try { deu = await mandarFoto(foto?.arquivo, texto) !== false; } catch { deu = false; }
+        enviar.disabled = false;
+        cartao.querySelector("[role=status]").textContent = deu ? "" : "Não deu para mandar daqui. Cole o texto no lugar onde você vai mandar.";
+      };
     };
   });
 }
@@ -234,7 +260,7 @@ export async function abrir([, tipo, passo], c, mostrar) {
     if (vizinhos.sua(tipo)) return vizinhos.abrir([tipo, passo], c, mostrar);
     if (!vizinhos.aceitou()) return desviar("#/apontar/combinado");
   }
-  if (!tipo || tipo === "tipo") { if (agora.pronto || agora.mandado || agora.troca || agora.mandando) retomar({}); return pintar(telaDoTipo(), mostrar); }
+  if (!tipo || tipo === "tipo") { if (agora.pronto || agora.mandado || agora.troca || agora.mandando) retomar({}); return pintar(telaDoTipo(c), mostrar); }
   if (!TIPOS[tipo]) return desviar("#/apontar");
   const rota = location.hash;
   if (tipo === "obra" && !passo) {
@@ -247,11 +273,14 @@ export async function abrir([, tipo, passo], c, mostrar) {
   if (agora.cidade && agora.tipo === tipo) c = agora.cidade;   // o ponto já mandado pode ser de outra cidade
   // A página pode ter sido carregada de novo no meio do caminho: sem a escolha, o texto perderia o nome da obra sem avisar.
   if (tipo === "obra" && (agora.tipo !== "obra" || agora.ibge !== c.ibge)) return desviar("#/apontar/obra");
-  if (passo === "onde") { comecar(c, tipo); return pintar(telaDoLugar(c, tipo), mostrar); }
+  if (passo === "caso" && tipo === "obra") return desviar("#/apontar/obra");
+  if (passo === "caso" || passo === "onde") { comecar(c, tipo); return pintar((passo === "caso" ? telaDoCaso : telaDoLugar)(c, tipo), mostrar); }
   // Quem chega no meio do caminho (o aplicativo fechou e abriu de novo) recomeça: a foto e o lugar não ficaram guardados.
-  if (agora.tipo !== tipo || agora.ibge !== c.ibge) return desviar(`#/apontar/${tipo}/onde`);
-  if (passo === "texto") return pintar(telaDoTexto(c, tipo), mostrar);
-  if (agora.mandado) return desviar("#/apontar");   // já foi: o botão de mandar não aparece de novo
-  const d = TIPOS[tipo].area ? await esperar(arquivo("", c.ibge), mostrar) : null;
-  if (location.hash === rota) pintar(telaDeQuem(c, tipo, d), mostrar);
+  if (agora.tipo !== tipo || agora.ibge !== c.ibge) return desviar(PRIMEIRO(tipo));
+  const daFolha = { endereco: telaDoEndereco, fora: telaDeFora, foto: telaDaFoto }[passo];
+  if (agora.mandado && passo !== "texto") return desviar("#/apontar");   // já foi: o botão de mandar não aparece de novo
+  if (daFolha) return pintar(daFolha(c, tipo), mostrar);
+  if (passo !== "texto" && !(LIGADO.vizinhos && agora.ponto)) return desviar(`#/apontar/${tipo}/texto`);
+  const d = TIPOS[tipo].area ? await esperar(arquivo("", c.ibge), mostrar).catch(() => null) : null;   // sem os números, o texto sai do mesmo jeito
+  if (location.hash === rota) pintar((passo === "texto" ? telaDoTexto : telaDeQuem)(c, tipo, d), mostrar);
 }

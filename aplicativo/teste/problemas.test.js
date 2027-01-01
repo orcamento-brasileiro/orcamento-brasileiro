@@ -20,6 +20,11 @@ test("a tela diz o que falta escrever, e só isso", () => {
   assert.deepEqual(falta({ tipo: "luz", caso: -1, ponto: null }), ["o endereço"]);
   assert.deepEqual(falta(base), []);
 });
+test("o que a pessoa escreveu entra no texto, e deixa de faltar", () => {
+  const p = { tipo: "outra", ponto: null, endereco: "Rua das Flores, 210", escrito: "O banco da praça está quebrado" };
+  assert.match(textoPronto(p), /O que eu vi: O banco da praça está quebrado\.\n\nO endereço é: Rua das Flores, 210\.$/);
+  assert.deepEqual(falta(p), []);
+});
 test("um ponto em outra cidade é percebido, e perto da divisa não", () => {
   const quadrado = [[0, 0, 100, 0, 100, 100, 0, 100, 0, 0]];
   assert.equal(foraDe(quadrado, [50, 50]), false);

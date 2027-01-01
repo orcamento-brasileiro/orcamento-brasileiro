@@ -34,12 +34,18 @@ export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }
     else if (type === "background") mapa.setPaintProperty(id, "background-color", "#f1ede4");
     else if (id === "water") mapa.setPaintProperty(id, "fill-color", "#bfdcea");
     else if (/^(park|landcover_wood)$/.test(id)) mapa.setPaintProperty(id, "fill-color", "#dfe8d3");
+    // As ruas em branco e as avenidas em amarelo claro: de perto, a pessoa procura a rua dela.
+    else if (id === "highway_minor") { mapa.setPaintProperty(id, "line-color", "#fff"); mapa.setPaintProperty(id, "line-opacity", 1); mapa.setPaintProperty(id, "line-width", ["interpolate", ["exponential", 1.55], ["zoom"], 12, 1, 15, 4.5, 17, 11, 20, 34]); }
+    else if (id === "highway_path") mapa.setPaintProperty(id, "line-color", "#faf8f3");
+    else if (/^highway_.*_casing$/.test(id)) mapa.setPaintProperty(id, "line-color", "#e6d5a6");
+    else if (/^highway_.*_inner$/.test(id)) mapa.setPaintProperty(id, "line-color", "#f8e9bf");
+    else if (/^highway-name-(minor|major)$/.test(id)) { mapa.setPaintProperty(id, "text-color", "#4b473f"); mapa.setPaintProperty(id, "text-halo-color", "#fff"); mapa.setLayoutProperty(id, "text-size", 14); }
   }
   if (!ponto) await centro(mapa, cidade);
   mapa.on("movestart", (e) => { if (e.originalEvent) mexeu(); });
   mapa.on("moveend", parou);
   return {
-    mapa, marcar: (p, html) => new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { innerHTML: html }), anchor: "bottom" }).setLngLat(p).addTo(mapa), ir: (p, zoom = 17) => mapa.jumpTo({ center: p, zoom }), fora: () => foraDe([...aneis, ...(ILHAS[cidade.ibge] ?? [])], milesimos(mapa.getCenter().toArray())), meio: () => mapa.getCenter().toArray(),
+    mapa, marcar: (p, html, anchor = "bottom") => new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { innerHTML: html }), anchor }).setLngLat(p).addTo(mapa), ir: (p, zoom = 17) => mapa.jumpTo({ center: p, zoom }), fora: (p = mapa.getCenter().toArray()) => foraDe([...aneis, ...(ILHAS[cidade.ibge] ?? [])], milesimos(p)), meio: () => mapa.getCenter().toArray(),
     rua: () => ruaPerto(mapa.getZoom() < 14 ? [] : mapa.querySourceFeatures("openmaptiles", { sourceLayer: "transportation_name" }).flatMap(({ geometry: g, properties: p }) => (g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : []).map((l) => ({ nome: p.name, l }))), mapa.getCenter().toArray()),
   };
 }

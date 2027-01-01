@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 /// Usa o aplicativo como uma pessoa usaria, num simulador, com o site que está no ar. Cada tela fica guardada em imagem no resultado do teste.
@@ -163,6 +164,56 @@ final class TestesDeTela: XCTestCase {
         XCTAssertTrue(passos.waitForNonExistence(timeout: 8), "voltar, no alto, tem de sair das perguntas")
         XCTAssertTrue(app.tabBars.firstMatch.isHittable, "de volta à lista, a barra aparece de novo")
         foto("22-de-volta-ao-assunto")
+    }
+
+    /// Apontar um problema pelo mapa: o que viu, onde está (com a pergunta do iPhone), o endereço escrito com o teclado aberto, e o texto pronto.
+    func testApontarPeloMapa() {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: -18.9177, longitude: -48.2620))   // uma rua de Uberlândia
+        app.launch()
+        if pagina.buttons["Começar"].waitForExistence(timeout: 20) {
+            comecar()
+            let busca = pagina.descendants(matching: .any).matching(NSPredicate(format: "elementType IN {%d, %d}", XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.textField.rawValue)).firstMatch
+            busca.tap()
+            busca.typeText("Uberlândia")
+            pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Uberlândia'")).firstMatch.tap()
+            ver("Agora não").tap()
+        }
+        ver("Tudo sobre")
+        aba("Participar")
+        ver("Apontar um problema").tap()
+        ver("O que você viu?")
+        XCTAssertFalse(app.tabBars.firstMatch.isHittable, "a barra de baixo devia sumir")
+        let onde = pagina.buttons["Usar onde estou"]
+        XCTAssertTrue(onde.waitForExistence(timeout: 30), "o mapa das ruas não abriu")
+        foto("30-o-que-viu")
+        onde.tap()
+        let deixar = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label CONTAINS 'Durante' OR label CONTAINS 'While'")).firstMatch
+        if deixar.waitForExistence(timeout: 6) { deixar.tap() }
+        sleep(4)
+        foto("31-onde-estou")
+        ver("Rua e calçada").tap()
+        ver("Buraco na rua").tap()
+        ver("Perto de")
+        sleep(2)
+        foto("32-onde-e")
+        pagina.buttons.matching(NSPredicate(format: "label CONTAINS 'Corrigir' OR label CONTAINS 'Perto de'")).firstMatch.tap()
+        ver("Qual é o endereço?")
+        let campo = pagina.textFields.firstMatch
+        campo.tap()
+        campo.typeText(", 210")
+        foto("33-endereco-com-teclado")
+        let segue = pagina.buttons["Continuar"]
+        XCTAssertTrue(segue.isHittable, "o teclado cobriu o botão")
+        segue.tap()
+        ver("Tem uma foto?")
+        foto("34-foto")
+        pagina.buttons["Sem foto"].tap()
+        ver("O seu texto está pronto")
+        ver("O endereço é:")
+        foto("35-texto")
+        pagina.buttons["Copiar o texto"].tap()
+        ver("Agora mande para a ouvidoria")
+        foto("36-copiado")
     }
 
     func testSite() {

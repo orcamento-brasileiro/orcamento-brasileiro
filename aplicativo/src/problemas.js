@@ -24,13 +24,13 @@ export const TIPOS = {
 
 /** O endereço do ponto no mapa, para quem recebe o texto abrir. */
 export const noMapa = ([lng, lat]) => `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
-/** O que o texto não tem como dizer sozinho. Não há campo para escrever aqui: a pessoa completa na hora de mandar. */
-export const falta = ({ tipo, ponto }) => [...(tipo === "outra" ? ["o que você viu"] : []), ...(ponto ? [] : ["o endereço"])];
+/** O que o texto ainda não diz: a pessoa completa na hora de mandar. */
+export const falta = ({ tipo, ponto, endereco, escrito }) => [...(tipo === "outra" && !escrito ? ["o que você viu"] : []), ...(ponto || endereco ? [] : ["o endereço"])];
 const AQUI = "(escreva aqui)";
-/** O texto para a ouvidoria. `caso` é a posição em `casos` (-1: nenhum); `obra`, o nome da que a pessoa escolheu na lista; o que falta fica marcado para ela escrever. */
-export function textoPronto({ tipo, caso = -1, obra = "", ponto, rua = "", foto }) {
+/** O texto para a ouvidoria. `caso` é a posição em `casos` (-1: nenhum); `obra`, o nome da que a pessoa escolheu na lista; `endereco` e `escrito`, o que ela escreveu; o que falta fica marcado para ela escrever. */
+export function textoPronto({ tipo, caso = -1, obra = "", ponto, rua = "", foto, endereco = "", escrito = "" }) {
   const t = TIPOS[tipo], [, frase] = t.casos[caso] ?? t.geral, oQue = obra ? `A obra "${obra}" está parada` : frase;
-  return `${oQue}${ponto ? `, no lugar marcado no mapa${rua ? `, perto de: ${rua}` : ""}` : ""}. ${foto ? "A foto vai junto. " : ""}Peço ${t.pede} e uma resposta no prazo da Lei 13.460, de 2017.\n\n${tipo === "outra" ? `O que eu vi: ${AQUI}\n\n` : ""}${ponto ? `O lugar no mapa: ${noMapa(ponto)}` : `O endereço é: ${AQUI}`}`;
+  return `${oQue}${ponto ? `, no lugar marcado no mapa${rua ? `, perto de: ${rua}` : ""}` : ""}. ${foto ? "A foto vai junto. " : ""}Peço ${t.pede} e uma resposta no prazo da Lei 13.460, de 2017.\n\n${tipo === "outra" ? `O que eu vi: ${escrito ? `${escrito}.` : AQUI}\n\n` : ""}${ponto ? `O lugar no mapa: ${noMapa(ponto)}` : `O endereço é: ${endereco ? `${endereco}.` : AQUI}`}`;
 }
 export const nomeDoCaso = ({ tipo, caso = -1, obra = "" }) => obra || (TIPOS[tipo].casos[caso] ?? TIPOS[tipo].geral)[0];
 /** O que a cidade gastou na área do problema: {n, v, fala, ano}, ou null quando não há área certa ou ela não chega a R$ 1 de cada R$ 100. */

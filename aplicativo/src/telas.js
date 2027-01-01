@@ -125,17 +125,17 @@ export function pintar(t, mostrar) {
   // A barra muda antes: no meio da passagem, a tela que muda de altura corta o movimento, e na volta a lista parava fora do lugar.
   return barraDeBaixo(!t.semBarra)?.then(desenhar) ?? desenhar();
 }
-/** Uma folha que sobe do pé da tela: a explicação de uma palavra ou de onde vem o número. `texto` já vem em HTML. */
-export function abrirCartao(titulo, texto, botao) {
+/** Uma folha que sobe do pé da tela: a explicação de uma palavra ou de onde vem o número. `texto` já vem em HTML; `pe`, os botões do fim. */
+export function abrirCartao(titulo, texto, botao, pe = `<button type="button" class="botao">Fechar</button>`) {
   if (document.querySelector(".cartao") || !botao.isConnected) return null;
   const cartao = document.createElement("dialog");
   cartao.className = "cartao";
   cartao.setAttribute("aria-labelledby", "do-cartao");
-  cartao.innerHTML = `<h2 id="do-cartao" tabindex="-1">${x(titulo)}</h2><div class="do-cartao">${texto}</div><button type="button" class="botao">Fechar</button>`;
+  cartao.innerHTML = `<h2 id="do-cartao" tabindex="-1">${x(titulo)}</h2><div class="do-cartao">${texto}</div>${pe}`;
   document.body.append(cartao);
   const comTeclado = botao.matches(":focus-visible");   // só quem usa teclado precisa ver o contorno na volta
   const sair = () => cartao.close();
-  cartao.onclick = (e) => { if (e.target === cartao || e.target.closest(".botao") || e.target.closest('a[href^="#"]')) sair(); };
+  cartao.onclick = (e) => { if (e.target === cartao || e.target.closest("button.botao, [data-fechar]") || e.target.closest('a[href^="#"]')) sair(); };
   cartao.onclose = () => { removeEventListener("hashchange", sair); cartao.remove(); botao.focus({ preventScroll: true, focusVisible: comTeclado }); };
   addEventListener("hashchange", sair);
   cartao.showModal();

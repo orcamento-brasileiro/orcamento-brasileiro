@@ -15,7 +15,7 @@ import NomesDasEmendas from "../../../components/politicos/NomesDasEmendas.astro
 import { cargoDeAntes, emendasDeAntes } from "../../../lib/duas-esferas";
 import { nomeArea } from "../../../lib/emendas-panorama";
 import CotaZero from "../../../components/politicos/CotaZero.astro";
-import { anoInteiro, anoPadrao, caminhoIbge, caminhoPolitico, cargoTopo, diasNoCargo, docPoliticos, ehEstadual, partidoDe, type Ano, type Politico } from "../../../lib/politicos";
+import { anoInteiro, anoPadrao, caminhoIbge, caminhoPolitico, cargoTopo, diasNoCargo, docPoliticos, ehEstadual, emAberto, partidoDe, type Ano, type Politico } from "../../../lib/politicos";
 
 export function getStaticPaths() {
   return (docPoliticos?.politicos ?? []).flatMap((p) => [
@@ -53,7 +53,7 @@ function deEstado(uf: string) {
   const prep: Record<string, string> = { AC: "do", AL: "de", AM: "do", AP: "do", BA: "da", CE: "do", DF: "do", ES: "do", GO: "de", MA: "do", MG: "de", MS: "de", MT: "de", PA: "do", PB: "da", PE: "de", PI: "do", PR: "do", RJ: "do", RN: "do", RO: "de", RR: "de", RS: "do", SC: "de", SE: "de", SP: "de", TO: "do" };
   return `${prep[uf] ?? "de"} ${doc.ufs[uf] ?? uf}`;
 }
-/** Até que mês vai o ano (o ano corrente ainda não fechou). */
+/** Até que mês vão os dados do ano. */
 function ultimoMes(a: Ano): number {
   if (a.noCargo) return a.noCargo.ate;
   const m = a.cota?.mes ?? [];
@@ -62,7 +62,7 @@ function ultimoMes(a: Ano): number {
 }
 const rotuloAno = (ano: string) => {
   const a = p.anos[ano];
-  return Number(ano) === new Date().getFullYear() && a.cota ? `${ano} (até ${MESES[ultimoMes(a) - 1]})` : ano;
+  return emAberto(ano) && a.cota ? `${ano} (até ${MESES[ultimoMes(a) - 1]})` : ano;
 };
 const milhoes = (v: number) => moedaExtenso(v);
 /** As partes do custo do ano e a frase do topo. */
@@ -73,7 +73,7 @@ function custo(a: Ano) {
 function frase(ano: string, a: Ano) {
   const c = custo(a);
   const quando = a.cota?.meses === 1 ? `Em ${MESES[ultimoMes(a) - 1]} de ${ano}`
-    : Number(ano) === new Date().getFullYear() ? `Em ${ano}, até ${MESES[ultimoMes(a) - 1]}` : `Em ${ano}`;
+    : emAberto(ano) ? `Em ${ano}, até ${a.cota ? MESES[ultimoMes(a) - 1] : "agora"}` : `Em ${ano}`;
   const partes: string[] = [];
   // Senador que não usou a cota: diz o R$ 0 com todas as letras.
   if (a.noCargo) partes.push(anoInteiro(ano, a)

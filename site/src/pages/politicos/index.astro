@@ -7,10 +7,10 @@
 import Base from "../../layouts/Base.astro";
 import Termo from "../../components/Termo.astro";
 import { moedaCurta } from "../../lib/formato";
-import { anoInteiro, caminhoPolitico, diasNoCargo, docPoliticos, partidoDe, type Politico } from "../../lib/politicos";
+import { ANO_FECHADO, anoInteiro, caminhoPolitico, diasNoCargo, docPoliticos, partidoDe, type Politico } from "../../lib/politicos";
 
 const doc = docPoliticos;
-const ano = String(new Date().getFullYear() - 1);
+const ano = String(ANO_FECHADO);
 const atuais = (doc?.politicos ?? []).filter((p) => p.atual !== false);
 const porUf = new Map<string, Politico[]>();
 // Uma linha por pessoa: quem passou por dois cargos aparece no mais recente, com o antigo numa nota.

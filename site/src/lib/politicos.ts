@@ -3,6 +3,7 @@
  * (public/data/politicos/politicos.json). Deputados federais e senadores; governadores, deputados estaduais e
  * distritais eleitos em 2022 (politicos_estaduais.py).
  */
+import { anoFechadoEm } from "./ano-fechado";
 import { docCidades, caminhoCidade, slug } from "./cidades";
 
 export interface Cota {
@@ -149,6 +150,13 @@ export interface DocPoliticos {
 const arquivos = import.meta.glob<DocPoliticos>("../../public/data/politicos/politicos.json", { eager: true, import: "default" });
 export const docPoliticos: DocPoliticos | null = Object.values(arquivos)[0] ?? null;
 
+/** O último ano fechado nos dados dos políticos, e se um ano ainda está incompleto (a página diz até que mês ele vai). */
+const lido = docPoliticos?.gerado ?? new Date().toISOString();
+export const ANO_FECHADO = anoFechadoEm(lido);
+export const emAberto = (ano: string | number) => Number(ano) > ANO_FECHADO;
+/** O último mês inteiro do ano quando os dados foram lidos (0: nenhum). Vale para o salário de quem não tem gasto publicado mês a mês. */
+export const mesDaLeitura = (ano: string | number) => (Number(ano) < Number(lido.slice(0, 4)) ? 12 : Number(lido.slice(5, 7)) - 1);
+
 export const caminhoPolitico = (p: Pick<Politico, "uf" | "slug">) => `/politicos/${p.uf.toLowerCase()}/${p.slug}`;
 
 /** slug do nome nas emendas → a página da pessoa. Vale qualquer nome que a CGU use para ela. Quando duas pessoas têm o mesmo
@@ -189,7 +197,7 @@ export function avisosDosNomes(): Record<string, AvisoDoNome> {
 /** O ano que a página abre: o último fechado, se houver dado nele; senão o mais recente. */
 export function anoPadrao(p: Politico): string {
   const anos = Object.keys(p.anos).sort();
-  const fechado = String(new Date().getFullYear() - 1);
+  const fechado = String(ANO_FECHADO);
   return anos.includes(fechado) ? fechado : anos.at(-1)!;
 }
 

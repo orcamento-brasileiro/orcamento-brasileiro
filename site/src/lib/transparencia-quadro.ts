@@ -12,8 +12,8 @@ export type Orgao = [string, string, number | null, "p" | "c" | "g" | "a", strin
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 const barreiras = (l: Orgao | null) => (l?.[10] ? l[10].split(";") : []);
-/** "Pede captcha e Pede login" → "pede captcha e pede login" (CPF continua em maiúsculas) */
-const minuscula = (t: string) => t.replace(/(^| e )(Pede|Bloqueia)/g, (_m, a: string, b: string) => a + b.toLowerCase());
+/** "Pede captcha e Pede login" → "pede captcha e pede login"; qualquer verbo do aviso ("Proíbe a leitura…"), e CPF continua em maiúsculas */
+const minuscula = (t: string) => t.replace(/(^| e )(\p{Lu}\p{Ll})/gu, (_m, a: string, b: string) => a + b.toLowerCase());
 
 const NOMES = { p: "Prefeitura", c: "Câmara", g: "Governo", a: "Assembleia" } as const;
 /** com o artigo: "a Prefeitura", "o Governo"; e "da Prefeitura", "do Governo" */

@@ -24,12 +24,12 @@ const semLetra = !letra;
     <Fragment set:html={html} />
     <p class="mais"><a href={`/transparencia-verificada?uf=${uf}#mapa`}>Os outros estados e como medimos</a></p>
     <p class="menor">
-      Todo mês um programa nosso tenta ler a folha dos servidores no portal do Governo e a verba dos deputados no da
-      Assembleia. A letra vai de A a D e resume quatro perguntas: publica todo mês, está em dia, dá para baixar e vem
+      Todo mês um programa nosso tenta ler a folha dos servidores no portal do Governo e a verba dos deputados no da{" "}
+      {uf === "DF" ? "Câmara Legislativa" : "Assembleia"}. A letra vai de A a D e resume quatro perguntas: publica todo mês, está em dia, dá para baixar e vem
       completo. Na folha, vem completo quer dizer trazer o órgão, as partes do salário e quanto foi cortado pelo teto;
       na verba, o deputado, o tipo de gasto e o CNPJ de quem recebeu. Barreira (captcha, login, bloqueio de programas)
-      põe o sinal de menos. As duas perguntas de baixo vêm de uma pesquisa feita à mão de 19 a 21 de novembro de 2026;
-      só entram na letra onde um programa nosso também leu o dado.{semLetra && " Onde ainda não temos programa, o portal fica sem letra: só aparece a barreira que vimos ao testar à mão."}
+      põe o sinal de menos. {extras.length === 1 ? "A pergunta de baixo vem" : "As duas perguntas de baixo vêm"} de uma
+      pesquisa feita à mão de 19 a 21 de novembro de 2026; só {extras.length === 1 ? "entra" : "entram"} na letra onde um programa nosso também leu o dado.{semLetra && " Onde ainda não temos programa, o portal fica sem letra: só aparece a barreira que vimos ao testar à mão."}
     </p>
   </div>
 )}

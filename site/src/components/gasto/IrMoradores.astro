@@ -22,6 +22,7 @@ interface Props {
 }
 const { cidade: c, deOnde, grupo, esfera = "mun", cartao = false } = Astro.props;
 const ir = irMoradoresDe(c, esfera);
+const ehDF = c.ibge === 53;
 const comparaveis = esfera === "uf" ? "Mediana dos estados" : "Cidades parecidas";
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
@@ -52,7 +53,7 @@ const frente = ir && ir.mediana ? ir.porHab / ir.mediana - 1 : null;
     {esfera === "uf" ? (
       <p class="menor">
         É o imposto descontado do salário mais o pago na declaração, menos o que voltou na restituição, somando as
-        declarações de quem mora em cada cidade do estado. A arrecadação federal que a Receita registra em cada estado
+        declarações de quem mora {ehDF ? "no Distrito Federal" : "em cada cidade do estado"}. A arrecadação federal que a Receita registra em cada estado
         conta o imposto onde fica a sede da empresa que o recolheu, e por isso os estados com sedes de grandes empresas,
         como São Paulo e o Distrito Federal, aparecem lá bem mais altos. Não inclui INSS nem impostos embutidos nas compras.
       </p>
@@ -64,7 +65,7 @@ const frente = ir && ir.mediana ? ir.porHab / ir.mediana - 1 : null;
         maior que o imposto de renda registrado nela. Não inclui INSS nem impostos embutidos nas compras.
       </p>
     )}
-    <p class="fonte">Fonte: {ir.fonte}, ano-calendário {ir.ano}{esfera === "uf" && ", somando as cidades do estado"}.</p>
+    <p class="fonte">Fonte: {ir.fonte}, ano-calendário {ir.ano}{esfera === "uf" && !ehDF && ", somando as cidades do estado"}.</p>
   </section>
 )}
 
@@ -82,7 +83,7 @@ const frente = ir && ir.mediana ? ir.porHab / ir.mediana - 1 : null;
       {esfera === "uf" ? (
         <p class="menor">
           É o imposto descontado do salário mais o pago na declaração, menos o que voltou na restituição, somando as
-          declarações de quem mora em cada cidade do estado. A arrecadação federal que a Receita registra em cada estado
+          declarações de quem mora {ehDF ? "no Distrito Federal" : "em cada cidade do estado"}. A arrecadação federal que a Receita registra em cada estado
           conta o imposto onde fica a sede da empresa que o recolheu, e por isso os estados com sedes de grandes empresas,
           como São Paulo e o Distrito Federal, aparecem lá bem mais altos. Não inclui INSS nem impostos embutidos nas compras.
         </p>
@@ -101,7 +102,7 @@ const frente = ir && ir.mediana ? ir.porHab / ir.mediana - 1 : null;
       <div><span>Por morador</span><strong class="num">{porPessoa(ir.porHab)}</strong></div>
       {ir.mediana !== null && grupo && <div><span>{comparaveis}</span><strong class="num muted">{porPessoa(ir.mediana)}</strong></div>}
     </div>
-    <p class="fonte">Fonte: {ir.fonte}, ano-calendário {ir.ano}{esfera === "uf" && ", somando as cidades do estado"}.</p>
+    <p class="fonte">Fonte: {ir.fonte}, ano-calendário {ir.ano}{esfera === "uf" && !ehDF && ", somando as cidades do estado"}.</p>
   </section>
 )}
 

@@ -4,6 +4,7 @@
  * lido no build. Sem o arquivo, tudo vem null.
  */
 import { NOMES_UF, type Cidade } from "./cidades";
+import { moedaExtenso } from "./formato";
 
 /** [n.º de obras, valor previsto, valor liberado] */
 type Soma = [number, number, number];
@@ -172,6 +173,22 @@ const comum = (d: DocObras): Comum => {
   };
 };
 
+/** O código de Brasília no IBGE, com que o TCU registra as obras do DF. */
+const BRASILIA = "5300108";
+
+/**
+ * O que a lista registra só como "DF", sem cidade. Os órgãos federais têm sede em Brasília e lançam nela contratos de
+ * outros lugares: não entram na conta de Brasília, e a página diz quantos são. null fora do DF ou quando não há nenhum.
+ */
+export function notaSoDF(obras: Obra[]): string | null {
+  if (!obras.length) return null;
+  const um = obras.length === 1, soma = moedaExtenso(obras.reduce((s, o) => s + o.previsto, 0));
+  const rios = obras.every((o) => /dragagem/i.test(o.nome) && /amazonas|solim[õo]es/i.test(o.nome));
+  return `A lista do TCU tem ${um ? "mais um contrato registrado" : `mais ${obras.length} contratos registrados`} só como “DF”, sem a cidade, de ${soma}${um ? "" : " somados"}. ${rios
+    ? `${um ? "É dragagem de rio" : "São dragagens de rios"} no Amazonas, que o DNIT registra no endereço da sede dele, em Brasília, e por isso não ${um ? "entra" : "entram"} nesta conta.`
+    : `${um ? "Não entra" : "Não entram"} nesta conta: os órgãos federais têm sede em Brasília e registram aqui contratos que podem ser de outros lugares.`}`;
+}
+
 export interface ObrasCidade extends Comum {
   n: number;
   previsto: number;
@@ -179,16 +196,18 @@ export interface ObrasCidade extends Comum {
   /** Obras federais ativas na cidade (em execução + paradas), na mesma lista do TCU. */
   ativas: number;
   obras: Obra[];
+  /** Só no DF: o que a lista registra como "DF", sem cidade, e fica fora da conta. */
+  soDF: Obra[];
 }
 
 /** As obras paradas de uma cidade. null sem o arquivo; n = 0 quando a cidade não tem nenhuma na lista. */
 export async function obrasNaCidade(c: Pick<Cidade, "ibge">): Promise<ObrasCidade | null> {
   const d = await docObrasParadas();
   if (!d) return null;
-  const chave = c.ibge === 53 ? "5300108" : String(c.ibge);
-  const m = d.mun[chave];
-  if (!m) return { ...comum(d), n: 0, previsto: 0, liberado: 0, ativas: 0, obras: [] };
-  return { ...comum(d), n: m[0], previsto: m[1], liberado: m[2], ativas: m[3], obras: m[4].map((o) => obra(o, d.bases)) };
+  const ehDF = c.ibge === 53, m = d.mun[ehDF ? BRASILIA : String(c.ibge)];
+  const soDF = ehDF ? (d.uf.DF?.sem_cidade ?? []).map((o) => obra(o, d.bases)) : [];
+  if (!m) return { ...comum(d), n: 0, previsto: 0, liberado: 0, ativas: 0, obras: [], soDF };
+  return { ...comum(d), n: m[0], previsto: m[1], liberado: m[2], ativas: m[3], obras: m[4].map((o) => obra(o, d.bases)), soDF };
 }
 
 export interface ObrasEstado extends Comum {
@@ -203,13 +222,30 @@ export interface ObrasEstado extends Comum {
   semCidade: Obra[];
   /** Obras do estado ligadas a um convênio do Transferegov, e o que a União depositou e o que está na conta. */
   convenios: { n: number; depositado: number; naConta: number } | null;
+  /** Só no DF: o que a lista registra como "DF", sem cidade, e fica fora da conta (semCidade vem vazia). */
+  soDF: Obra[];
 }
 
 export async function obrasNoEstado(uf: string): Promise<ObrasEstado | null> {
   const d = await docObrasParadas();
   const e = d?.uf[uf];
   if (!d) return null;
-  if (!e) return { ...comum(d), n: 0, previsto: 0, liberado: 0, ativas: 0, cidadesComObra: 0, cidades: [], quemPaga: [], maiores: [], semCidade: [], convenios: null };
+  // Brasília é cidade e estado: as duas páginas contam as mesmas obras, as que têm Brasília como lugar.
+  if (uf === "DF") {
+    const { obras, soDF, ...b } = (await obrasNaCidade({ ibge: 53 }))!;
+    const quem = new Map<string, Contagem>();
+    for (const o of obras) {
+      const q = quem.get(o.quemPaga) ?? { nome: o.quemPaga, n: 0, previsto: 0, liberado: 0 };
+      quem.set(o.quemPaga, { ...q, n: q.n + 1, previsto: q.previsto + o.previsto, liberado: q.liberado + o.liberado });
+    }
+    const conv = somaConvenios(obras);
+    return {
+      ...b, soDF, cidadesComObra: b.n > 0 ? 1 : 0, cidades: [], semCidade: [],
+      quemPaga: [...quem.values()].sort((x, y) => y.n - x.n || y.previsto - x.previsto),
+      maiores: [...obras].sort((x, y) => y.previsto - x.previsto), convenios: conv.n > 0 ? conv : null,
+    };
+  }
+  if (!e) return { ...comum(d), n: 0, previsto: 0, liberado: 0, ativas: 0, cidadesComObra: 0, cidades: [], quemPaga: [], maiores: [], semCidade: [], convenios: null, soDF: [] };
   return {
     ...comum(d),
     n: e.total[0],
@@ -222,6 +258,7 @@ export async function obrasNoEstado(uf: string): Promise<ObrasEstado | null> {
     maiores: e.maiores.map((o) => obra(o, d.bases)),
     semCidade: e.sem_cidade.map((o) => obra(o, d.bases)),
     convenios: e.transferegov ? { n: e.transferegov[0], depositado: e.transferegov[2], naConta: e.transferegov[3] } : null,
+    soDF: [],
   };
 }
 

@@ -121,7 +121,7 @@ const P: Record<string, string> = {
   "contratos": `Quantos contratos ${gov} assinou?`,
   "precos": `${Gov} paga caro pelos remédios?`,
   "receitas": "Sobrou ou faltou dinheiro?",
-  "emendas": "Quanto chega de Brasília em emendas?",
+  "emendas": ehDF ? "Quanto chega em emendas do Congresso?" : "Quanto chega de Brasília em emendas?",
   "emendas-estaduais": `Para onde os deputados ${ehDF ? "distritais" : "estaduais"} mandam dinheiro?`,
   "divida": `${Gov} deve muito?`,
   "capag": "Que nota o Tesouro deu?",
@@ -129,7 +129,7 @@ const P: Record<string, string> = {
   "pessoal": `Quanto ${gov} gasta com pessoal?`,
   "previdencia": "Quem paga a aposentadoria dos servidores?",
   "teto": "Quanto juízes e promotores ganham acima do teto?",
-  "transparencia": "O portal do governo e o da Assembleia mostram os dados?",
+  "transparencia": `O portal do governo e o da ${ehDF ? "Câmara Legislativa" : "Assembleia"} mostram os dados?`,
 };
 
 // Os grupos de cada aba: [id, título, a linha de baixo, assuntos]. Um grupo sem nenhum assunto some no navegador.
@@ -242,7 +242,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
               {id === "evolucao" && serie.length > 2 && (
                 <Bloco id="evolucao" pergunta={P["evolucao"]} cartao largo>
                   <section class="cc">
-                    {crescimento !== null && <p class="cc-resp">De {serie[0].ano} a {serie.at(-1)!.ano}, o gasto {crescimento >= 0 ? "cresceu" : "caiu"} <strong>{pct(Math.abs(crescimento))}</strong> acima da inflação.</p>}
+                    {crescimento !== null && <p class="cc-resp">De {serie[0].ano} a {serie.at(-1)!.ano}, o gasto {crescimento >= 0 ? <>cresceu <strong>{pct(crescimento)}</strong> acima da inflação</> : <>caiu <strong>{pct(-crescimento)}</strong>, já descontada a inflação</>}.</p>}
                     <ol class="anos">
                       {serie.map((p) => (
                         <li data-ano={p.ano} class:list={{ atual: p.ano === e.ano }} title={`${moedaCompleta(p.nominal)} em valores da época`}>
@@ -326,10 +326,12 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
     ))}
 
     <p class="nota">
-      Fonte: Declaração de Contas Anuais (DCA, Anexo I-E) entregue pelo governo estadual ao Tesouro Nacional pelo SICONFI.
-      Os números são os declarados pelo próprio estado e incluem Assembleia Legislativa, Tribunal de Justiça, Ministério Público
-      e Tribunal de Contas. Empenhado é o gasto comprometido no ano; não inclui despesas intraorçamentárias.
-      {!ehDF && " Em todos os anos, fica de fora do gasto a parte das prefeituras no ICMS (um quarto) e no IPVA (metade), que o estado arrecada e repassa."}
+      Fonte: Declaração de Contas Anuais (DCA, Anexo I-E) entregue pelo governo {ehDF ? "do DF" : "estadual"} ao Tesouro Nacional pelo SICONFI.{" "}
+      {ehDF
+        ? "Os números são os declarados pelo próprio governo e incluem a Câmara Legislativa e o Tribunal de Contas do DF. O Tribunal de Justiça e o Ministério Público do DF são pagos pela União."
+        : "Os números são os declarados pelo próprio estado e incluem Assembleia Legislativa, Tribunal de Justiça, Ministério Público e Tribunal de Contas."}{" "}
+      Empenhado é o gasto comprometido no ano; não inclui despesas intraorçamentárias.
+      {!ehDF && " Em todos os anos, fica de fora do gasto a parte das prefeituras no ICMS (um quarto) e no IPVA (metade), que o estado arrecada e repassa."}{" "}
       O valor por morador divide o gasto pela população que o IBGE estimou para o mesmo ano; até 2023, pela
       que veio junto com as contas.
       {ehDF

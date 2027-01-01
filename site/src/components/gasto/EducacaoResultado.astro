@@ -58,11 +58,13 @@ const quadro = ideb
 const series = linhas
   .filter(({ x }) => x!.serie.length > 2)
   .map(({ rotulo, x }) => ({ titulo: rotulo.split(" (")[0], x: x! }));
-// "perto da mediana das cidades parecidas" (até 0,1 de diferença), "acima…", "abaixo…" ou um de cada.
+// "perto da mediana das cidades parecidas" (até 0,1 de diferença), "acima…", "abaixo…" ou um de cada. Com menos de 10%
+// de diferença é só "um pouco": na mesma página, a etiqueta dessa nota diz "Parecido" (ladoDe, em lib/cidade-simples.ts).
 const lado = (x: NotaIdeb | null) => {
   if (!x || x.nota === null || x.mediana === null) return null;
   const d = Math.round((x.nota - x.mediana) * 10) / 10;
-  return Math.abs(d) <= 0.1 ? "perto" : d > 0 ? "acima" : "abaixo";
+  const pouco = Math.abs(x.nota - x.mediana) < 0.1 * x.mediana ? "um pouco " : "";
+  return Math.abs(d) <= 0.1 ? "perto" : `${pouco}${d > 0 ? "acima" : "abaixo"}`;
 };
 const lados = [lado(ideb?.mi ?? null), lado(ideb?.mf ?? null)];
 const ladosCom = lados.filter((l): l is string => l !== null);

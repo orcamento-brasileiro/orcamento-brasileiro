@@ -6,6 +6,7 @@
 import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { alertaPessoal, LIMITES_PESSOAL, pessoalDe, prudencial } from "../../lib/pessoal";
+import { oGoverno } from "../../lib/cidades";
 
 interface Props {
   ibge: number;
@@ -23,7 +24,9 @@ const { ibge, quem, ano, esfera = "uf", grupo = "dos estados", cartao = false } 
 const LIMITE = LIMITES_PESSOAL[esfera], PRUDENCIAL = prudencial(esfera), ALERTA = alertaPessoal(esfera);
 const mun = esfera === "mun";
 const ente = mun ? "a prefeitura" : "o governo";
-const enteCartao = mun ? "a prefeitura" : "o governo do estado";
+const enteCartao = oGoverno(esfera, ibge);
+// O limite da lei é o do Executivo; os outros poderes têm os seus. No DF, a Justiça e o Ministério Público são da União.
+const outrosLimites = ibge === 53 ? "a Câmara Legislativa tem o seu" : mun ? "a Câmara de Vereadores tem o seu" : "Assembleia, Justiça e Ministério Público têm os seus";
 const p = pessoalDe(ibge, esfera);
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const pct = (v: number) => `${nf1.format(v * 100)}%`;
@@ -95,7 +98,7 @@ const folha = u && u.bruta > 0 && u.ativos > 0 && u.ativos + u.inativos <= u.bru
       {comMediana && <>A coluna "{rotGrupo}" é a mediana {grupo}.{" "}</>}
       Esta porcentagem não é a mesma de "Com o quê gasta": lá, salários e encargos aparecem como parte de
       todo o gasto; aqui, o gasto com pessoal da lei aparece como parte da receita corrente líquida.
-      O limite vale para o Poder Executivo ({mun ? "a Câmara de Vereadores tem o seu" : "Assembleia, Justiça e Ministério Público têm os seus"}).
+      O limite vale para o Poder Executivo ({outrosLimites}).
       Acima de {pct(PRUDENCIAL)}, o limite prudencial, {enteCartao} não pode dar aumento, criar cargos nem contratar, com
       exceções como a reposição de {mun ? "professores e profissionais de saúde" : "professores, profissionais de saúde e policiais"}. Acima de {pct(LIMITE)}, precisa cortar o excesso em
       oito meses.
@@ -131,7 +134,7 @@ const folha = u && u.bruta > 0 && u.ativos > 0 && u.ativos + u.inativos <= u.bru
       <p class="menor">
         Esta porcentagem não é a mesma de "Com o quê gasta", mais acima: lá, salários e encargos aparecem como parte de
         todo o gasto; aqui, o gasto com pessoal da lei aparece como parte da receita corrente líquida.
-        O limite vale para o Poder Executivo ({mun ? "a Câmara de Vereadores tem o seu" : "Assembleia, Justiça e Ministério Público têm os seus"}).
+        O limite vale para o Poder Executivo ({outrosLimites}).
         Acima de {pct(PRUDENCIAL)}, o limite prudencial, {ente} não pode dar aumento, criar cargos nem contratar, com
         exceções como a reposição de {mun ? "professores e profissionais de saúde" : "professores, profissionais de saúde e policiais"}. Acima de {pct(LIMITE)}, precisa cortar o excesso em
         oito meses.

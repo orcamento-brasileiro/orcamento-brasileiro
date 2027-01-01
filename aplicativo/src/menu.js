@@ -19,6 +19,9 @@ const ASSUNTOS = [["Governo federal", "#/brasil/dinheiro"], ["Políticos", "#/br
 const linha = (onde, nome, sub = "") => `<li><a href="${x(onde)}"><span><b>${x(nome)}</b>${sub ? `<small>${x(sub)}</small>` : ""}</span>${SETA}</a></li>`;
 const grupo = (titulo, linhas, mais = 0) => (linhas.length ? `<h2>${titulo}</h2><ul class="perguntas menores">${linhas.join("")}</ul>${mais ? `<p class="nota">E mais ${milhar(mais)}. Escreva o nome inteiro.</p>` : ""}` : "");
 
+/** O texto dentro do campo e a largura dele, em letras (--largo). Na tela estreita, ou com a letra do telefone maior, fica o curto: a lupa já diz "procurar". */
+const dica = () => (innerWidth / (Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1) >= 360 ? ["Procurar cidade, político ou obra", 14.5] : ["Cidade, político ou obra", 10.8]);
+
 const textos = new WeakMap();
 /** As linhas da lista cujo texto (`de`) tem as palavras da busca: primeiro as que começam com ela. */
 function achar(lista, tem, comeca, de) {
@@ -41,10 +44,10 @@ export function resultado(busca, c, dados) {
 }
 
 function tela(c) {
-  const fazer = FAZER.filter(([, , , , para]) => para(c));
+  const fazer = FAZER.filter(([, , , , para]) => para(c)), [diz, largo] = dica();
   return { nome: "Menu", titulo: "Menu", site: `${SITE}/`, html: `<main class="pagina menu">
     <h1 tabindex="-1">Menu</h1>
-    <input class="busca" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Cidade, político, obra" aria-label="Procurar cidade, político ou obra" enterkeyhint="search">
+    <input class="busca lupa" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${diz}" style="--largo: ${largo}" aria-label="Procurar cidade, político ou obra" enterkeyhint="search">
     <p class="nota" role="status"></p>
     <div id="achados"></div>
     <div id="do-menu">

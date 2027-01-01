@@ -145,6 +145,11 @@ def _de(r: dict, nome: str) -> str:
     return f"{r.get('de', 'de')} {nome}"
 
 
+def _o(r: dict, nome: str) -> str:
+    """Depois de "seguir": "o Distrito Federal", "a Bahia", "Joinville"."""
+    return {"do": "o ", "da": "a "}.get(r.get("de"), "") + nome
+
+
 def s_cem(b: dict) -> dict | None:
     r = b["r"]
     t = r.get("retrato")
@@ -382,7 +387,7 @@ def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[st
         if varios:
             corpo.append(f'<div style="{"margin-top:40px;" if i else ""}padding-top:24px;border-top:3px solid {TINTA};">{h("h2", nome, 26)}</div>')
             texto.append(nome.upper())
-            intro = None if todos_novos or not b["primeiro"] else f"Você começou a seguir {nome}. Este é o resumo das contas."
+            intro = None if todos_novos or not b["primeiro"] else f"Você começou a seguir {_o(b['r'], nome)}. Este é o resumo das contas."
         else:
             corpo.append(h("h1", _titulo(b, nome, hoje), 30))
             texto.append(_titulo(b, nome, hoje).upper())
@@ -398,7 +403,7 @@ def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[st
         texto.append(f"Ver a página {_de(b['r'], nome)}: {b['r']['url']}")
     passe = f"**Conhece alguém {_de(blocos[0]['r'], titulos[0])}?** Encaminhe este e-mail. Se achou um erro ou ficou com dúvida, é só responder."
     corpo.append(f'<div style="margin:26px 0 0;padding:20px 0 0;border-top:1px solid {LINHA};">{_p(passe)}</div>')
-    porque = f"Você recebe este e-mail porque pediu para seguir {juntar(titulos)}. Os números vêm do Tesouro, da CGU, do Portal Nacional de Contratações Públicas e de outras fontes oficiais."
+    porque = f"Você recebe este e-mail porque pediu para seguir {juntar([_o(b['r'], t) for b, t in zip(blocos, titulos)])}. Os números vêm do Tesouro, da CGU, do Portal Nacional de Contratações Públicas e de outras fontes oficiais."
     links = "".join(f'<a href="{e(u)}" style="display:inline-block;padding:8px 18px 8px 0;color:{VERDE};">Parar de seguir {e(t)}</a> ' for t, u in sair)
     # O espaço em branco depois da prévia impede que o começo do e-mail apareça junto dela.
     escondido = f'<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{e(previa(blocos[0]))}{"&#847;&zwnj;&nbsp;" * 60}</div>'
@@ -436,7 +441,7 @@ def lembrete(resumos: list[dict], link: str, marca: str, prazo: int) -> tuple[st
     """(assunto, HTML, texto puro) do único lembrete a quem não confirmou. O desenho é o do e-mail de confirmação
     (site/servidor/seguir.ts), com o mesmo link."""
     titulos = nomes(resumos)
-    lugares = juntar(titulos)
+    lugares = juntar([_o(r, t) for r, t in zip(resumos, titulos)])
     contas = juntar([_de(r, t) for r, t in zip(resumos, titulos)])
     contas_html = juntar([_de(r, f'<strong style="color:{TINTA};">{e(t)}</strong>') for r, t in zip(resumos, titulos)])
     ass = f"Ainda falta confirmar: seguir {lugares}"

@@ -121,7 +121,7 @@ def test_do_da_de_antes_do_nome():
     def escrito(**r):
         return b.documento([b.novidades({**R, **r}, coleta(), None, HOJE)], HOJE, "", [("A", "x")], "y")[2]
     df = escrito(titulo="Distrito Federal", esfera="uf", uf="DF", de="do")
-    assert "DINHEIRO PÚBLICO DO DISTRITO FEDERAL" in df and "Ver a página do Distrito Federal:" in df and "Conhece alguém do Distrito Federal?" in df
+    assert "DINHEIRO PÚBLICO DO DISTRITO FEDERAL" in df and "Ver a página do Distrito Federal:" in df and "Conhece alguém do Distrito Federal?" in df and "pediu para seguir o Distrito Federal." in df
     assert "DINHEIRO PÚBLICO DE JOINVILLE" in escrito(titulo="Joinville")   # sem o campo, como nos resumos já publicados
 
 

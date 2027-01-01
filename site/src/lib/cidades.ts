@@ -60,6 +60,8 @@ const PREPOSICAO_UF: Record<string, "do" | "da" | "de"> = {
 };
 /** "do Acre", "da Bahia", "de Goiás". */
 export const deUf = (uf: string) => `${PREPOSICAO_UF[uf] ?? "de"} ${NOMES_UF[uf] ?? uf}`;
+/** "o Acre", "a Bahia", "Goiás": depois de um verbo, como em "Seguir a Bahia". */
+export const oUf = (uf: string) => `${{ do: "o ", da: "a ", de: "" }[PREPOSICAO_UF[uf] ?? "de"]}${NOMES_UF[uf] ?? uf}`;
 
 export const slug = (s: string) =>
   s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

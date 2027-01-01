@@ -81,6 +81,20 @@ def test_plano_nao_liberado_nao_vira_destino(tmp_path, monkeypatch):
     assert (linha["para"], linha["v"]) == ("Reforma da praça", 5000)
 
 
+def test_pagamento_sem_numero_nao_ganha_o_objeto_de_outro_fundo_com_o_mesmo_nome(tmp_path, monkeypatch):
+    """Sem o número da emenda, o convênio de Aracaju e o de Vitória teriam a mesma chave: o nome do fundo."""
+    duckdb.execute(f"""COPY (SELECT 'Sem informação' emenda, 2026 ano, 12 mes, 'Sem Informação' autor, 'Individual' tipo, 'FUNDO ESTADUAL DE SAUDE' favorecido,
+        '11222333000181' codigo, 'Governo estadual' grupo, '' area, 5000.0 valor, '3170206' ibge) TO '{tmp_path}/p.parquet' (FORMAT parquet)""")
+    duckdb.execute(f"""COPY (SELECT 'Sem informação' emenda, '' codigo, 'FUNDO ESTADUAL DE SAUDE' beneficiario, 'Reforma de outro hospital' objeto, '' situacao)
+        TO '{tmp_path}/t.parquet' (FORMAT parquet)""")
+    monkeypatch.setattr(a, "SAIDA", tmp_path / "v1")
+    monkeypatch.setattr(a, "autores", lambda: ({}, ""))
+    monkeypatch.setattr(a, "ler", lambda url: [["Teste", "MG", "/mg/teste/", 1000, 3170206]] if url.endswith("lista.json") else {"entes": {}})
+    assert a.gerar(f"{tmp_path}/p.parquet", f"{tmp_path}/t.parquet", 2025) == 1
+    linha, = json.loads((tmp_path / "v1" / "3170206.json").read_text(encoding="utf-8"))["meses"][0]["linhas"]
+    assert linha["v"] == 5000 and not {"para", "pedido", "area"} & set(linha)
+
+
 def test_autores_acha_a_pessoa_por_qualquer_nome_das_emendas(tmp_path, monkeypatch):
     pessoa = lambda nome, uf, **mais: {"nome": nome, "uf": uf, "cargo": "Deputado federal", "partido": "PX", "atual": True, **mais}
     (tmp_path / "emendas-mapa-resumo.json").write_text(json.dumps({"base": "https://exemplo.test/m", "versao": "v"}), encoding="utf-8")

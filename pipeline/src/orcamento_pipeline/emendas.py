@@ -9,7 +9,8 @@ Usa dois deles:
   tem como lugar "MÚLTIPLO". Os nomes de quem recebeu não são guardados: só o total por cidade,
   separado entre a prefeitura (o município e os fundos municipais), entidades e empresas, e
   órgãos do estado e outros.
-- EmendasParlamentares.csv: a área (função) de cada emenda, ligada pelo código da emenda.
+- EmendasParlamentares.csv: a área (função) de cada emenda, ligada pelo código da emenda. O pagamento que a CGU publica sem
+  esse código fica com a área "Área não informada".
 
 Até 2024, a saúde paga pelo repasse fundo a fundo aparece como paga ao "BANCO DO BRASIL SA", em
 Brasília, que é só o banco pagador. Nas emendas de comissão de 2022 a 2024, o destino vem da lista de apoio
@@ -43,6 +44,7 @@ PASTA = c.RAIZ / "data" / "raw" / "cgu" / "emendas"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "indicadores" / "emendas.json"
 FONTE = "Controladoria-Geral da União, Portal da Transparência: emendas parlamentares, pagamentos por favorecido"
 PRIMEIRO_ANO = 2016
+SEM_AREA = "Área não informada"
 UF_SIGLA = {s: str(k) for k, s in c.SIGLAS.items()}
 
 
@@ -65,6 +67,12 @@ def linhas(z: zipfile.ZipFile, nome: str):
         yield from csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline=""), delimiter=";")
 
 
+def emendas_por_codigo(z: zipfile.ZipFile) -> dict[str, dict[str, str]]:
+    """As linhas do arquivo principal pelo código da emenda. As que a CGU publica sem código ("Sem informação", umas 18 mil)
+    ficam de fora: são de emendas diferentes e, com a mesma chave, a última daria a sua área e o seu lugar a todas."""
+    return {r["Código da Emenda"]: r for r in linhas(z, "EmendasParlamentares.csv") if r["Código da Emenda"].strip().isdigit()}
+
+
 def main() -> None:
     PASTA.mkdir(parents=True, exist_ok=True)
     arquivo = PASTA / "EmendasParlamentares.zip"
@@ -73,7 +81,7 @@ def main() -> None:
         arquivo.write_bytes(resp.read())
     z = zipfile.ZipFile(arquivo)
 
-    area_da_emenda = {r["Código da Emenda"]: r["Nome Função"] for r in linhas(z, "EmendasParlamentares.csv")}
+    area_da_emenda = {codigo: r["Nome Função"] for codigo, r in emendas_por_codigo(z).items()}
     ibge_de = casador()
     mun: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0, 0.0]))
     por_autor: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
@@ -92,7 +100,7 @@ def main() -> None:
         if not ibge:
             sem_cidade += v
             continue
-        area = area_da_emenda.get(r["Código da Emenda"], "") or "Sem informação"
+        area = area_da_emenda.get(r["Código da Emenda"], "") or SEM_AREA
         # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo; o destino vem do FNS.
         destinos = [(ibge, grupo(r["Natureza Jurídica"]), v)]
         ao_banco = r["Código do Favorecido"].strip() == fns.BANCO_DO_BRASIL

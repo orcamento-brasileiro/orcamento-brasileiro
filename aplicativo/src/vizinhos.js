@@ -55,7 +55,7 @@ export const aceitou = () => combinou() >= REGRAS.sim;
 /** Sem internet, `pontos` é null: os dos vizinhos não aparecem, e apontar continua funcionando. */
 function telaDoMapa(c, pontos, meus) {
   const mais = [...(pontos ?? [])].sort((a, b) => b.viram - a.viram).slice(0, 5);
-  return tela("Mapa", "O que precisa de conserto", botaoVoltar("#/menu", "Menu"), `
+  return tela("Mapa", "O que precisa de conserto", botaoVoltar("#/participar", "Participar"), `
       <h1 tabindex="-1">O que precisa de conserto ${x(emCidade(c.nome))}</h1>
       ${pontos ? `<div class="ruas"><div id="ruas"></div><small>© OpenStreetMap</small></div>` : `<p class="texto">Não deu para abrir o que os vizinhos apontaram. Você pode apontar mesmo assim.</p>`}
       <a class="botao" href="#/apontar/${aceitou() ? "tipo" : "combinado"}">Apontar um problema</a>

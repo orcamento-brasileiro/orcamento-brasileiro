@@ -51,8 +51,8 @@ svg { flex: none; }
 
 /* ---- as telas do começo ---- */
 /* A conta de tela estreita é em "em" da letra destes cinco, que cresce com a do telefone. O que está dentro deles continua com a letra de sempre. */
-.pagina, .cheia, .tres-lugares, .folha, .retrato :is(.quadro, main) { container-type: inline-size; font-size: calc(17px * var(--z)); }
-:where(.pagina, .cheia, .tres-lugares, .folha, .retrato .quadro, .retrato main) > * { font-size: 17px; }
+.pagina, .cheia, .retrato :is(.quadro, main) { container-type: inline-size; font-size: calc(17px * var(--z)); }
+:where(.pagina, .cheia, .retrato .quadro, .retrato main) > * { font-size: 17px; }
 .pagina { flex: 1; display: flex; flex-direction: column; padding: 20px var(--lado) 24px; }
 .pagina h1.grande { font-size: clamp(34px, 10.8vw, 42px); line-height: 1.04; }
 .pagina h1.comprido { font-size: clamp(24px, 7vw, 29px); }
@@ -96,54 +96,83 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .assuntos label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .assuntos input:focus-visible { outline: none; }
 .pagina > h2 { margin: 28px 0 0; font-size: 24px; }
-/* o Início: os assuntos, e depois os lugares do mesmo tamanho */
-.alto-do-inicio { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* o Início: as abas dos lugares, a busca, os R$ 100 numa faixa e os assuntos */
+.alto-do-inicio { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--lado) 0; }
 .mudar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 17px; font-weight: 600; text-decoration: none; }
-.inicio { padding-top: 12px; }
-.inicio h1 { margin-top: 14px; }
-.inicio .linha { margin-top: 6px; line-height: 1.3; text-wrap: balance; }
-.inicio h2 { margin: 24px 0 10px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
+.abas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 4px; margin: 8px var(--lado) 0; padding: 4px; border-radius: 18px; background: #f1efe9; }
+.abas a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 66px; padding: 8px 4px 7px; border-radius: 14px; color: var(--cinza); font-size: 16px; line-height: 1.1; font-weight: 600; text-align: center; text-decoration: none; }
+.abas [aria-current] { background: #fff; color: var(--tinta); box-shadow: 0 1px 5px rgba(29, 28, 26, .14); }
+.abas .bandeira { width: 36px; height: 25px; }
+.inicio .cabeca { padding: 16px var(--lado) 14px; }
+.inicio .alto + .cabeca { padding-top: 4px; }
+.inicio h1 { font-size: clamp(23px, 6.8vw, 27px); }
+.inicio .no-ano { margin-top: 3px; }
+.inicio .no-ano:empty { display: none; }
+.inicio .titulo .bandeira { width: 54px; height: 38px; }
+.faixa-dos-cem + .grade { padding-top: 0; }
+.faixa-dos-cem + .grade li:nth-child(-n + 2) { border-top: 0; }   /* a faixa já separa */
+.inicio .busca { scroll-margin-top: 10px; margin-top: 12px; }
+.inicio .alto ~ .cabeca .busca { scroll-margin-top: calc(var(--topo) + 4px); }
+.inicio .contorno { margin: 12px 0 0; }
+.abrindo, .sem-numeros { padding: 8px var(--lado) 20px; }
+#do-lugar-inteiro { flex: 1; display: flex; flex-direction: column; }
+#do-lugar-inteiro[hidden] { display: none; }
+#do-lugar-inteiro > .aviso { margin: 0 var(--lado) 12px; }
+#do-lugar-inteiro > .tudo:last-child { margin-bottom: 8px; }
+#achados:not(:empty) { min-height: 88dvh; padding: 0 var(--lado); }   /* a busca pode subir até o alto, para o teclado não cobrir o que se achou */
+#achados .perguntas { padding: 0; }
+#achados h2 { margin: 20px 0 6px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
+#achados h2:first-child { margin-top: 2px; }
+.faixa-dos-cem { display: block; margin: 0 var(--lado) 12px; padding: 14px 16px 13px; border-radius: 16px; background: var(--suave); text-decoration: none; }
+.faixa-dos-cem:active { background: var(--risco); }
+.titulo-dos-cem { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 18px; line-height: 1.2; }
+.titulo-dos-cem b { font-weight: 600; text-wrap: balance; }
+.tira-dos-cem { display: flex; gap: 2px; height: 22px; margin: 11px 0 10px; border-radius: 7px; overflow: hidden; }
+.tira-dos-cem i { min-width: 2px; background: var(--cor); }
+.tres-partes { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 10px; }
+.tres-partes > span { font-size: 15px; line-height: 1.2; }
+.tres-partes b { display: block; font-size: 21px; line-height: 1.2; }
+.faixa-dos-cem small { display: block; margin-top: 9px; font-size: 15px; }
 .bandeira { flex: none; display: grid; place-items: center; width: 60px; height: 42px; }
 .bandeira img { display: block; max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 0 0 1px rgba(29, 28, 26, .14); }
 .bandeira svg { width: 100%; height: 100%; }
 .botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .botoes a { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 12px; border-radius: 14px; background: var(--suave); font-size: 18px; line-height: 1.15; font-weight: 600; text-decoration: none; overflow-wrap: break-word; }
 .botoes a span { flex: 1; min-width: 0; }
-.botoes a:active, .inteiros a:active { background: var(--risco); }
+.botoes a:active { background: var(--risco); }
 .botoes a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .altos a { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 118px; padding: 14px; font-size: 19px; }
 .altos a span { flex: none; max-width: 100%; }
 .altos .desenho { width: 42px; height: 42px; }
 .altos a:last-child:nth-child(odd) { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 74px; }
-.inteiros { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.inteiros a { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; padding: 12px 4px 11px; border: 1.5px solid var(--risco); border-radius: 16px; text-align: center; text-decoration: none; }
-.inteiros span:not(.mapinha, .bandeira) { max-width: 100%; }
-.inteiros b { display: block; font-size: clamp(15px, 5cqi, 17px); line-height: 1.1; font-weight: 600; overflow-wrap: break-word; }
-.inteiros b.comprido { font-size: 15px; }
-.inteiros small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.15; }
-.inteiros :is(.bandeira, .seta) { display: none; }
-.mapinha { flex: none; display: block; width: 56px; height: 46px; }
-.mapinha svg { display: block; width: 100%; height: 100%; animation: chega .4s ease-out; }
-.mapinha path { fill: #e4dfd3; stroke: #fff; stroke-width: .6; stroke-linejoin: round; }
-.mapinha .aqui { fill: #a89f8b; stroke: none; }
-.inicio > .contorno { margin-top: 16px; }
-/* Tela estreita, letra grande ou uma palavra que não cabe num cartão (Tocantinópolis): os lugares viram linhas. */
-.tres-lugares.longo { font-size: calc(26px * var(--z)); }
-@container (max-width: 17.5em) {
-  .inteiros { display: block; }
-  .inteiros a { flex-direction: row; gap: 12px; min-height: 62px; padding: 6px 0; border: 0; border-top: 1px solid var(--risco); border-radius: 0; text-align: left; }
-  .inteiros span:not(.mapinha, .bandeira) { flex: 1; min-width: 0; }
-  .inteiros :is(b, b.comprido) { font-size: 18px; }
-  .inteiros .mapinha { display: none; }
-  .inteiros .bandeira { display: grid; width: 46px; height: 32px; }
-  .inteiros .seta { display: block; }
-}
-@container (max-width: 9em) { .inteiros .bandeira { display: none; } .inteiros b.comprido { font-size: 17px; } }   /* só a palavra comprida com letra grande chega aqui */
+/* Participar */
+.fazer { display: grid; gap: 12px; margin-top: 20px; }
+.fazer a { display: flex; align-items: center; gap: 16px; min-height: 118px; padding: 16px 14px 16px 18px; border-radius: 16px; background: var(--suave); text-decoration: none; }
+.fazer a:active { background: var(--risco); }
+.fazer .desenho { width: 46px; height: 46px; }
+.fazer span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.fazer b { display: block; font-size: 20px; line-height: 1.15; }
+.fazer small { display: block; margin-top: 5px; }
+/* as telas que os Ajustes abrem: o voltar encosta na beirada, como nas outras */
+.pagina > .alto { margin: -20px calc(-1 * var(--lado)) 6px; }
+.ir-para.comparar-com { margin-top: 14px; }
+.ir-para.comparar-com { gap: 4px; padding-inline: 12px 10px; }
+.ir-para.comparar-com b { font-size: 17px; text-wrap: balance; }
+.assunto > .ir-para.comparar-com { margin: 14px var(--lado); }
+@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 17px; } .abas a { font-size: 15px; } }
 @container (max-width: 17.5em) {
   .botoes a { padding: 8px 10px; gap: 8px; font-size: 17px; }
   .botoes .desenho { width: 32px; height: 32px; }
   .altos a { min-height: 96px; padding: 12px; }
-  .inicio .marca-nome svg { width: 30px; height: 30px; }
+  .alto-do-inicio { gap: 8px; }
+  .alto-do-inicio .marca-nome { gap: 7px; font-size: 15px; }
+  .alto-do-inicio .marca-nome svg { width: 30px; height: 30px; }
+  .mudar { gap: 6px; font-size: 16px; }
+  .abas { gap: 2px; } .abas a { padding: 7px 3px 6px; font-size: 14px; } .abas .bandeira { width: 30px; height: 21px; }
+  .faixa-dos-cem { padding: 12px 12px 11px; }
+  .tres-partes { grid-template-columns: minmax(0, 1fr); }   /* uma embaixo da outra */
+  .tres-partes > span { display: flex; align-items: baseline; gap: 8px; font-size: 16px; } .tres-partes b { min-width: 3.3em; font-size: 18px; }
+  .fazer a { gap: 12px; min-height: 96px; padding: 14px 12px; } .fazer .desenho { width: 38px; height: 38px; }
 }
 @container (max-width: 15.5em) {   /* o desenho em cima do nome em todos, para não misturar os dois jeitos na mesma linha */
   .botoes { gap: 8px; }
@@ -152,7 +181,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
   .bandeira { width: 46px; height: 32px; }
   .assuntos label { padding: 10px 8px; font-size: 16px; }
 }
-/* trocar a cidade, no alto de "O que você quer ver?" */
+/* trocar a cidade, nos Ajustes */
 .trocar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 66px; margin-top: 16px; padding: 10px 14px; border-radius: 14px; background: var(--suave); text-decoration: none; }
 .trocar:active { background: var(--risco); }
 .trocar > span:not(.bandeira) { flex: 1 1 auto; width: min-content; min-width: 0; }   /* "Trocar" só desce quando a maior palavra do nome não cabe ao lado dele */
@@ -164,9 +193,6 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
   .trocar { flex-wrap: wrap; }
   .trocar > span:not(.bandeira) { flex: 1 1 7.5em; } .trocar b.comprido { font-size: 15px; }
   .trocar .bandeira { width: 36px; height: 26px; }
-  .alto-do-inicio { gap: 8px; }
-  .inicio .marca-nome { gap: 7px; font-size: 15px; }
-  .mudar { gap: 6px; font-size: 16px; }
   .mudar svg { width: 19px; height: 19px; }
 }
 /* o contorno do lugar, bem de leve, atrás do nome */
@@ -258,7 +284,7 @@ main:has(.vai) .titulo { view-transition-name: none; }
 .perguntas b { display: block; font-size: 22px; line-height: 1.14; letter-spacing: -.01em; overflow-wrap: break-word; }
 .perguntas small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; }
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-.grade a { gap: 12px; min-height: 74px; padding: 8px 0; }
+.grade :is(a, button) { gap: 12px; min-height: 74px; padding: 8px 0; }
 .grade li { display: grid; }
 .grade b { font-size: 19px; line-height: 1.12; }
 .grade small { margin-top: 2px; font-size: 15px; }
@@ -583,19 +609,11 @@ a.fora { align-self: flex-start; }
 .metodo[open] summary::after { content: "–"; }
 .metodo p { margin: 0 0 12px; overflow-wrap: break-word; }
 
-/* ---- o Menu ---- */
+/* ---- a busca do Início ---- */
 /* o texto de dentro cabe inteiro: 65 pontos são da lupa e das beiradas */
 .lupa { padding-left: 46px; background: var(--suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 14px 50% / 22px no-repeat; }
 .lupa::placeholder { font-size: min(19px, (100cqw - 65px) / var(--largo) / var(--z)); }
 .lupa:placeholder-shown::-webkit-search-cancel-button { display: none; }   /* vazio, o botão de limpar tirava lugar do texto */
-.menu .botoes { margin-top: 14px; }
-.menu .altos a:first-child:nth-last-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 78px; }   /* com três, o mapa fica na largura toda, e os outros dois lado a lado */
-.menu .altos a:last-child:nth-child(odd):not(:first-child) { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 118px; }
-.menu h2 { margin: 24px 0 6px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
-.menu .perguntas { padding: 0; }
-.menu .a-parte { margin-top: 24px; }
-.menu small { font-size: 16px; }
-.menu .nota:not(:empty) + #achados > ul { margin-top: 14px; }
 
 /* ---- os mapas ---- */
 .com-mapa h1 { font-size: clamp(25px, 7.4vw, 29px); }
@@ -789,6 +807,12 @@ a.fora { align-self: flex-start; }
 .assunto-da-imagem { display: block; margin-bottom: 2px; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--cinza); }
 .retrato .cab h2 { font-size: 28px; } .retrato .cab h2.longa { font-size: 25px; } .retrato .cab h2.mais { font-size: 22px; }
 .retrato .coluna { flex: 0 0 auto; min-height: 300px; }
+.retrato .coluna.inteira { height: 440px; margin-bottom: 10px; }   /* a lista inteira cabe na imagem */
+.retrato .inteira :is(small, .seta) { display: none; }
+.retrato .inteira .corpo { min-height: 41px; padding: 2px 0; }
+.retrato .inteira .pedaco .nome { font-size: 17px !important; line-height: 1.05; }
+.retrato .inteira .pedaco > .corpo > b { font-size: 24px; }
+.retrato .inteira .pedaco .desenho { width: 29px; height: 29px; margin: 0; }
 .retrato .montes { min-height: 230px; } .retrato .bolinhas:not(.poucas) { width: 264px; } .retrato .cem-moedas .bolinhas { width: 240px; }
 .retrato .dentro > .colunas .fila { flex: none; height: 200px; min-height: 0; }
 .retrato .tanque { flex: none; height: 270px; }
@@ -807,18 +831,11 @@ a.fora { align-self: flex-start; }
 .do-cartao .fonte { color: var(--cinza); font-size: 16px; }
 .cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; box-shadow: 0 0 0 16px #fff, -10px 10px 0 10px #fff, 10px 10px 0 10px #fff; }   /* o branco em volta esconde o texto que passa por baixo */
 
-/* a folha do Início: o assunto com os três lugares juntos */
-.folha { max-height: calc(100dvh - 44px); overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
-.folha.ja { animation: none; } .folha.ja::backdrop { animation: none; }
-.folha.desce { translate: 0 100% !important; transition: translate .17s ease-in; }
-.folha.desce::backdrop { opacity: 0; transition: opacity .17s; }
-.cab-da-folha { position: sticky; top: 0; z-index: 1; flex: none; display: flex; align-items: center; gap: 12px; padding: 24px var(--lado) 0; background: #fff; touch-action: none; }
-.puxador { position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--risco); }
-.cab-da-folha .desenho { width: 44px; height: 44px; }
-.folha h2 { flex: 1; min-width: 0; padding: 0; font-size: 28px; line-height: 1.1; outline: none; }
+/* a comparação: o assunto com os três lugares juntos */
 .fechar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--suave); }
 .fechar:active { background: var(--risco); }
-.da-folha { padding: 0 var(--lado) 18px; }
+.da-comparacao { padding: 0 var(--lado) 18px; }
+.comparar .cabeca { padding-bottom: 0; }
 .frase { margin-top: 12px; font-size: 18px; line-height: 1.25; color: var(--cinza); text-wrap: balance; }
 .frase.de-todos { margin-top: 5px; }
 .inteiro { white-space: nowrap; }
@@ -829,7 +846,7 @@ a.fora { align-self: flex-start; }
 .amostra.t1 { --branco: .38; } .amostra.t2 { --branco: .68; } .duas .amostra.t1 { --branco: .55; }
 .somada i { min-width: 5px; }
 .somada { display: flex; gap: 3px; height: 38px; margin-top: 14px; border-radius: 9px; overflow: hidden; }
-.folha h3 { margin: 16px 0 2px; font-size: 18px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.da-comparacao h3 { margin: 16px 0 2px; font-size: 18px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .partes li + li { border-top: 1px solid var(--risco); }
 .partes a { display: flex; align-items: center; gap: 11px; min-height: 62px; padding: 8px 0; text-decoration: none; }
 .partes a:active { background: var(--suave); }
@@ -861,7 +878,7 @@ a.fora { align-self: flex-start; }
 .caixas b { display: block; margin-top: 3px; font-size: 27px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
 .caixas .seta { color: var(--cinza); }
 @container (max-width: 20em) { .caixas div { padding: 10px; } .caixas b { font-size: 24px; } .partes b.comprido { font-size: 16px; } .partes .valor { font-size: 23px; } .por-extenso .valor { font-size: 20px; } }
-@container (max-width: 17em) { .caixas div { padding: 8px 6px; } .caixas b { font-size: 21px; } .caixas span { font-size: 16px; } .folha h2 { font-size: 25px; } .cab-da-folha .desenho { width: 36px; height: 36px; } .partes b.comprido { font-size: 15px; } .partes .valor { font-size: 21px; } .partes .valor.pouco { font-size: 16px; } .por-extenso .valor { font-size: 19px; } }
+@container (max-width: 17em) { .caixas div { padding: 8px 6px; } .caixas b { font-size: 21px; } .caixas span { font-size: 16px; } .partes b.comprido { font-size: 15px; } .partes .valor { font-size: 21px; } .partes .valor.pouco { font-size: 16px; } .por-extenso .valor { font-size: 19px; } }
 @container (max-width: 16em) { .sai:not(.fica) { display: none; } }
 @container (max-width: 20.5em) {   /* o valor por extenso vai para baixo do nome */
   .por-extenso a { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px 11px; }
@@ -873,7 +890,6 @@ a.fora { align-self: flex-start; }
 }
 @container (max-width: 18em) { .partes.nome-longo b.comprido { font-size: 14px; } .partes.nome-longo a { gap: 7px; } .partes .inteiro { white-space: normal; } }
 @container (max-width: 15.5em) {   /* e os outros também */
-  .cab-da-folha { gap: 9px; } .folha h2 { font-size: 23px; } .cab-da-folha .desenho { width: 30px; height: 30px; }
   .partes a { gap: 9px; } .partes .bandeira { width: 36px; height: 26px; }
   .partes a:has(.valor) { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px 9px; }
   .partes .valor { grid-area: 2 / 2; text-align: left; } .partes .seta { grid-area: 1 / 3; }
@@ -890,8 +906,8 @@ a.fora { align-self: flex-start; }
   .blocos li { padding: 11px; } .blocos b { font-size: 23px; }
   .entrou-e-saiu b { font-size: 23px; }
   .grupo .lista p b { max-width: 100%; text-align: left; }
-  .grade { column-gap: 12px; } .grade b { font-size: 18px; } .grade .desenho { width: 32px; height: 32px; }
 }
+@container (max-width: 21.6em) { .grade { column-gap: 12px; } .grade b { font-size: 18px; } .grade .desenho { width: 32px; height: 32px; } }
 @container (max-width: 19em) { .grade { column-gap: 8px; } .grade b { font-size: 17px; } .grade .desenho { width: 28px; height: 28px; } }
 @container (max-width: 18.5em) {
   .pedaco .desenho, .area.m .desenho, .area.g .desenho { width: 30px; height: 30px; margin: 0; }
@@ -916,7 +932,8 @@ a.fora { align-self: flex-start; }
   .corpo { gap: 6px; }
   .pedaco:is(.g, .m, .g.comprido) > .corpo > b, .corpo > b { font-size: 22px; }
   .pedaco.g .nome, .pedaco.m .nome, .corpo .nome { font-size: 16px; } .pedaco.comprido .nome { font-size: 15.5px !important; }
-  .grade { grid-template-columns: minmax(0, 1fr); }
+  .grade { grid-template-columns: minmax(0, 1fr); } .grade :is(a, button) { min-height: 62px; }
+  .faixa-dos-cem + .grade li:nth-child(2) { border-top: 1px solid var(--risco); }
   .blocos { grid-template-columns: minmax(0, 1fr); } .blocos li { flex: none; }
   .entrou-e-saiu, .portal dd { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
   .lugares .desenho { display: none; }

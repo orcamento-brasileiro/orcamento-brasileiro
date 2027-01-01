@@ -9,18 +9,17 @@ enum Site {
 
     static func local(_ tela: String) -> String { telas + tela }
 
-    /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/saude").
+    /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/estado").
     static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") || url.hasPrefix(local(tela) + "/") }
 
-    /// O botão de baixo de uma tela do aplicativo: "inicio", "cidade", "avisos" ou "menu"; nil se ela não é de nenhum.
+    /// O botão de baixo de uma tela do aplicativo: "inicio", "mapa" ou "participar"; nil se a marca fica onde estava.
     static func botao(_ url: String) -> String? {
         guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return nil }
         switch nome {
-        case "boas-vindas", "assuntos", "sem-rede": return nil
-        case "inicio", "estado", "brasil": return "inicio"   // o estado e o governo federal não têm um botão: a pessoa entra neles pelo Início
-        case "avisos": return "avisos"
-        case "menu", "mapa", "de", "sugerir", "apontar", "perguntar": return "menu"   // "de": outra cidade, aberta pelo mapa ou pela busca
-        default: return "cidade"
+        case "boas-vindas", "sem-rede", "de": return nil   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
+        case "mapa": return "mapa"
+        case "participar", "sugerir", "apontar", "perguntar": return "participar"
+        default: return "inicio"
         }
     }
 

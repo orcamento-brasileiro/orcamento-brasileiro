@@ -1,8 +1,9 @@
-// "Todos os números": as mesmas perguntas da página da cidade (do estado, do governo federal) no site, um quadro por tela, feitas aqui dentro. Também a busca em todas elas, as listas
+// "Todos os números": as mesmas perguntas da página da cidade (do estado, do governo federal) no site, um quadro por tela, feitas aqui dentro. Também a busca em todas elas (quem a mostra é o Início), as listas
 // inteiras, as emendas e os contratos um por um. Os textos e os números vêm de scripts/dados.mjs, estados.mjs e federal.mjs; o desenho de cada pedaço está em pecas.js.
 import { arquivo } from "./dados.js";
 import { desenhoDaPergunta } from "./desenhos.js";
 import { frase } from "./figuras.js";
+import { linkDeComparar } from "./comparar.js";
 import { abreCom, cartaoDoRepasse, comFigura, desenhar, linhaDaLista, medidas } from "./pecas.js";
 import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, FORA, leitura, ligarColunas, milhar, pintar, semDados, SETA } from "./telas.js";
 import { buscador, curta, escapar as x, moeda, numeroEFrase, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
@@ -109,22 +110,26 @@ export async function explicar(b) {
 const avisosDe = (d, c, cap) => (cap.av ?? []).map((t) => `<p class="aviso">${rico(t, temTela(d, c))}</p>`).join("");
 
 /** As perguntas do assunto, uma depois da outra, começando na que a pessoa tocou. */
-function telaPergunta(d, c, id) {
+function telaPergunta(d, c, id, minha) {
   const cap = capituloDa(d, id), so = cap.q.length === 1, nome = so ? c.tudo : curto(d, cap), quadros = cap.q.map((k) => quadroDaPergunta(d, c, k));
   if (so && cap.av) quadros[0].html = avisosDe(d, c, cap) + quadros[0].html;
-  const t = leitura({ cor: COR[cap.id] ?? "geral", volta: `${c.raiz}${so ? "tudo" : `cap/${cap.id}`}`, nomeDaVolta: nome, quadros, rota: `${c.raiz}p/${id}`, fim: so ? "Ver outros assuntos" : `Voltar para “${nomeDo(d, cap)}”` });
+  // O assunto de uma pergunta só não tem uma tela antes dela: a comparação fica aqui. As obras paradas são uma pergunta dentro de outro assunto.
+  const compara = cap.q.indexOf(so ? cap.q[0] : "obras-paradas");
+  if (compara >= 0) quadros[compara].html += linkDeComparar(so && cap.q[0] !== "obras-paradas" ? cap.id : "obras-paradas", c, minha);
+  const t = leitura({ cor: COR[cap.id] ?? "geral", volta: so ? c.indice : `${c.raiz}cap/${cap.id}`, nomeDaVolta: nome, quadros, rota: `${c.raiz}p/${id}`, fim: so ? "Ver outros assuntos" : `Voltar para “${nomeDo(d, cap)}”` });
   return { ...t, titulo: `${t.nome} ${c.assina}` };
 }
 
 // ---- Um assunto e o índice ----
 const linhaDePergunta = (d, c, cap, id) => `<li><a href="${c.raiz}p/${id}">${desenhoDaPergunta(id)}<span><b>${x(nomeNaLista(d, cap, id))}</b><small>${x(curta(d.perguntas[id]))}</small></span>${SETA}</a></li>`;
-function telaCapitulo(d, c, cap) {
+function telaCapitulo(d, c, cap, minha) {
   return { nome: nomeDo(d, cap), titulo: `${nomeDo(d, cap)} ${c.assina}`, site: cap.a ?? `#${cap.id}`, html: `<main class="cheia assunto cor-${COR[cap.id] ?? "geral"}">
-    ${barraDoAlto(botaoVoltar(`${c.raiz}tudo`, c.tudo))}
+    ${barraDoAlto(botaoVoltar(c.indice, c.tudo))}
     <div class="cabeca">
       <div class="titulo">${desenhoDaPergunta(cap.id)}<h1 tabindex="-1">${x(nomeDo(d, cap))}</h1></div>
       ${cap.s ? `<p class="no-ano">${rico(cap.s, temTela(d, c))}</p>` : ""}
       ${avisosDe(d, c, cap)}
+      ${linkDeComparar(cap.id, c, minha)}
     </div>
     <ul class="perguntas com-desenho">${cap.q.map((id) => linhaDePergunta(d, c, cap, id)).join("")}</ul>
     ${linkDaLista(d, c, { emendas: "emendas", compras: "contratos" }[cap.id], "tudo")}
@@ -145,46 +150,21 @@ const TAMBEM_NO_FEDERAL = {
 const tambem = (c, id) => (c.lugar === "brasil" && TAMBEM_NO_FEDERAL[id]) || TAMBEM[id] || "";
 /** O nome das partes da área acha a área também, menos os que toda área tem. */
 const comAsPartes = (a, [nome, resposta, resto]) => [nome, [resposta, ...a.partes.map((p) => p.nome).filter((n) => !/^(Administração|Outros gastos)$/.test(n))].join(" "), resto];
-/** `pilha`: as faixas, que entram na busca; `depois`, a promessa delas, quando ainda não chegaram. */
-function telaTudo(d, c, pilha, depois) {
-  const nome = c.tudo;
-  return { nome, titulo: nome, fonte: () => fonteDa(c, []), html: `<main class="cheia assunto cor-geral">
-    ${barraDoAlto(c.lugar === "cidade" && !c.outra ? botaoVoltar("#/inicio", "Início") : botaoVoltar(`${c.raiz}dinheiro`, c.nome))}
-    <div class="cabeca">
-      <h1 tabindex="-1">${x(nome)}</h1>
-      ${c.lugar === "brasil" ? "" : `<p class="no-ano">${c.lugar === "estado" ? `${x(c.nome)}, ` : ""}${milhar(d.pop)} moradores</p>`}
-      ${d.capitulos.filter((k) => !k.q.length).map((k) => avisosDe(d, c, k)).join("")}
-      <input class="busca" type="search" autocomplete="off" spellcheck="false" placeholder="${c.fala.busca}" aria-label="Procurar um assunto" enterkeyhint="search">
-      <p class="nota" role="status"></p>
-    </div>
-    <ul class="perguntas com-desenho grade" id="lista"></ul>
-    ${d.video ? `<a class="tudo" href="${x(d.video)}">Ver ${x(c.tudo.replace("Tudo sobre ", ""))} em vídeo${FORA}</a>` : ""}
-    <button type="button" class="tudo" data-como>Como lemos as contas${SETA}</button>
-  </main>`, ligar(tela) {
-    const campo = tela.querySelector(".busca"), lista = tela.querySelector("#lista"), aviso = tela.querySelector(".nota"), como = tela.querySelector("[data-como]");
-    como.onclick = async () => abrirCartao("Como lemos as contas", await fonteDa(c, []), como);
-    const indice = lista.innerHTML = comPerguntas(d).map((k) => linhaDoIndice(`${c.raiz}${k.q.length === 1 ? `p/${k.q[0]}` : `cap/${k.id}`}`, curto(d, k), "", k.id)).join("");
-    const naResposta = (q) => (q ? [q.r.map(semMarcas).join(" "), visivel(q.b)] : ["", ""]);
-    // As faixas da pilha, pelo nome; depois as perguntas: onde a palavra está no nome, na resposta e, por fim, nos números e nas listas.
-    let textos;
-    const juntar = (pilha) => {
-      const areas = Object.entries(pilha?.abertas ?? {}).flatMap(([id, a]) => [{ onde: `${c.raiz}area/${id}`, nome: a.nome, sub: `${a.texto ?? `R$\u00a0${a.n}`} de cada R$\u00a0100 ${c.fala.de}`, t: comAsPartes(a, [`${a.nome} ${tambem(c, id)}`, ...naResposta(d.perguntas[id])]) },
-      ...a.perguntas.filter((q) => q.sinais).map((q) => { const nomes = q.sinais.map((s) => s.nome).join(", "); return { onde: `${c.raiz}area/${id}/${q.id}`, nome: `${a.nome}: ${q.prox}`, sub: nomes, t: [nomes, "", ""] }; })]);
-      textos = [...areas, ...d.capitulos.flatMap((cap) => cap.q.filter((id) => !pilha?.abertas[id]).map((id) => { const q = d.perguntas[id]; return { onde: `${c.raiz}p/${id}`, nome: q.p, sub: curta(q), t: [`${nomeDo(d, cap)} ${q.p} ${tambem(c, id)}`, ...naResposta(q)] }; }))].map((o) => ({ ...o, t: o.t.map((_, k) => paraBusca(o.t.slice(0, k + 1).join(" "))) }));
-    };
-    campo.oninput = () => {
-      const tem = buscador(campo.value);
-      lista.classList.toggle("grade", !tem);
-      if (!tem) { lista.innerHTML = indice; aviso.textContent = ""; return; }
-      const onde = textos.map(({ t }) => t.findIndex(tem)), achadas = [0, 1, 2].flatMap((k) => textos.filter((_, i) => onde[i] === k));
-      lista.innerHTML = achadas.map((o) => linhaDoIndice(o.onde, o.nome, x(o.sub))).join("");
-      aviso.textContent = achadas.length ? "" : / \S/.test(campo.value.trim()) ? "Não achamos. Tente uma palavra só." : "Não achamos essa palavra. Tente só o começo dela.";
-    };
-    juntar(pilha);
-    if (!pilha) depois.then((p) => { if (p && campo.isConnected) { juntar(p); if (campo.value) campo.oninput(); } });
-  } };
+/** Os assuntos do lugar, para o índice (inicio.js): {id, nome, onde}. O que tem uma pergunta só abre nela. */
+export const assuntosDe = (d, c) => comPerguntas(d).map((k) => ({ id: k.id, nome: curto(d, k), onde: `${c.raiz}${k.q.length === 1 ? `p/${k.q[0]}` : `cap/${k.id}`}` }));
+/** O aviso do assunto que ficou sem nenhuma pergunta: sem tela, é no índice que ele aparece. */
+export const avisosDoLugar = (d, c) => d.capitulos.filter((k) => !k.q.length).map((k) => avisosDe(d, c, k)).join("");
+/** A busca nos assuntos de um lugar. `pilha`: as áreas dos R$ 100, que entram nela. Devolve uma função: o texto → [as linhas com a palavra no nome, as com ela na resposta, as com ela
+ *  nos números e nas listas], cada linha {onde, nome, sub}. */
+export function buscaNosAssuntos(d, c, pilha) {
+  const naResposta = (q) => (q ? [q.r.map(semMarcas).join(" "), visivel(q.b)] : ["", ""]);
+  const areas = Object.entries(pilha?.abertas ?? {}).flatMap(([id, a]) => [{ onde: `${c.raiz}area/${id}`, nome: a.nome, sub: `${a.texto ?? `R$\u00a0${a.n}`} de cada R$\u00a0100 ${c.fala.de}`, t: comAsPartes(a, [`${a.nome} ${tambem(c, id)}`, ...naResposta(d.perguntas[id])]) },
+    ...a.perguntas.filter((q) => q.sinais).map((q) => { const nomes = q.sinais.map((s) => s.nome).join(", "); return { onde: `${c.raiz}area/${id}/${q.id}`, nome: `${a.nome}: ${q.prox}`, sub: nomes, t: [nomes, "", ""] }; })]);
+  const perguntas = d.capitulos.flatMap((cap) => cap.q.filter((id) => !pilha?.abertas[id]).map((id) => { const q = d.perguntas[id]; return { onde: `${c.raiz}p/${id}`, nome: q.p, sub: curta(q), t: [`${nomeDo(d, cap)} ${q.p} ${tambem(c, id)}`, ...naResposta(q)] }; }));
+  const textos = [...areas, ...perguntas].map((o) => ({ ...o, t: o.t.map((_, k) => paraBusca(o.t.slice(0, k + 1).join(" "))) }));
+  return (texto) => { const tem = buscador(texto), onde = textos.map(({ t }) => (tem ? t.findIndex(tem) : -1)); return [0, 1, 2].map((k) => textos.filter((_, i) => onde[i] === k)); };
 }
-const linhaDoIndice = (onde, nome, sub, id = "") => `<li><a href="${onde}"${id ? ` class="cor-${COR[id] ?? "geral"}"` : ""}>${id ? desenhoDaPergunta(id) : ""}<span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${SETA}</a></li>`;
+export const linhaDoIndice = (onde, nome, sub, id = "") => `<li><a href="${onde}"${id ? ` class="cor-${COR[id] ?? "geral"}"` : ""}>${id ? desenhoDaPergunta(id) : ""}<span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${SETA}</a></li>`;
 
 // ---- As listas inteiras ----
 const PASSO = 40;
@@ -256,7 +236,7 @@ const EMENDAS = {
 const doRepasse = (l) => [[l.n, l.q, ...(l.l ?? []).map(([n]) => n)].join(" "), () => cartaoDoRepasse(l)];
 async function telaEmendas(d, c, qual) {
   const t = EMENDAS[qual], e = await arquivo("emendas", c.ibge), cap = capituloDa(d, "emendas") ?? capituloDa(d, "emendas-pagou") ?? capituloDa(d, "emendas-notas"), volta = d.perguntas[t.volta];
-  return e && telaLista({ ...t, filtro: t.filtro?.(e), topo: t.topo?.(e), titulo: `${t.nome} ${c.assina}`, volta: `${c.raiz}${volta ? `p/${t.volta}` : cap ? `cap/${cap.id}` : "tudo"}`, nomeDaVolta: volta ? volta.p : cap ? curto(d, cap) : c.tudo, cor: "emendas", itens: t.de(e), site: "#emendas" });
+  return e && telaLista({ ...t, filtro: t.filtro?.(e), topo: t.topo?.(e), titulo: `${t.nome} ${c.assina}`, volta: volta ? `${c.raiz}p/${t.volta}` : cap ? `${c.raiz}cap/${cap.id}` : c.indice, nomeDaVolta: volta ? volta.p : cap ? curto(d, cap) : c.tudo, cor: "emendas", itens: t.de(e), site: "#emendas" });
 }
 
 /** Os contratos: [o que foi comprado, de quem, R$, mês, tipo, endereço no portal, ressalva (scripts/contratos.py)]. */
@@ -265,26 +245,25 @@ async function telaContratos(d, c) {
   const e = await arquivo("contratos", c.ibge), q = d.perguntas.contratos;
   if (!e) return null;
   const doTipo = (k) => (k === "todos" ? e.l : e.l.filter((l) => l[4] === Number(k))), certos = (l) => l.filter((k) => !(k[6] & ERRADO)), quando = (m) => { const [mes, ano] = m.split("/"); return m ? `${MESES[mes]}/${ano}` : ""; };
-  return telaLista({ nome: "Contrato por contrato", titulo: `Contratos ${c.assina}`, volta: `${c.raiz}${q ? "p/contratos" : "tudo"}`, nomeDaVolta: q ? q.p : c.tudo, cor: "compras", dica: "Obra, remédio, empresa", site: "#contratos",
+  return telaLista({ nome: "Contrato por contrato", titulo: `Contratos ${c.assina}`, volta: q ? `${c.raiz}p/contratos` : c.indice, nomeDaVolta: q ? q.p : c.tudo, cor: "compras", dica: "Obra, remédio, empresa", site: "#contratos",
     filtro: { nome: "Tipo", opcoes: [["todos", "Todos"], ...e.tipos.map((t, i) => [String(i), t])] },
     topo: (k) => { const l = doTipo(k), bons = certos(l), fora = l.length - bons.length, empresas = bons.filter((i) => i[1] && !(i[6] & PESSOA)).map((i) => [i[1], i[2]]); return `<p class="texto"><b>${moeda(soma(bons.map((i) => i[2])))}</b> em ${bons.length === 1 ? "1 contrato assinado" : `${milhar(bons.length)} contratos assinados`} em ${e.ano}.${fora ? ` ${fora === 1 ? "Outro ficou" : `Outros ${fora} ficaram`} fora da soma, no fim da lista, porque o valor publicado não pode estar certo.` : ""}</p>${new Set(empresas.map(([n]) => n)).size > 5 ? `<h3>Quem tem os maiores valores</h3><ul class="lista">${maiores(empresas, 5)}</ul><h3>Um por um</h3>` : ""}`; },
     itens: (k) => doTipo(k).map(([oque, quem, v, mes, tipo, url, r]) => [`${oque} ${quem} ${e.tipos[tipo]}`, () => `<li class="emenda"><p><span>${x(quem || (r & PESSOA ? "Uma pessoa" : "Sem nome"))}${quem && r & PESSOA ? "<small>pessoa física</small>" : ""}</span><b>${moeda(v)}</b></p>${paraQue(oque || "Sem descrição")}<small>${x([quando(mes), e.tipos[tipo]].filter(Boolean).join(" · "))}</small>${r & TETO ? "<small>Valor máximo estimado</small>" : ""}${r & ERRADO ? "<small>O valor publicado não pode estar certo: fica fora da soma.</small>" : ""}${/^\d{14}\/\d{4}\/\d+$/.test(url) ? `<a class="fora" href="https://pncp.gov.br/app/contratos/${url}">Ver o contrato${FORA}</a>` : ""}</li>`]),
     fim: "Fonte: Portal Nacional de Contratações Públicas (PNCP). O valor é o do contrato inteiro, não o que já foi pago." });
 }
 
-/** Abre o índice (tudo), um assunto (cap/saude), uma pergunta (p/postos), uma lista dela (p/postos/lista/4), as emendas (emendas/empresas) ou os contratos. */
-export async function abrir([nome, id, , k, ano], c, mostrar, site) {
+/** Abre um assunto (cap/saude), uma pergunta (p/postos), uma lista dela (p/postos/lista/4), as emendas (emendas/empresas) ou os contratos. */
+export async function abrir([nome, id, , k, ano], c, mostrar, site, minha) {
   const aqui = location.hash, d = await esperar(tudoDa(c), mostrar);
   if (location.hash !== aqui) return;
   if (!d) return semDados(c, mostrar);
   // A pergunta que a cidade não tem (a que não entregou as contas) abre no assunto dela, que diz por quê.
   const cap = nome === "cap" || (nome === "p" && !d.perguntas[id]) ? d.capitulos.find((q) => q.id === id && (q.q.length || q.av?.length)) : null, lista = nome === "emendas" || nome === "contratos";
   if (cap?.q.length === 1) return desviar(`${c.raiz}p/${cap.q[0]}`);
-  if (lista && !temTela(d, c)(id ? `#/${nome}/${id}` : `#/${nome}`)) return desviar(`${c.raiz}${cap ? `cap/${cap.id}` : "tudo"}`);
-  const pilha = nome === "tudo" ? arquivo("", c.ibge) : null, ja = await Promise.race([pilha, new Promise((r) => setTimeout(r))]);   // a pilha já aberta vem na hora
-  const t = await esperar(pilha ? telaTudo(d, c, ja, pilha) : cap ? telaCapitulo(d, c, cap) : nome === "emendas" ? telaEmendas(d, c, id ?? "") : nome === "contratos" ? telaContratos(d, c)
-    : nome === "p" && d.perguntas[id] ? (k !== undefined ? telaListaDaPergunta(d, c, id, Number(k), ano) : telaPergunta(d, c, id)) : null, mostrar);
+  if (lista && !temTela(d, c)(id ? `#/${nome}/${id}` : `#/${nome}`)) return desviar(cap ? `${c.raiz}cap/${cap.id}` : c.indice);
+  const t = await esperar(cap ? telaCapitulo(d, c, cap, minha) : nome === "emendas" ? telaEmendas(d, c, id ?? "") : nome === "contratos" ? telaContratos(d, c)
+    : nome === "p" && d.perguntas[id] ? (k !== undefined ? telaListaDaPergunta(d, c, id, Number(k), ano) : telaPergunta(d, c, id, minha)) : null, mostrar);
   if (location.hash !== aqui) return;
-  if (!t) return lista ? semDados(c, mostrar, "Não deu para abrir a lista") : desviar(`${c.raiz}tudo`);
+  if (!t) return lista ? semDados(c, mostrar, "Não deu para abrir a lista") : desviar(c.indice);
   pintar({ ...t, site: new URL(t.site ?? "", site).href }, mostrar);
 }

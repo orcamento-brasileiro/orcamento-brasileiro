@@ -1,4 +1,4 @@
-// Os números dos mapas e o que o Menu procura:
+// Os números dos mapas e o que a busca procura:
 //
 //     node --max-old-space-size=4000 scripts/mapas.mjs <pasta>      # depois de dados.mjs: a saúde e a educação são as das telas de cada cidade
 //
@@ -88,7 +88,7 @@ for (const onde of [...docEstados.cidades.map((e) => e.uf).sort(), "BR"]) {
 const comCidade = soma(Object.values(mun).map((l) => l[7]));
 const mapa = { ano: ANO, cidades, duvida, emendas: ANO_DAS_EMENDAS, obras: { em: mesAno(paradas.data_base), total: paradas.brasil.total[0], semCidade: paradas.brasil.total[0] - comCidade }, uf, mun };
 
-// ---- O que o Menu procura ----
+// ---- O que a busca procura ----
 // O nome de cada obra é o da tela da cidade, já sem telefone nem CPF.
 // Quem mudou de cargo tem uma página para cada um: fica a de agora. Quem deixou o governo do estado aparece como eleito, e não como governador.
 const politicos = docPoliticos.politicos.filter((p) => p.atual !== false).map((p) => [p.nome, `${cargoTopo(p)}, ${p.uf}`, `${p.uf.toLowerCase()}/${p.slug}`]).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
@@ -97,7 +97,7 @@ const obras = CIDADES.filter(([, , ibge]) => paradas.mun[ibge]?.[0]).map(([, , i
   return [ibge, [...new Set(lista)]];
 }).filter(([, l]) => l.length);
 const busca = { politicos, obras };
-if (temCpf(busca) || temContato(busca)) throw new Error("há CPF ou telefone no que o Menu procura");
+if (temCpf(busca) || temContato(busca)) throw new Error("há CPF ou telefone no que a busca procura");
 
 for (const [nome, dado] of Object.entries({ mapa, rostos: fotos, busca })) {
   mkdirSync(`${pasta}/${nome}`, { recursive: true });

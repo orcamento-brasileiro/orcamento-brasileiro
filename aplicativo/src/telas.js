@@ -55,19 +55,11 @@ export function repor(tela) {
   soltar();
   scrollTo(0, antes.y);
 }
-/** Uma folha com endereço (inicio.js) anota se a tela de baixo é a de antes, para fechar voltando. Fica no histórico, que continua lá mesmo depois de passar pelo site. */
-export const porCimaDe = (tela) => { if (anterior() === tela) history.replaceState({ ...history.state, sobre: 1 }, ""); };
-export const sairDeCima = (tela) => (history.state?.sobre ? history.back() : desviar(tela));
-/** O Início da barra de baixo, tocado com uma folha aberta: em vez de um segundo Início no histórico, o caminho volta ao primeiro. Diz se voltou. */
-export function semRepetir(tela) {
-  if (trilha[aqui - 2] !== tela || !anterior()?.startsWith(`${tela}/`)) return false;
-  aqui -= 2;   // o endereço é o mesmo, e o navegador não avisa que mudou
-  history.go(-2);
-  return true;
-}
+/** Se `tela` é a de antes, "voltar" leva a ela. */
+export const veioDe = (tela) => anterior() === tela;
 /** O botão de cima. Quem chegou de outro lugar (a busca, uma ligação no texto) volta para lá; senão, vai para a tela de cima. */
 export function botaoVoltar(tela, nome) {
-  const antes = anterior(), deAntes = antes?.startsWith("#/inicio/") ? "Início" : nomes[antes];
+  const antes = anterior(), deAntes = nome === "Início" && antes?.startsWith("#/inicio") ? nome : nomes[antes];
   return deAntes ? `<button type="button" class="voltar" data-voltar>${VOLTA}<span>${x(deAntes)}</span></button>` : `<button type="button" class="voltar" data-voltar="${tela}">${VOLTA}<span>${x(nome)}</span></button>`;
 }
 /** A escolha feita na própria tela (um estado no mapa) entra no endereço, e continua lá quando a pessoa volta. */
@@ -79,6 +71,8 @@ function renomear(rota, nome, daqui) {
   trilha[aqui] = rota;
   nomes[rota] = nome;
 }
+/** O toque nos botões de voltar. */
+export const ligarVoltar = (tela) => tela.querySelectorAll("[data-voltar]").forEach((b) => { b.onclick = () => (b.dataset.voltar ? desviar(b.dataset.voltar) : history.back()); });
 /** A barra do alto: voltar e, à direita, de onde vem o número e mandar para alguém. */
 export const barraDoAlto = (voltar, acoes = "") => `<header class="alto"><div class="linha-do-alto">${voltar}${acoes ? `<span class="acoes">${acoes}</span>` : ""}</div></header>`;
 export const BOTAO_FONTE = `<button type="button" class="acao" data-fonte aria-label="De onde vem este número">${DUVIDA}</button>`, BOTAO_MANDAR = `<button type="button" class="acao" data-mandar aria-label="Mandar para alguém">${MANDAR}</button>`;
@@ -100,7 +94,7 @@ export function pintar(t, mostrar) {
     document.documentElement.dataset.site = site;
     quadroDaVez = t;
     const tela = document.getElementById("tela");
-    tela.querySelectorAll("[data-voltar]").forEach((b) => { b.onclick = () => (b.dataset.voltar ? desviar(b.dataset.voltar) : history.back()); });
+    ligarVoltar(tela);
     tela.querySelectorAll("[data-fonte]").forEach((b) => { b.onclick = async () => abrirCartao(daVez()?.tituloDaFonte ?? "De onde vem este número", (await daVez()?.fonte?.()) || "<p>Não deu para abrir. Confira a internet e tente de novo.</p>", b); });
     acertarTiras(tela);
     ligarColunas(tela);

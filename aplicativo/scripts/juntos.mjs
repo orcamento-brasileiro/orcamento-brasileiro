@@ -1,4 +1,4 @@
-// Os números que o Início mostra da cidade, do estado e do país numa folha só:
+// Os números da comparação entre a cidade, o estado e o país:
 //
 //     node --max-old-space-size=6000 scripts/juntos.mjs <pasta>             # todas as cidades e Brasília, em meio minuto
 //     node --max-old-space-size=6000 scripts/juntos.mjs <pasta> 3170206     # só estas
@@ -14,7 +14,7 @@
 //   `t` é o total do ano para todos os moradores, por extenso, e `p`, quanto sai de cada governo em cada R$ 100: as pessoas somam o que veem, e dá sempre 100. O estado e o
 //   governo federal entram pela média dos moradores deles; na saúde e na educação, com o que mandaram para a prefeitura, se foi mais (`mais`: [o estado, o governo federal]).
 //   Nada sai por morador: pareceria uma conta de cada um.
-//   A parte que não dá para saber é null, fica fora do total e dos R$ 100, e `por` diz por quê (src/inicio.js). `g` é tudo o que a prefeitura gastou, com os repasses, quando
+//   A parte que não dá para saber é null, fica fora do total e dos R$ 100, e `por` diz por quê (src/comparar.js). `g` é tudo o que a prefeitura gastou, com os repasses, quando
 //   não dá para separar. `ultima` é o ano da última conta que fecha, se não for o mesmo. Em Brasília são dois lugares: o DF e o país.
 //
 // Antes, uma vez por ano: scripts/natureza.py (salários e compras; uma hora e meia) e scripts/uniao.py (o fundo do DF e a dívida federal).
@@ -65,7 +65,7 @@ daUniao.impostos = impostos.fluxos.filter((f) => f.para === "c-uniao" && f.chave
 const dividaEm = (ibge, esfera) => dividaDe(ibge, esfera)?.anos.find((a) => a.ano === ANO);
 const obras = await docObrasParadas(), extenso = (v) => (v > 0 ? emReais(v) : null);
 const emendasDoEstado = Object.fromEntries(estados.map((e) => [e.uf, emendasDe(e, "uf")])), anoDasEmendas = emendasDoEstado.DF.ano, emendasDoPais = Object.values(emendasDoEstado).reduce((s, e) => s + e.total, 0);
-// A folha leva à página das emendas, que vem de outra carga: se as duas não forem do mesmo dia, a pessoa vê dois números para o mesmo ano.
+// A comparação leva à página das emendas, que vem de outra carga: se as duas não forem do mesmo dia, a pessoa vê dois números para o mesmo ano.
 const naPagina = ler("site/public/data/emendas-explorador/resumo.json").panorama.serie.find((a) => a.ano === anoDasEmendas), { ano: _, parcial: __, meses: ___, ...tipos } = naPagina ?? {};
 const daPagina = Object.values(tipos).reduce((a, b) => a + b, 0);
 if (!(Math.abs(daPagina / emendasDoPais - 1) < .01)) console.log(`  ATENÇÃO: emendas de ${anoDasEmendas}: ${emReais(emendasDoPais)} aqui e ${emReais(daPagina)} em /emendas. Refaça o explorador das emendas antes de publicar`);

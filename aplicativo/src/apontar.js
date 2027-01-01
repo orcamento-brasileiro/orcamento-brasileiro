@@ -24,7 +24,7 @@ export const tela = (nome, titulo, voltar, html, ligar) => ({ nome, titulo, liga
 
 // ---- 1. O que você viu? ----
 const ESCOLHA = LIGADO.vizinhos ? "#/apontar/tipo" : "#/apontar";
-const telaDoTipo = () => tela("O que você viu?", "Apontar um problema", LIGADO.vizinhos ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/menu", "Menu"), `
+const telaDoTipo = () => tela("O que você viu?", "Apontar um problema", LIGADO.vizinhos ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/participar", "Participar"), `
       <h1 tabindex="-1">O que você viu?</h1>
       <div class="botoes altos">${Object.entries(TIPOS).map(([tipo, { nome, icone }]) => `<a href="#/apontar/${tipo === "obra" ? "obra" : `${tipo}/onde`}">${figura(icone)}<span>${nome}</span></a>`).join("")}</div>
       <p class="nota">Perigo agora? Ligue <a href="tel:193">193</a>, bombeiros, ou <a href="tel:190">190</a>, polícia.</p>`);
@@ -228,7 +228,7 @@ function telaDoTexto(c, tipo) {
 }
 
 export async function abrir([, tipo, passo], c, mostrar) {
-  if (!c) return desviar("#/menu");
+  if (!c) return desviar("#/participar");
   if (LIGADO.vizinhos) {
     const vizinhos = await import("./vizinhos.js");
     if (vizinhos.sua(tipo)) return vizinhos.abrir([tipo, passo], c, mostrar);

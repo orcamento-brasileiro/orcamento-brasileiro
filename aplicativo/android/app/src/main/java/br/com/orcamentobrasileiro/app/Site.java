@@ -18,7 +18,7 @@ final class Site {
         return LOCAL + tela;
     }
 
-    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("saude/quem"). */
+    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/estado"). */
     static boolean eTela(String url, String tela) {
         return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?") || url.startsWith(local(tela) + "/"));
     }
@@ -28,19 +28,18 @@ final class Site {
         return url == null || !url.startsWith(LOCAL) ? "" : url.substring(LOCAL.length()).split("[/?]", 2)[0];
     }
 
-    /** Uma tela de onde voltar leva à anterior, uma por uma: todas as do aplicativo, menos o Início, as de escolher e a de sem internet. */
+    /** Uma tela de onde voltar leva à anterior, uma por uma: todas as do aplicativo, menos o Início, as boas-vindas e a de sem internet. */
     static boolean eDeDentro(String url) {
-        return !nome(url).isEmpty() && !Arrays.asList("inicio", "boas-vindas", "assuntos", "avisos", "sem-rede").contains(nome(url));
+        return !nome(url).isEmpty() && !Arrays.asList("inicio", "boas-vindas", "sem-rede").contains(nome(url));
     }
 
-    /** O botão de baixo de uma tela do aplicativo: "inicio", "cidade", "avisos" ou "menu"; vazio se ela não é de nenhum. */
+    /** O botão de baixo de uma tela do aplicativo: "inicio", "mapa" ou "participar"; vazio se a marca fica onde estava. */
     static String botao(String url) {
         switch (nome(url)) {
-            case "": case "boas-vindas": case "assuntos": case "sem-rede": return "";
-            case "inicio": case "estado": case "brasil": return "inicio";   // o estado e o governo federal não têm um botão: a pessoa entra neles pelo Início
-            case "avisos": return "avisos";
-            case "menu": case "mapa": case "de": case "sugerir": case "apontar": case "perguntar": return "menu";   // "de": outra cidade, aberta pelo mapa ou pela busca
-            default: return "cidade";
+            case "": case "boas-vindas": case "sem-rede": case "de": return "";   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
+            case "mapa": return "mapa";
+            case "participar": case "sugerir": case "apontar": case "perguntar": return "participar";
+            default: return "inicio";
         }
     }
 

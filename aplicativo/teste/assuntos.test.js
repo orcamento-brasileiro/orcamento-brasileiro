@@ -1,18 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aberturas, ASSUNTOS, COMUNS, escolhidos, lugares } from "../src/assuntos.js";
+import { aberturas, ASSUNTOS, CAPITULOS, lugares } from "../src/assuntos.js";
 
 const UFS = { MG: "Minas Gerais", DF: "Distrito Federal" };
 const uberlandia = { nome: "Uberlândia", uf: "MG", ibge: 3170206 }, brasilia = { nome: "Brasília", uf: "DF", ibge: 5300108 };
 
-test("o Início mostra só o que a pessoa escolheu, ou os quatro mais comuns", () => {
-  assert.deepEqual(escolhidos({ assuntos: [] }).map(([cod]) => cod), COMUNS);
-  assert.deepEqual(escolhidos({ assuntos: ["contas", "obras"] }).map(([cod]) => cod), ["obras", "contas"]);   // na ordem de sempre
+test("todo assunto tem os capítulos dele, e nenhum capítulo é de dois", () => {
+  assert.deepEqual(Object.keys(CAPITULOS).sort(), ASSUNTOS.map(([cod]) => cod).sort());
+  const todos = Object.values(CAPITULOS).flat();
+  assert.equal(new Set(todos).size, todos.length);
 });
 
 test("os lugares inteiros: a cidade, o estado e o país", () => {
-  assert.deepEqual(lugares(uberlandia, UFS).map((l) => [l.nome, l.tipo, l.endereco]), [["Uberlândia", "cidade", "#/dinheiro"], ["Minas Gerais", "estado", "#/estado/dinheiro"], ["Brasil", "país", "#/brasil/dinheiro"]]);
-  assert.deepEqual(lugares(brasilia, UFS).map((l) => [l.nome, l.tipo]), [["Brasília", "cidade e estado"], ["Brasil", "país"]]);
+  assert.deepEqual(lugares(uberlandia, UFS).map((l) => [l.nome, l.endereco]), [["Uberlândia", "#/inicio"], ["Minas Gerais", "#/inicio/estado"], ["Brasil", "#/inicio/brasil"]]);
+  assert.deepEqual(lugares(brasilia, UFS).map((l) => l.nome), ["Brasília", "Brasil"]);
   assert.deepEqual(lugares(null, UFS).map((l) => l.lugar), ["uniao"]);
 });
 

@@ -161,7 +161,7 @@ const telaDeAvisar = (f) => ({ nome: "Avisar erro", titulo: "Avisar erro", html:
 } });
 
 export async function abrir([, parte], c, mostrar) {
-  if (!SERVIDOR || !EMPRESA) return desviar("#/menu");
+  if (!SERVIDOR || !EMPRESA) return desviar("#/participar");
   if (parte === "pode") return pintar(telaDePedir(!!conversou().pode), mostrar);
   const qual = parte?.match(/^errado-(\d+)$/)?.[1];
   if (qual) return falas[qual]?.resposta ? pintar(telaDeAvisar(falas[qual]), mostrar) : desviar("#/perguntar");

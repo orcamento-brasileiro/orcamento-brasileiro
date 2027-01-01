@@ -48,6 +48,7 @@ const D = {
   remedio: ['<rect x="4" y="11" width="24" height="10" rx="5"/>', '<path d="M16 11v10M20 14.5h3.5"/>'],
   seringa: ['<path d="M12.5 8.5l11 11-4 4-11-11z"/>', '<path d="M8.5 12.5l4-4M4 4l6.5 6.5M2.5 7.5l5-5M21.5 21.5L29 29M15 17l2.5-2.5M18 20l2.5-2.5"/>'],
   lixo: ['<path d="M7 10h18l-2 19H9z"/>', '<path d="M4 10h24M12.5 10V5.500h7V10M13 15l.7 9M19 15l-.7 9"/>'],
+  video: ['<rect x="4" y="7" width="24" height="18" rx="3"/>', '<path d="M13.5 11.5v9l7-4.5z"/>'],
   atencao: ['<circle cx="16" cy="16" r="11"/>', '<path d="M16 10v7.5M16 21.8h.01"/>'],
 };
 
@@ -94,6 +95,9 @@ export const CIDADEZINHA = `<svg class="cidadezinha" viewBox="0 0 344 124" aria-
     <path d="M261 78v14M254 85h14M254 114V99h14v15M232 72h58"/><path d="M312 114V74M312 92l8-8M312 86l-7-7"/>
   </g></svg>`;
 
+/** A marca do Orçamento Brasileiro. */
+export const MARCA = `<svg width="34" height="34" viewBox="0 0 132 132" aria-hidden="true"><g transform="translate(4 23)" fill="#009C3B">${[5.16, 30.96, 29.24, 24.08, 17.2, 11.18, 5.16, 0].map((y, i) => `<rect x="${i * 16}" y="${y}" width="12" height="${86 - y}" rx="2.5"/>`).join("")}<polygon points="10,43 62,9 114,43 62,77" fill="#FFDF00"/><circle cx="62" cy="43" r="20" fill="#002776"/></g></svg>`;
+
 /** Sem bandeira guardada, entra uma casinha no lugar, do mesmo tamanho. */
 const CASINHA = `<svg viewBox="0 0 72 50" aria-hidden="true"><g fill="${COR.verde}" transform="translate(2.5 2)"><path d="M22 22l14-11 14 11v18H22z"/></g><g ${TRACO}><path d="M22 22l14-11 14 11v18H22zM12 40h48M32 40V29h8v11"/></g></svg>`;
 
@@ -113,8 +117,6 @@ const mapa = (lugar, uf, ibge) => {
 };
 /** `lugar`: "cidade", "estado", "uniao" ou "brasil", que é o mesmo país; `c`, a cidade escolhida, se há uma. */
 export const fundo = (lugar, c) => `<span class="fundo" data-fundo="${lugar}/${c?.uf ?? ""}/${c?.ibge ?? ""}" aria-hidden="true">${mapa(lugar, c?.uf, c?.ibge)}</span>`;
-/** O mesmo contorno, pequeno, para escolher o lugar. */
-export const mapinha = (lugar, c) => fundo(lugar, c).replace('class="fundo"', 'class="mapinha"');
 import("./contornos.json").then((m) => {
   contornos = m.default;
   document.querySelectorAll("[data-fundo]").forEach((e) => { e.innerHTML = mapa(...e.dataset.fundo.split("/")); });

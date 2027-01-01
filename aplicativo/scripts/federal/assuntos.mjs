@@ -69,8 +69,8 @@ const paradas = (tipo, nome) => (q) => { const [, n, de] = /^([\d.]+) paradas, d
  *  Com {p, curta, lugar, vai}, a linha abre na cidade ou no estado de quem usa: {em} vira "em Uberlândia", `assunto` é o do Início que diz quanto sai do governo federal, e `df`, o que
  *  muda em Brasília, que não tem prefeitura. */
 export const DA_PAGINA = {
-  10: [["minha-cidade", { p: "Quanto é para a minha cidade?", curta: "De cada R$\u00a0100 usados na saúde {em}, {n} do governo federal", lugar: "cidade", vai: "#/inicio/saude", assunto: "saude" }], ["saude-com-o-que"], ["saude-remedios"], ["saude-repasses"]],
-  12: [["minha-cidade", { p: "Quanto é para a minha cidade?", curta: "De cada R$\u00a0100 usados na educação {em}, {n} do governo federal", lugar: "cidade", vai: "#/inicio/educacao", assunto: "educacao" }], ["educacao-com-o-que"], ["educacao-universidades"], ["educacao-escola"]],
+  10: [["minha-cidade", { p: "Quanto é para a minha cidade?", curta: "De cada R$\u00a0100 usados na saúde {em}, {n} do governo federal", lugar: "cidade", vai: "#/comparar/saude", assunto: "saude" }], ["saude-com-o-que"], ["saude-remedios"], ["saude-repasses"]],
+  12: [["minha-cidade", { p: "Quanto é para a minha cidade?", curta: "De cada R$\u00a0100 usados na educação {em}, {n} do governo federal", lugar: "cidade", vai: "#/comparar/educacao", assunto: "educacao" }], ["educacao-com-o-que"], ["educacao-universidades"], ["educacao-escola"]],
   repasses: [["minha-cidade", { p: "Quanto chega {em}?", curta: "De onde vem o dinheiro da prefeitura", lugar: "cidade", vai: "#/cap/de-onde", df: { curta: "De onde vem o dinheiro do governo de Brasília", vai: "#/p/receitas" } }], ["meu-estado", { p: "Quanto chega {em}?", curta: "O que o estado recebe e o que ele cobra", lugar: "estado", vai: "#/estado/p/receitas" }], ["repasses-obrigado"]],
   divida: [["divida-conta"], ["divida-quem-empresta-ao-governo", "Para quem ele deve?"], ["divida-quando-a-divida-vence", "Quando vence?"]],
   "09": [["aposentados-quanto"], ["aposentados-quantos"], ["lei-contribuicao", , 2], ["aposentados-idade"], ["aposentados-campo"]],

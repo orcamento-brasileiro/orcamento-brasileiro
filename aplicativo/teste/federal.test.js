@@ -101,7 +101,7 @@ test("cada página tem um assunto, e cada assunto, um nome curto", () => {
 
 test("a área do governo federal abre na cidade de quem usa", () => {
   const e = "\u00a0", [[, saude]] = DA_PAGINA[10], [, [, estado]] = DA_PAGINA.repasses, mg = { nome: "Uberlândia", uf: "MG" };
-  assert.deepEqual(doMeuLugar(saude, mg, { saude: { p: [39, 23, 38] } }), { p: "Quanto é para a minha cidade?", curta: `De cada R$${e}100 usados na saúde em Uberlândia, R$${e}38 saem do governo federal`, vai: "#/inicio/saude" });
+  assert.deepEqual(doMeuLugar(saude, mg, { saude: { p: [39, 23, 38] } }), { p: "Quanto é para a minha cidade?", curta: `De cada R$${e}100 usados na saúde em Uberlândia, R$${e}38 saem do governo federal`, vai: "#/comparar/saude" });
   assert.match(doMeuLugar(saude, { nome: "Brasília", uf: "DF" }, { saude: { p: [35, 65] } }).curta, /em Brasília, R\$.65 saem/);
   // Sem a parte da prefeitura, ou sem internet, não há R$ 100 da cidade inteira.
   for (const juntos of [{ saude: { p: [null, 34, 66] } }, null, undefined]) assert.doesNotMatch(doMeuLugar(saude, mg, juntos).curta, /\d|\{/);

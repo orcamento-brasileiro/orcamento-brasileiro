@@ -41,24 +41,20 @@
             android:drawableTop="@drawable/ic_inicio"
             android:text="@string/aba_inicio" />
         <Button
-            android:id="@+id/aba_cidade"
+            android:id="@+id/aba_mapa"
             style="@style/Aba"
-            android:drawableTop="@drawable/ic_cidade"
-            android:text="@string/aba_cidade" />
+            android:drawableTop="@drawable/ic_mapa"
+            android:text="@string/aba_mapa" />
         <Button
-            android:id="@+id/aba_menu"
+            android:id="@+id/aba_participar"
             style="@style/Aba"
-            android:drawableTop="@drawable/ic_menu"
-            android:text="@string/aba_menu" />
-        <Button
-            android:id="@+id/aba_avisos"
-            style="@style/Aba"
-            android:drawableTop="@drawable/ic_sino"
-            android:text="@string/aba_avisos" />
+            android:drawableTop="@drawable/ic_participar"
+            android:text="@string/aba_participar" />
         <Button
             android:id="@+id/aba_enviar"
             style="@style/Aba"
             android:drawableTop="@drawable/ic_enviar"
-            android:text="@string/aba_enviar" />
+            android:text="@string/aba_enviar"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

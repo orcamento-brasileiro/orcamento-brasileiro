@@ -5,6 +5,7 @@ import { caminhoAte, onde, sabeOnde } from "./avisos.js";
 import { arquivo } from "./dados.js";
 import { bandeira, desenho, desenhoDaArea, desenhoDoLugar, fundo } from "./desenhos.js";
 import { bolinhas, coluna, deCadaCem, duasBarras, frase, lapis, mil, numeroGrande, pedaco, pilhas } from "./figuras.js";
+import { linkDeComparar } from "./comparar.js";
 import { emUf, FALAS } from "./lugar.js";
 import { doBairro, naCidade, recadoDe } from "./perto.js";
 import { seloDaNota } from "./pecas.js";
@@ -22,22 +23,22 @@ function telaPilha(d, c) {
   const por = entrou[c.lugar], vai = !por || d.areas.some((a) => a.id === por) ? por : "outras";
   const minusculo = (n) => (/^(Câmara|Assembleia|Justiça|Ministério)/.test(n) ? n.replace(/ e (Tribunal de Contas|Defensoria)$/, "") : n.charAt(0).toLowerCase() + n.slice(1)), [a, b, ...mais] = (d.outras ?? []).map((o) => minusculo(o.nome));
   const nomes = b ? (mais.length ? `${a}, ${b} e\u00a0mais\u00a0${mais.length}` : `${a} e ${b}`) : a;
-  return { nome: c.nome, titulo: c.lugar === "estado" ? c.assina : c.nome, html: `<main class="cheia cidade">
-    ${c.outra ? barraDoAlto(botaoVoltar("#/menu", "Menu")) : c.lugar === "cidade" ? "" : barraDoAlto(botaoVoltar("#/inicio", "Início"))}
+  return { nome: "Para onde vai", titulo: `Para onde vai o dinheiro ${c.de}`, html: `<main class="cheia cidade">
+    ${barraDoAlto(botaoVoltar(c.indice, c.tudo), BOTAO_MANDAR)}
     <div class="topo-da-cidade">${fundo(c.lugar, c)}
       <p class="de-quem">${bandeira(c.lugar, c)}<b>${x(c.nome)}</b></p>
-      <h1 tabindex="-1">De cada ${reais(100)} que ${c.fala.quem} gastou em ${d.ano}</h1>
+      <h1 tabindex="-1">De cada ${reais(100)} que ${c.lugar === "brasil" ? `<span data-na-imagem="o governo federal">ele</span>` : c.fala.quem} gastou em ${d.ano}</h1>
       ${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
     </div>
     <div class="coluna inteira">${d.areas.map((a) => faixa(c, a.id === "outras" ? { ...a, sub: nomes } : a, vai)).join("")}</div>
-    <a class="tudo" href="${c.raiz}tudo">${x(c.tudo)}${SETA}</a>
+    <a class="tudo" href="${c.raiz}cap/para-onde">Mais sobre para onde vai o dinheiro${SETA}</a>
   </main>` };
 }
 
 function telaOutras(d, c) {
   const soma = d.areas.find((a) => a.id === "outras").n;
   return { nome: "Outras áreas", titulo: `Outras áreas ${c.em}`, html: `<main class="cheia assunto cor-outras">
-    ${barraDoAlto(botaoVoltar(`${c.raiz}dinheiro`, c.nome))}
+    ${barraDoAlto(botaoVoltar(`${c.raiz}dinheiro`, "Para onde vai"))}
     <div class="cabeca">
       <div class="titulo">${desenhoDaArea("outras")}<h1 tabindex="-1">Outras áreas</h1></div>
       ${numeroGrande(reais(soma), `de cada ${reais(100)} ${c.fala.de}`)}
@@ -48,7 +49,7 @@ function telaOutras(d, c) {
 }
 
 /** A pergunta do governo federal que abre na cidade ou no estado de quem usa (scripts/federal/assuntos.mjs): "Quanto chega em Uberlândia?". Com `assunto`, a resposta é a parte
- *  dele na folha do Início (`juntos`). Quem não escolheu a cidade vai escolher. */
+ *  dele na comparação (`juntos`). Quem não escolheu a cidade vai escolher. */
 export function doMeuLugar(q, minha, juntos) {
   if (q.lugar === "estado" && minha?.uf === "DF") return null;
   if (q.df && minha?.uf === "DF") return doMeuLugar({ ...q, df: null, ...q.df }, minha, juntos);
@@ -61,7 +62,7 @@ const linhaDaPergunta = (vai, { p, curta }) => `<li><a href="${vai}"><span><b>${
 function telaArea(d, c, id, minha, juntos) {
   const a = d.abertas[id], miuda = a.partes.length > 0 && a.partes[0].n === undefined, valor = a.partes.map((p) => p.p), outra = d.outras?.some((o) => o.id === id), n = a.texto ? 0.5 : a.n;
   return { nome: a.nome, titulo: `${a.nome} ${c.em}`, fonte: () => fonteDaArea(c, d, { tipo: "area" }, id), html: `<main class="cheia assunto cor-${a.cod}">
-    ${barraDoAlto(botaoVoltar(`${c.raiz}${outra ? "outras" : "dinheiro"}`, outra ? "Outras áreas" : c.nome), BOTAO_FONTE + BOTAO_MANDAR)}
+    ${barraDoAlto(botaoVoltar(`${c.raiz}${outra ? "outras" : "dinheiro"}`, outra ? "Outras áreas" : "Para onde vai"), BOTAO_FONTE + BOTAO_MANDAR)}
     <div class="cabeca">
       <div class="titulo">${desenhoDaArea(a.cod)}<h1 tabindex="-1"${/\S{12}/.test(a.nome) ? ' class="comprido"' : ""}>${x(a.nome)}</h1></div>
       ${numeroGrande(a.texto ? `menos de ${reais(1)}` : reais(a.n), `de cada ${reais(100)} ${c.fala.de}`)}
@@ -72,6 +73,7 @@ function telaArea(d, c, id, minha, juntos) {
     ${miuda ? `<ul class="miudas">${a.partes.map((p, i) => `<li><p><span>${x(p.nome)}</span><b>${x(p.v)}</b></p><span class="trilho solta"><i class="cheia-barra" style="width:${Math.max(1, (100 * valor[i]) / Math.max(...valor))}%"></i></span></li>`).join("")}</ul>` : a.partes.length > 1 ? coluna(a.partes) : ""}
     ${a.nota ? `<p class="nota da-area">${x(a.nota)}</p>` : ""}
     ${a.perguntas.length ? `<ul class="perguntas">${a.perguntas.map((q) => { if (q.tipo !== "lugar") return linhaDaPergunta(`${c.raiz}area/${id}/${q.id}`, q); const l = doMeuLugar(q, minha, juntos); return l ? linhaDaPergunta(l.vai, l) : ""; }).join("")}</ul>` : ""}
+    ${["saude", "educacao"].includes(id) ? linkDeComparar(id, c, minha) : ""}
     ${a.cap ? `<a class="tudo" href="${c.raiz}cap/${a.cap}">${TODOS(a)}${SETA}</a>` : ""}
   </main>` };
 }
@@ -232,7 +234,7 @@ function doLugar([nome, tipo, bairro, rua, telefone, cep], c) {
     <p class="fonte">O endereço e o telefone são do cadastro do Ministério da Saúde e podem ter mudado.</p>`;
 }
 
-/** Os assuntos do Início que não têm faixa nesta cidade abrem no capítulo. */
+/** Os assuntos que não têm faixa nesta cidade abrem no capítulo. */
 const SEM_FAIXA = { ruas: "ruas", saude: "saude", educacao: "educacao" };
 /** Abre a coluna (dinheiro), as outras áreas (outras), uma área (area/saude) ou uma pergunta dela (area/saude/quem). */
 export async function abrir([nome, area, id], c, mostrar, site, minha) {
@@ -242,7 +244,7 @@ export async function abrir([nome, area, id], c, mostrar, site, minha) {
     const tudo = await esperar(outros, mostrar);
     if (location.hash !== aqui) return;
     // A cidade que não entregou as contas tem os outros números; sem internet, a tela diz isso.
-    return tudo?.sempilha ? desviar(`${c.raiz}${nome === "area" && SEM_FAIXA[area] ? `cap/${SEM_FAIXA[area]}` : "tudo"}`) : semDados(c, mostrar);
+    return tudo?.sempilha ? desviar(nome === "area" && SEM_FAIXA[area] ? `${c.raiz}cap/${SEM_FAIXA[area]}` : c.indice) : semDados(c, mostrar);
   }
   if (nome === "outras" && !d.outras) return desviar(`${c.raiz}dinheiro`);
   const a = nome === "area" ? d.abertas[area] : null;

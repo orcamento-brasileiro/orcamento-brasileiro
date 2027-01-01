@@ -78,7 +78,7 @@ function telaDoPais(tema, d, uf, c, fotos) {
   const t = TEMAS[tema], m = oPais(), emendas = tema === "emendas", obras = tema === "obras", por = (e) => m.estados.find((k) => k.uf === e)?.d ?? "";
   const cor = (e) => (emendas ? clara(t.cor, 0.72) : obras ? "#efebe2" : corDe(t.cor, d.uf[e][tema], t.estados));
   return { nome: "Brasil", titulo: t.p, ...MAPA, tituloDaFonte: "Como fizemos o mapa", fonte: () => comoFizemos(tema, d), html: `<main class="cheia assunto com-mapa cor-${t.icone[1]}">
-    ${barraDoAlto(botaoVoltar("#/menu", "Menu"), BOTAO_FONTE + BOTAO_MANDAR)}
+    ${barraDoAlto("<span></span>", BOTAO_FONTE + BOTAO_MANDAR)}
     <div class="miolo">
       <h1 tabindex="-1">${t.p}</h1>
       <a class="outra-coisa fora-da-imagem" href="#/mapa/outra">Ver outra coisa no mapa</a>
@@ -157,7 +157,7 @@ function telaDaCidade(tema, d, k, c) {
       <h1 tabindex="-1">${x(nome)}</h1>
       ${m ? `<div class="quadro-do-mapa de-perto">${svg(m, `${nome} e as cidades vizinhas`, `<rect width="${m.largura}" height="${m.altura}" fill="${SEM_COR}"/>${volta.map(({ cidade: [, , i], d: o }) => `<path data-ibge="${i}" d="${o}" fill="${corDe(t.cor, t.ve(d.mun[i]), t.cidades)}"/>`).join("")}<path class="aqui" d="${caminho(aneisDe(ibge), m)}"/>${nomes.map((n) => `<text text-anchor="middle" paint-order="stroke" font-weight="600" font-family="sans-serif" font-size="${n.letra * MEDIDA}" x="${n.x}" y="${n.y}">${n.linhas.map((s, i) => `<tspan x="${n.x}" dy="${((i ? 1.1 : 0.35 - 0.55 * (n.linhas.length - 1)) * n.letra * MEDIDA).toFixed(1)}">${x(s)}</tspan>`).join("")}</text>`).join("")}`)}</div>` : ""}
       ${corpo}
-      <a class="contorno" href="${minha ? "#/dinheiro" : `#/de/${ibge}/dinheiro`}">Abrir ${x(nome)}</a>
+      <a class="contorno" href="${minha ? "#/inicio" : `#/de/${ibge}/tudo`}">Abrir ${x(nome)}</a>
       <p class="nota">${volta.length > 1 ? `<span class="fora-da-imagem">Toque numa cidade vizinha para comparar. </span>` : ""}${tema === "origem" ? "Receita" : "Gasto"} de ${d.ano}.</p>
     </div>
   </main>`, ligar(tela) {

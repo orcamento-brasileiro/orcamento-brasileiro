@@ -45,7 +45,7 @@ const somar = (v) => v.reduce((a, b) => a + b, 0), cor = (cod) => `cor-${cod ===
 function telaDividir(d, c) {
   const linhas = linhasDaConta(d), conta = minhaConta(d, linhas);
   return { nome: "Mudar de novo", titulo: "Sugerir o orçamento", site: `${SITE}${c.caminho}/`, html: `<main class="cheia assunto cor-geral sugerir">
-    ${barraDoAlto(botaoVoltar("#/menu", "Menu"))}
+    ${barraDoAlto(botaoVoltar("#/participar", "Participar"))}
     <div class="miolo">
       <h1 tabindex="-1">Como você dividiria os ${reais(100)} da prefeitura?</h1>
       <p class="sub-do-mapa">${x(maiuscula(aCidade(c.nome)))} gastou assim em ${d.ano}. Para pôr mais num assunto, tire de outro.</p>
@@ -118,7 +118,7 @@ const telaQuando = () => ({ nome: "Quando a sua opinião conta", titulo: "Quando
   </main>` });
 
 export async function abrir([, parte], c, mostrar) {
-  if (!c || c.uf === "DF") return desviar("#/menu");   // Brasília não tem prefeitura
+  if (!c || c.uf === "DF") return desviar("#/participar");   // Brasília não tem prefeitura
   if (parte === "quando") return pintar(telaQuando(), mostrar);
   const aqui = location.hash, d = await esperar(arquivo("", c.ibge), mostrar);
   if (location.hash !== aqui) return;

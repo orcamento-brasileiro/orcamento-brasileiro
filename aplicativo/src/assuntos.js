@@ -1,4 +1,4 @@
-// Os assuntos do Início e a tela em que cada um abre: na cidade, no estado e no governo federal. Sem nada da tela, para dar para testar sozinho
+// Os assuntos que se comparam (comparar.js) e a tela em que cada um abre: na cidade, no estado e no governo federal. Os que a pessoa escolheu vêm primeiro no Início. Sem nada da tela, para dar para testar sozinho
 // (teste/assuntos.test.js).
 
 /** [código, nome, na cidade, no estado, no governo federal]; cada lugar é [o que se vê lá, endereço]. */
@@ -12,24 +12,22 @@ export const ASSUNTOS = [
   ["compras", "Compras", ["o que a prefeitura compra", "#/cap/compras"], ["o que o estado compra", "#/estado/cap/compras"], ["o que o governo federal compra", "#/brasil/cap/compras"]],
   ["contas", "Dívidas e contas", ["se sobrou ou faltou", "#/p/prefeitura"], ["a dívida e as contas", "#/estado/cap/contas"], ["a dívida do governo federal", "#/brasil/p/divida-conta"]],
 ];
+/** Os capítulos (perguntas.js) que falam de cada assunto, em qualquer um dos lugares. */
+export const CAPITULOS = {
+  saude: ["saude"], educacao: ["educacao"], obras: ["obras"], emendas: ["emendas"], salarios: ["servidores", "salarios"], impostos: ["de-onde", "carga"], compras: ["compras"], contas: ["cuida-bem", "contas", "divida"],
+};
 /** Brasília é cidade e estado ao mesmo tempo: as telas dela têm os assuntos dos dois (scripts/estados.mjs), alguns noutro lugar. */
 const BRASILIA = {
   saude: ["o gasto do governo do DF"], educacao: ["o gasto do governo do DF"], emendas: ["o que chegou ao DF"], salarios: ["quem trabalha no governo do DF"], impostos: ["que impostos ele cobra", "#/p/impostos"],
   compras: ["o que o governo do DF compra"], contas: ["a dívida e as contas", "#/cap/contas"],
 };
-/** Quem não escolheu nada vê estes. */
-export const COMUNS = ["saude", "educacao", "emendas", "contas"];
-
-/** Os assuntos que aparecem no Início, na ordem de sempre. */
-export const escolhidos = (gosta) => ASSUNTOS.filter(([cod]) => (gosta.assuntos.length ? gosta.assuntos : COMUNS).includes(cod));
-
-/** Os lugares de quem escolheu `cidade`: ela, o estado e o país. Brasília já é o estado dela; sem cidade, só o país. `tipo` é o que se lê embaixo do nome. */
+/** Os lugares de quem escolheu `cidade`: ela, o estado e o país. Brasília já é o estado dela; sem cidade, só o país. */
 export function lugares(cidade, estados) {
   const df = cidade?.uf === "DF";
   return [
-    ...(cidade ? [{ lugar: "cidade", nome: cidade.nome, tipo: df ? "cidade e estado" : "cidade", endereco: "#/dinheiro" }] : []),
-    ...(cidade && !df ? [{ lugar: "estado", nome: estados[cidade.uf], tipo: "estado", endereco: "#/estado/dinheiro" }] : []),
-    { lugar: "uniao", nome: "Brasil", tipo: "país", endereco: "#/brasil/dinheiro" },
+    ...(cidade ? [{ lugar: "cidade", nome: cidade.nome, endereco: "#/inicio" }] : []),
+    ...(cidade && !df ? [{ lugar: "estado", nome: estados[cidade.uf], endereco: "#/inicio/estado" }] : []),
+    { lugar: "uniao", nome: "Brasil", endereco: "#/inicio/brasil" },
   ];
 }
 /** Onde o assunto abre em cada lugar: [{lugar, nome, ve, endereco}]. */

@@ -26,6 +26,8 @@ public class MainActivity extends BridgeActivity {
     /** Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. */
     private boolean comecando;
     private boolean teclado;
+    /** O botão marcado na barra: "inicio", "mapa" ou "participar". */
+    private String marcada = "inicio";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,13 +96,13 @@ public class MainActivity extends BridgeActivity {
         paginas.abrir(pagina, url);
     }
 
-    /** Quantas páginas voltar: de uma página do site, para a anterior ou para o Início; de uma escolha, para a tela de antes. */
+    /** Quantas páginas voltar: de uma página do site, para a anterior ou para o Início; de uma tela de dentro, para a de antes. */
     private int passosParaTras() {
         WebBackForwardList lista = pagina.copyBackForwardList();
         int aqui = lista.getCurrentIndex();
         String url = pagina.getUrl();
         if (Site.eTela(url, "inicio") || Site.eTela(url, "boas-vindas")) return 0;   // o começo: voltar sai do aplicativo
-        if (Site.eDeDentro(url) || Site.eTela(url, "assuntos") || Site.eTela(url, "avisos")) return aqui > 0 ? -1 : 0;
+        if (Site.eDeDentro(url)) return aqui > 0 ? -1 : 0;
         for (int i = aqui - 1; i >= 0; i--) {
             String antes = lista.getItemAtIndex(i).getUrl();
             if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eDeDentro(antes)) return i - aqui;
@@ -110,24 +112,13 @@ public class MainActivity extends BridgeActivity {
 
     private void barra() {
         findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.local("inicio")));
-        findViewById(R.id.aba_cidade).setOnClickListener(v -> {
-            abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));
-        });
-        findViewById(R.id.aba_avisos).setOnClickListener(v -> abrir(Site.local(Site.cidade(this) == null ? "cidade" : "avisos")));
-        findViewById(R.id.aba_menu).setOnClickListener(v -> abrir(Site.local("menu")));
-        findViewById(R.id.aba_enviar).setOnClickListener(v -> {
-            String url = pagina.getUrl();
-            boolean doSite = url != null && Site.eDoSite(Uri.parse(url));
-            if (doSite) {
-                enviar(url);
-                return;
-            }
-            // Numa tela do aplicativo, vai o endereço da mesma coisa no site (src/telas.js).
-            pagina.evaluateJavascript("document.documentElement.dataset.site||''", valor -> {
-                String endereco = valor == null ? "" : valor.replace("\"", "");
-                enviar(Site.eDoSite(Uri.parse(endereco)) ? endereco : Site.INICIO);
-            });
-        });
+        findViewById(R.id.aba_mapa).setOnClickListener(v -> abrir(Site.local("mapa")));
+        findViewById(R.id.aba_participar).setOnClickListener(v -> abrir(Site.local("participar")));
+        findViewById(R.id.aba_enviar).setOnClickListener(v -> enviar(eDoSite(pagina.getUrl()) ? pagina.getUrl() : Site.INICIO));
+    }
+
+    private static boolean eDoSite(String url) {
+        return url != null && Site.eDoSite(Uri.parse(url));
     }
 
     private void enviar(String endereco) {
@@ -141,9 +132,11 @@ public class MainActivity extends BridgeActivity {
         comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
         mostrarBarra();
         String botao = Site.botao(url);
-        findViewById(R.id.aba_inicio).setSelected(botao.equals("inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
-        findViewById(R.id.aba_cidade).setSelected(botao.equals("cidade") || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
-        findViewById(R.id.aba_avisos).setSelected(botao.equals("avisos"));
-        findViewById(R.id.aba_menu).setSelected(botao.equals("menu"));
+        if (!botao.isEmpty()) marcada = botao;
+        else if (limpa.equals(Site.ORIGEM) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", "")))) marcada = "inicio";   // nas outras páginas do site, a marca fica em quem as abriu
+        findViewById(R.id.aba_inicio).setSelected(marcada.equals("inicio"));
+        findViewById(R.id.aba_mapa).setSelected(marcada.equals("mapa"));
+        findViewById(R.id.aba_participar).setSelected(marcada.equals("participar"));
+        findViewById(R.id.aba_enviar).setVisibility(eDoSite(url) ? View.VISIBLE : View.GONE);   // as telas do aplicativo têm o botão delas, no alto
     }
 }

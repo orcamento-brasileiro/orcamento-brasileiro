@@ -79,14 +79,16 @@ final class TestesDeTela: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
         foto("05-inicio")
 
-        // Um assunto abre a folha com os três lugares, e fechar volta ao Início.
-        pagina.links["Saúde"].tap()
-        let fechar = pagina.buttons["Fechar"]
-        XCTAssertTrue(fechar.waitForExistence(timeout: 20), "a folha do assunto não abriu")
-        ver("Minas Gerais")
-        foto("05-saude")
-        fechar.tap()
-        ver("Escolha um assunto")
+        // As abas trocam o lugar, e os Ajustes abrem e voltam. Sem os números da cidade no servidor, as telas dizem que não deu para abrir.
+        ver("Tudo sobre Uberlândia")
+        pagina.links["Minas Gerais"].tap()
+        ver("Tudo sobre o estado")
+        foto("05-estado")
+        pagina.links["Ajustes"].tap()
+        ver("O que vem primeiro no Início")
+        foto("05-ajustes")
+        aba("Início")
+        ver("Tudo sobre Uberlândia")
 
         // O aviso, com os dados de verdade: a versão de teste esquece o último mês visto, e ele volta como novidade.
         sleep(8)   // a primeira conferida, que só marca o ponto de partida
@@ -98,10 +100,10 @@ final class TestesDeTela: XCTestCase {
         XCTAssertTrue(aviso.waitForExistence(timeout: 150), "o aviso não apareceu")
         foto("06-aviso")
         aviso.tap()
-        // As emendas da cidade, dentro do aplicativo. Sem os números dela no servidor, a tela diz que não deu para abrir "os números de Uberlândia".
-        wait(for: [expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: app.tabBars.buttons["Cidade"])], timeout: 30)
+        // As emendas da cidade, dentro do aplicativo, e não o Início, que é o que tem os Ajustes. Sem os números dela no servidor, a tela diz que não deu para abrir "os números de Uberlândia".
+        sleep(4)
+        wait(for: [expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: pagina.links["Ajustes"])], timeout: 30)
         ver("Uberlândia")
-        sleep(2)
         foto("07-toque-no-aviso")
     }
 
@@ -111,19 +113,21 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        ver("Escolha um assunto")
-        foto("10-inicio-brasil")
-
-        // O governo federal abre dentro do aplicativo. Sem os números no servidor, a tela diz que não deu para abrir.
-        pagina.links.matching(NSPredicate(format: "label BEGINSWITH 'Brasil'")).firstMatch.tap()
+        ver("Tudo sobre o governo federal")
         sleep(4)
-        foto("11-governo-federal")
-        aba("Início")
-        ver("Escolha um assunto")
+        foto("10-inicio-brasil")
+        XCTAssertFalse(app.tabBars.buttons["Enviar"].exists, "Enviar só aparece nas páginas do site")
 
-        aba("Menu")
-        ver("Mapa do dinheiro")
-        foto("12-menu")
+        aba("Mapa")
+        sleep(4)
+        foto("11-mapa")
+        aba("Participar")
+        ver("Escolha a sua cidade para")
+        foto("12-participar")
+        aba("Início")
+        ver("Tudo sobre o governo federal")
+        pagina.links["Ajustes"].tap()
+        ver("Mais no site")
         pagina.links.matching(NSPredicate(format: "label CONTAINS 'Mais no site'")).firstMatch.tap()   // a página inicial do site com o ☰ dela aberto
         verDoSite("O governo federal")
         foto("12b-menu-do-site")
@@ -136,7 +140,7 @@ final class TestesDeTela: XCTestCase {
         if janela.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap() }
 
         aba("Início")
-        ver("Escolha um assunto")
+        ver("Tudo sobre o governo federal")
         foto("14-de-volta")
 
         XCUIDevice.shared.orientation = .landscapeLeft

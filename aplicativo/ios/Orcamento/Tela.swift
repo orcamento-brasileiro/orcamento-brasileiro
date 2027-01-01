@@ -6,14 +6,17 @@ import WebKit
 /// Brasília; o resto é o site.
 final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UITabBarDelegate {
     private enum Aba: Int, CaseIterable {
-        case inicio, cidade, menu, avisos, enviar
-        var nome: String { ["Início", "Cidade", "Menu", "Avisos", "Enviar"][rawValue] }
-        var desenho: String { ["house", "building.2", "line.3.horizontal", "bell", "square.and.arrow.up"][rawValue] }
+        case inicio, mapa, participar, enviar
+        var nome: String { ["Início", "Mapa", "Participar", "Enviar"][rawValue] }
+        var desenho: String { ["house", "map", "megaphone", "square.and.arrow.up"][rawValue] }
     }
 
     private static let espera: TimeInterval = 10
     private(set) var pagina: WKWebView!
     private let barra = UITabBar(), carregando = UIProgressView(progressViewStyle: .bar)
+    /// Enviar só aparece numa página do site: as telas do aplicativo têm o botão delas, no alto.
+    private let botoes = Aba.allCases.map { UITabBarItem(title: $0.nome, image: UIImage(systemName: $0.desenho), tag: $0.rawValue) }
+    private var marcada = Aba.inicio
     private let ponte = Ponte(), planilhas = Planilhas()
     private var olhos: [NSKeyValueObservation] = []
     private var comBarra: NSLayoutConstraint!, semBarra: NSLayoutConstraint!
@@ -52,7 +55,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if #available(iOS 16.4, *) { pagina.isInspectable = true }
         #endif
 
-        barra.items = Aba.allCases.map { UITabBarItem(title: $0.nome, image: UIImage(systemName: $0.desenho), tag: $0.rawValue) }
+        barra.items = Array(botoes.dropLast())
         barra.delegate = self
         barra.tintColor = verde
         carregando.progressTintColor = verde
@@ -147,11 +150,15 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         let doSite = !url.hasPrefix(Site.esquema)
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
         mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
-        let botao = Site.botao(url)
-        let aba: Aba? = botao == "inicio" || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
-            : botao == "cidade" || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
-            : botao == "avisos" ? .avisos : botao == "menu" ? .menu : nil
-        barra.selectedItem = aba.map { barra.items![$0.rawValue] }
+        switch Site.botao(url) {
+        case "inicio": marcada = .inicio
+        case "mapa": marcada = .mapa
+        case "participar": marcada = .participar
+        default: if [Site.inicio, Site.cidade ?? Site.inicio].map(limpa).contains(limpa(url)) { marcada = .inicio }   // nas outras páginas do site, a marca fica em quem as abriu
+        }
+        let itens = doSite ? botoes : Array(botoes.dropLast())
+        if barra.items?.count != itens.count { barra.setItems(itens, animated: false) }
+        barra.selectedItem = botoes[marcada.rawValue]
     }
 
     func tabBar(_ b: UITabBar, didSelect item: UITabBarItem) {
@@ -160,16 +167,9 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if aba == .enviar { mudou(url?.absoluteString ?? "") }
         switch aba {
         case .inicio: abrir(Site.local("inicio"))
-        case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))
-        case .avisos: abrir(Site.local(Site.cidade == nil ? "cidade" : "avisos"))
-        case .menu: abrir(Site.local("menu"))
-        case .enviar:
-            if Site.eDoSite(url) { return compartilhar([pagina.title ?? "", url!]) }
-            // Numa tela do aplicativo, vai o endereço da mesma coisa no site (src/telas.js).
-            pagina.evaluateJavaScript("document.documentElement.dataset.site || ''") { [weak self] endereco, _ in
-                guard let self else { return }
-                if let e = endereco as? String, let u = URL(string: e), Site.eDoSite(u) { self.compartilhar([self.pagina.title ?? "", u]) } else { self.compartilhar([URL(string: Site.inicio)!]) }
-            }
+        case .mapa: abrir(Site.local("mapa"))
+        case .participar: abrir(Site.local("participar"))
+        case .enviar: compartilhar([pagina.title ?? "", Site.eDoSite(url) ? url! : URL(string: Site.inicio)!])
         }
     }
 

@@ -167,6 +167,7 @@ final class TestesDeTela: XCTestCase {
     }
 
     /// Apontar um problema pelo mapa: o que viu, onde está (com a pergunta do iPhone), o endereço escrito com o teclado aberto, e o texto pronto.
+    @available(iOS 16.4, *)   // dizer ao simulador onde ele está
     func testApontarPeloMapa() {
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: -18.9177, longitude: -48.2620))   // uma rua de Uberlândia
         app.launch()

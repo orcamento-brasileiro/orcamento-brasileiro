@@ -3,7 +3,7 @@
  * Guarda o pedido sem confirmar e manda o e-mail de confirmação. A resposta é a mesma se o e-mail já
  * seguia esses lugares, para não contar a ninguém quem segue o quê.
  */
-import { ALVO, agora, emailConfirmacao, emailValido, enviar, json, lugar, nomesDosLugares, novoToken, prepararBanco, type Contexto, type ResumoCurto } from "../../servidor/seguir";
+import { ALVO, agora, emailConfirmacao, emailValido, enviar, json, lugar, novoToken, prepararBanco, type Contexto, type ResumoCurto } from "../../servidor/seguir";
 
 /** Entre um e-mail de confirmação e outro para o mesmo endereço. */
 const INTERVALO_MS = 10 * 60 * 1000;
@@ -46,9 +46,8 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
       const l = lugares.find((x) => x?.alvo === a) ?? (await lugar(env, request.url, a));
       if (l) achados.push(l);
     }
-    const nomes = nomesDosLugares(achados);
     const link = new URL(`/api/confirmar?t=${encodeURIComponent(p.token)}`, request.url).toString();
-    const m = emailConfirmacao(nomes, link);
+    const m = emailConfirmacao(achados, link);
     try {
       await enviar(env, { para: email, ...m });
     } catch (e) {

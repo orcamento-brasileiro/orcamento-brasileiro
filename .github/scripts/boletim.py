@@ -179,9 +179,9 @@ def montar(pessoa: dict, blocos: list[dict]) -> EmailMessage:
     return m
 
 
-def montar_lembrete(pessoa: dict, titulos: list[str]) -> EmailMessage:
+def montar_lembrete(pessoa: dict, resumos: list[dict]) -> EmailMessage:
     link = f"{SITE}/api/confirmar?{urllib.parse.urlencode({'t': pessoa['token']})}"
-    return _mensagem(pessoa["email"], *conteudo.lembrete(titulos, link, f"cid:{MARCA_CID}", DIAS_SEM_CONFIRMAR))
+    return _mensagem(pessoa["email"], *conteudo.lembrete(resumos, link, f"cid:{MARCA_CID}", DIAS_SEM_CONFIRMAR))
 
 
 # ---------------------------------------------------------------- envio
@@ -235,11 +235,11 @@ def lembretes(a: argparse.Namespace) -> None:
     enviados = 0
     try:
         for p in list(pessoas.values())[: a.limite]:
-            titulos = conteudo.nomes([r for alvo in p["alvos"] if (r := resumo(alvo))])
-            if not titulos:
+            resumos = [r for alvo in p["alvos"] if (r := resumo(alvo))]
+            if not resumos:
                 continue
             # Como no ensaio do boletim: o artefato é público, e o código da pessoa confirmaria a inscrição dela.
-            m = montar_lembrete({**p, "token": "ensaio"} if a.ensaio else p, titulos)
+            m = montar_lembrete({**p, "token": "ensaio"} if a.ensaio else p, resumos)
             if a.ensaio:
                 if a.saida:
                     a.saida.mkdir(parents=True, exist_ok=True)

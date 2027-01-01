@@ -5,7 +5,7 @@ import unittest
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import fassil, fiorilli
-from test_folha_municipal_fiorilli import FOLHA, SessaoFalsa
+from test_folha_municipal_fiorilli import FOLHA, SessaoFalsa, hoje
 
 ORGAO = {"uf": "MT", "municipio": "Comodoro", "orgao": "prefeitura", "ibge": "5103304",
          "empresa": "outra:fassilcloud.net",
@@ -145,9 +145,27 @@ class RoboFassil(unittest.TestCase):
         folhas = {2025: {12: FOLHA[9]}, 2026: {11: FOLHA[11], 10: FOLHA[10]}}
         s = Fassil(nome="CAMARA MUNICIPAL DE MACHADOS", folhas=folhas)
         s.ano = 2025
-        linhas, resumo = _coletar(s, CAMARA, meses=3)
+        with hoje(2026, 12, 5), hoje(2026, 12, 5, fassil):
+            linhas, resumo = _coletar(s, CAMARA, meses=3)
         self.assertEqual(resumo["ultimo_mes"], "2026-11")
         self.assertEqual(sorted({x.competencia for x in linhas}), ["2026-10", "2026-11"])
+
+    def test_em_janeiro_aberto_num_ano_antigo_vai_para_o_ano_anterior(self):
+        """A mesma Câmara em janeiro: abre em 2025, 2027 ainda não existe e a folha mais nova é a de 2026."""
+        folhas = {2025: {12: FOLHA[9]}, 2026: {11: FOLHA[11], 10: FOLHA[10]}}
+        s = Fassil(nome="CAMARA MUNICIPAL DE MACHADOS", folhas=folhas)
+        s.ano = 2025
+        with hoje(2027, 1, 10), hoje(2027, 1, 10, fassil):
+            linhas, resumo = _coletar(s, CAMARA, meses=2)
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertEqual(sorted({x.competencia for x in linhas}), ["2026-10", "2026-11"])
+
+    def test_em_janeiro_o_ano_novo_existe_mas_esta_vazio(self):
+        """O portal abre em 11/2026 e aceita 2027, sem folha: a coleta volta para 2026."""
+        s = Fassil(nome="CAMARA MUNICIPAL DE COMODORO", folhas={2026: FOLHA, 2027: {}})
+        with hoje(2027, 1, 10), hoje(2027, 1, 10, fassil):
+            _, resumo = _coletar(s, CAMARA, meses=3)
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 3))
 
     def test_ano_antigo_sem_o_ano_corrente_fica_onde_estava(self):
         s = Fassil(folhas={2025: {11: FOLHA[11]}})

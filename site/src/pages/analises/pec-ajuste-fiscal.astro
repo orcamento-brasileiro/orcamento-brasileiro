@@ -1,10 +1,10 @@
 ---
 /**
- * O pacote fiscal aprovado em 11/12/2026: a PEC 26/2026 (freio de 1,8%) e o projeto de lei dos impostos. Os números
+ * O pacote fiscal de dezembro de 2026: a Emenda Constitucional 143 (freio de 1,8%) e a Lei 15.588 (impostos). Os números
  * vêm de lib/analise-pec.ts (analises/pec-ajuste-fiscal/resultados.json, gravado por `uv run analise-pec-ajuste-fiscal`).
  * Método, limites e como refazer: analises/pec-ajuste-fiscal/README.md. O texto separa o que o texto aprovado diz, o que
  * o governo diz e o que as nossas contas mostram. Saiu em 08/12 como análise preliminar (só com o anúncio) e foi refeita
- * com o texto aprovado.
+ * com o texto aprovado; em 01/01/2027 foi conferida com o texto promulgado, e as contas não mudaram.
  */
 import Base from "../../layouts/Base.astro";
 import { ANALISES, dataPorExtenso } from "../../lib/analises";
@@ -27,12 +27,16 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <h1>{analise.titulo}</h1>
 
         <div class="aviso">
-          <p class="rotulo">Refeita com o texto aprovado</p>
+          <p class="rotulo">Conferida com o texto que está valendo</p>
           <p>
-            Esta análise saiu em 8 de dezembro com os números do anúncio. Depois da votação, refizemos as contas com o texto
-            que o Congresso aprovou. A PEC ainda vai ser promulgada, e o projeto dos impostos foi para a sanção. A versão final
-            da Câmara ainda não tinha sido publicada: usamos o <a href={d.aprovado.textoSenado}>texto que o Senado enviou</a>,
-            menos os três trechos que a Câmara tirou, conforme a <a href={d.aprovado.tramitacao}>tramitação oficial</a>.
+            Esta análise saiu em 8 de dezembro com os números do anúncio e foi refeita com o texto aprovado. A mudança na
+            Constituição já vale: é a <a href={d.aprovado.emenda.url}>{d.aprovado.emenda.nome}</a>, de {d.aprovado.emenda.quando}.
+            Comparamos com o texto que tínhamos usado, e as regras são as mesmas. Os impostos viraram a{" "}
+            <a href={d.aprovado.lei.url}>{d.aprovado.lei.nome}</a>, de {d.aprovado.lei.quando}, sem nenhum veto.
+          </p>
+          <p>
+            As contas usam o projeto de orçamento de 2027. O Congresso <a href={d.orcamento.tramitacao}>aprovou o orçamento</a> em{" "}
+            {d.orcamento.quando}, com mudanças, e ele ainda espera a sanção do presidente.
           </p>
         </div>
 
@@ -48,7 +52,7 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <p class="texto abre">
           Em 7 de dezembro, o governo anunciou um pacote para frear o gasto público. Em quatro dias, o Congresso aprovou: a
           mudança na Constituição passou no Senado ({d.aprovado.senado}) e na Câmara ({d.aprovado.camara}), em dois turnos
-          cada, e o projeto dos impostos foi para a sanção. No caminho, quase tudo mudou. Lemos o texto aprovado e fizemos as
+          cada, e o projeto dos impostos virou lei em {d.aprovado.lei.quando}. No caminho, quase tudo mudou. Lemos o texto aprovado e fizemos as
           contas em reais: o que entrou, o que saiu e quem fica com o dinheiro.
         </p>
 
@@ -60,7 +64,7 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
               orçamento corta custeio, emendas, benefícios de imposto e fundo eleitoral. O que se economiza vai para o resultado
               das contas.
             </p>
-            <a href={d.aprovado.textoSenado}>Texto da PEC 26/2026</a>
+            <a href={d.aprovado.emenda.url}>{d.aprovado.emenda.nome}</a>
           </div>
           <div class="voz-curta">
             <p class="rotulo">O governo diz</p>
@@ -132,9 +136,9 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <section class="parte">
           <h2>O que foi aprovado</h2>
           <p class="texto">
-            <strong>São duas peças.</strong> A primeira é uma mudança na Constituição, a PEC 26/2026. Ela mexe no gasto e
-            precisou de 3 em cada 5 votos, em dois turnos, na Câmara e no Senado. A segunda é um projeto de lei, que mexe nos
-            impostos e passou com maioria simples.
+            <strong>São duas peças.</strong> A primeira é uma mudança na Constituição, a {d.aprovado.emenda.nome}, que no Congresso
+            se chamava PEC 26/2026. Ela mexe no gasto e precisou de 3 em cada 5 votos, em dois turnos, na Câmara e no Senado. A
+            segunda é a {d.aprovado.lei.nome}, que mexe nos impostos e passou com maioria simples.
           </p>
           <figure>
             <figcaption>Cada medida: o que o governo anunciou em 7 de dezembro e o que ficou no texto aprovado</figcaption>
@@ -157,7 +161,8 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
             </div>
             <p class="nota">
               Os cortes de custeio, emendas, benefícios de imposto e fundo eleitoral só valem nos anos em que o freio estiver
-              ligado. "—": não estava na lista do anúncio. Os artigos são da Constituição como fica com a PEC.
+              ligado. "—": não estava na lista do anúncio. Os artigos são da Constituição, já com a mudança; onde
+              está escrito "Emenda 143", são da própria emenda.
             </p>
           </figure>
           <p class="texto">
@@ -205,9 +210,13 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <section class="parte">
           <h2>Se a economia não vier, quem aperta?</h2>
           <p class="texto">
-            <strong>Quanto o limite encolhe?</strong> O projeto de orçamento de 2027 já usa o máximo de hoje, 2,5% acima da
-            inflação: {d.limite.projeto}. Refeito com 1,8%, fica em {d.limite.comPec}. São <strong>{d.limite.corte} a menos</strong>.
-            O freio está na Constituição: com a PEC promulgada, isso acontece de qualquer jeito.
+            <strong>Quanto o limite encolhe?</strong> O projeto de orçamento de 2027 é de antes da mudança e usou o máximo que
+            valia, 2,5% acima da inflação: {d.limite.projeto}. Refeito com 1,8%, fica em {d.limite.comPec}. São{" "}
+            <strong>{d.limite.corte} a menos</strong>. O freio já está na Constituição: isso acontece de qualquer jeito.
+          </p>
+          <p class="texto">
+            O orçamento que o Congresso aprovou em {d.orcamento.quando} também foi feito com {d.orcamento.crescimento}%. O{" "}
+            <a href={d.orcamento.relatorio}>relatório do orçamento</a> diz que o que passar de 1,8% terá de ser bloqueado durante 2027.
           </p>
           <p class="texto">
             Já a economia que deveria abrir espaço embaixo desse limite é estimativa. Se ela vier menor, o limite continua
@@ -389,21 +398,22 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <section class="parte">
           <h2>Os impostos</h2>
           <p class="texto">
-            <strong>O que o projeto de lei faz?</strong> Três coisas, e o governo diz que rendem uns {d.aprovado.impostosBi} em
-            2027. O presidente ainda pode vetar partes.
+            <strong>O que a lei faz?</strong> As mudanças principais são três, e o governo diz que rendem uns{" "}
+            {d.aprovado.impostosBi} em 2027. A <a href={d.aprovado.lei.url}>{d.aprovado.lei.nome}</a> foi sancionada em{" "}
+            {d.aprovado.lei.quando}, sem nenhum veto.
           </p>
           <ul class="limites">
             {d.aprovado.impostos.map((i) => <li>{i[0].toUpperCase() + i.slice(1)}.</li>)}
           </ul>
           <p class="texto">
-            A PEC mexe em mais dois pontos de imposto, só nos anos de freio: os benefícios de imposto dados a empresas e setores
+            A mudança na Constituição mexe em mais dois pontos de imposto, só nos anos de freio: os benefícios de imposto dados a empresas e setores
             ficam em 80% do que estava previsto, menos os que estão na própria Constituição, e fica proibido pagar as contribuições
             da seguridade social, como a Cofins e a CSLL, com crédito de outro imposto federal. Quanto isso rende, o governo não disse.
           </p>
           <p class="texto">
             <strong>Nossa conta para os benefícios</strong> (não é fato): o governo prevê {TRAVA.beneficios.total} de benefícios em
             2027. Se ficarem inteiros o Simples, a Zona Franca e as entidades filantrópicas, que a Constituição prevê, o corte é
-            de <strong>{TRAVA.freio.corte}</strong>. A PEC deixa para o governo escolher quais cortar.{" "}
+            de <strong>{TRAVA.freio.corte}</strong>. O texto deixa para o governo escolher quais cortar.{" "}
             <a href="/analises/trava-beneficios">Outra trava, de 2024, já proíbe lei nova de benefício depois de déficit →</a>
           </p>
         </section>
@@ -503,19 +513,18 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
           <h2>O que ainda não dá para dizer</h2>
           <ul class="limites">
             <li><strong>Quanto rende cada corte.</strong> Custeio, benefícios de imposto, pessoal, INSS e BPC, Justiça e precatórios: o governo não publicou a conta. Para benefícios e pessoal, as contas acima são nossas.</li>
-            <li><strong>O que é "custeio administrativo".</strong> Quem define é a lei de diretrizes do orçamento, e a de 2026 não define. Não é uma linha do orçamento: o Ministério do Planejamento soma limpeza, vigilância, aluguel, energia, informática e diárias depois do gasto. Em 2025, foram R$ 60,7 bilhões no Executivo, contando saúde e educação. O governo estima cortar R$ 4,1 bilhões em 2027 e não diz sobre qual base.</li>
+            <li><strong>O que entra no "custeio administrativo".</strong> A <a href={d.custeio.url}>lei de diretrizes do orçamento de 2027</a>, de {d.custeio.quando}, diz que é o gasto para manter a estrutura administrativa e as atividades de apoio, e deixa cada Poder dizer o que entra. Não é uma linha do orçamento: o Ministério do Planejamento soma limpeza, vigilância, aluguel, energia, informática e diárias depois do gasto. Em 2025, foram R$ 60,7 bilhões no Executivo, contando saúde e educação. O governo estima cortar R$ 4,1 bilhões em 2027 e não diz sobre qual base.</li>
             <li><strong>Se o corte das emendas atinge a saúde.</strong> Supomos que o corte seja igual em todas as emendas.</li>
             <li><strong>Como vão ser as doações de empresas.</strong> Depende de uma lei que ainda não existe.</li>
-            <li><strong>O texto final da Câmara.</strong> Usamos o texto do Senado menos os três trechos tirados; a versão final pode ter ajustes de redação.</li>
+            <li><strong>Os números do orçamento que vai valer.</strong> As contas são com o projeto. No orçamento aprovado, à espera da sanção, a saúde, por exemplo, fica acima do mínimo: são {d.orcamento.saude}, e o mínimo é de {d.orcamento.saudeMinimo}.</li>
           </ul>
         </section>
 
         <section class="caixa clara">
           <h2>O que conferir a partir de agora</h2>
           <ol class="limites">
-            <li>O texto promulgado é o que está aqui?</li>
-            <li>O que o presidente vetou no projeto dos impostos?</li>
-            <li>O orçamento de 2027 traz o quadro com a redução do gasto, como o texto manda? Quanto vem de cada corte?</li>
+            <li>O presidente sanciona o orçamento de 2027 com quais números?</li>
+            <li>O governo publica o quadro com a redução do gasto de 2027, como o texto manda? Quanto vem de cada corte?</li>
             <li>O primeiro relatório de março mostra a economia acontecendo?</li>
             <li>A lei das doações de empresas põe algum limite?</li>
             <li>As metas da revisão do INSS e do BPC aparecem no orçamento? Em reais?</li>
@@ -539,7 +548,9 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <div class="lado">
           <p class="rotulo">Fontes</p>
           <ul>
-            <li><a href={d.aprovado.textoSenado}>Texto da PEC 26/2026</a> enviado pelo Senado à Câmara, e a <a href={d.aprovado.tramitacao}>tramitação na Câmara</a>, com os destaques.</li>
+            <li><a href={d.aprovado.emenda.url}>{d.aprovado.emenda.nome}</a>, no Planalto. Antes: o <a href={d.aprovado.textoSenado}>texto que o Senado enviou</a> e a <a href={d.aprovado.tramitacao}>tramitação na Câmara</a>, com os destaques.</li>
+            <li><a href={d.aprovado.lei.url}>{d.aprovado.lei.nome}</a> (impostos) e <a href={d.custeio.url}>{d.custeio.lei}</a> (diretrizes do orçamento de 2027), no Planalto.</li>
+            <li><a href={d.orcamento.relatorio}>Relatório do orçamento de 2027</a>, no Congresso.</li>
             <li><a href={d.coletiva.video}>Entrevista do governo</a>, 7 de dezembro de 2026.</li>
             <li><a href={d.conta.fonte}>Agência O Globo</a>: o cálculo preliminar do governo depois das mudanças, 11 de dezembro.</li>
             <li><a href={d.fontes.ploa_2027}>Informativo das consultorias de orçamento</a> sobre o projeto de orçamento de 2027.</li>
@@ -654,7 +665,7 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
 
   .aviso { margin-top: 24px; padding: 14px 18px; border-left: 4px solid #a8461f; background: #f6e9df; display: flex; flex-direction: column; gap: 6px; }
   .aviso .rotulo { color: #a8461f; }
-  .aviso p:last-child { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .aviso p:not(.rotulo) { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
   .parte h3 { margin: 14px 0 0; font-family: var(--sans); font-size: 17px; font-weight: 700; }
   i.claro-ruim { background: #d9a58c; }
   .barra strong { white-space: nowrap; }

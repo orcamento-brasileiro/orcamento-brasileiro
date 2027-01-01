@@ -1,4 +1,4 @@
-"""O pacote fiscal aprovado em 11/12/2026: a PEC 26/2026 (freio de 1,8%) e o projeto de lei dos impostos.
+"""O pacote fiscal aprovado em 11/12/2026: a Emenda Constitucional 143 (freio de 1,8%) e a Lei 15.588 (impostos).
 
     uv run analise-pec-ajuste-fiscal
 
@@ -15,8 +15,8 @@ nada: lê
   /divida;
 - pipeline/referencia/regra-fiscal.json: o limite de gasto de 2026 e 2027, o mesmo de /regra-fiscal.
 
-A redação final da Câmara ainda não estava publicada em 11/12: o texto é o que o Senado enviou, menos os trechos que a
-Câmara tirou. Quando ela sair, conferir as perguntas do README.
+O texto usado em 11/12 foi o que o Senado enviou, menos os trechos que a Câmara tirou. Em 01/01/2027 foi conferido com o
+texto promulgado: as regras são as mesmas. As contas usam o projeto de orçamento; quando a lei for sancionada, refazer.
 
 Saída: data/analises/pec-ajuste-fiscal/resultados.json, com cópia em analises/pec-ajuste-fiscal/resultados.json.
 """
@@ -60,7 +60,7 @@ def gatilho(divida: dict) -> dict:
 
 
 def limite(ploa: dict, real: float, hoje: float, com_lc239: float) -> dict:
-    """O limite de 2027 do projeto (que já usa o máximo de hoje) refeito com o crescimento real menor."""
+    """O limite de 2027 do projeto (feito com o máximo de antes da emenda, 2,5%) refeito com o crescimento real menor."""
     l27 = ploa["limite_2027"]
     com = lambda pct: l27 * (1 + pct / 100) / (1 + hoje / 100)  # noqa: E731
     livre = ploa["discricionarias_executivo"] + ploa["emendas_impositivas"]
@@ -210,7 +210,8 @@ def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
         "atualizado_em": ins["atualizado_em"],
         "coletiva": {k: col[k] for k in ("data", "video", "quem")},
         "aprovado": {
-            "texto_senado": apr["texto_senado"], "tramitacao_camara": apr["tramitacao_camara"], "votos": apr["votos"],
+            "promulgada": apr["promulgada"], "texto_senado": apr["texto_senado"],
+            "tramitacao_camara": apr["tramitacao_camara"], "votos": apr["votos"],
             "tirado_na_camara": apr["tirado_na_camara"], "medidas": apr["medidas"], "impostos": apr["impostos"],
         },
         "conta_final": conta_final(col, apr),
@@ -230,6 +231,7 @@ def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
         "emendas_e_saude": em,
         "fundeb": fu,
         "bpc": bpc(gasto, ploa, col) | {
+            "valor_mensal_2027": ins["salario_minimo_2027"]["valor"],  # o do decreto; a escala da meta usa o do projeto
             "economia_2026_dita_bi": col["inss_economia_2026_bi"],
             "bruto_bi": col["inss_bpc_bruto_bi"], "mais_verba_inss_bi": col["inss_mais_verba_bi"],
         },
@@ -237,8 +239,11 @@ def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
         "precatorios": {"projeto_2027_bi": ploa["precatorios"], "rpv_2027_bi": ploa["rpv"], "prometido_bi": PRECATORIOS,
                         "parte_pct": round(100 * PRECATORIOS / ploa["precatorios"])},
         "juros_2027_bi": ploa["juros_nominais"],
+        "orcamento_2027": ins["orcamento_2027"],
+        "custeio_administrativo": ins["custeio_administrativo"],
         "pentes_finos": ins["pentes_finos"],
         "fontes": {"ploa_2027": ploa["url"], "pisos_2025": pisos["fontes"], "pnae": ins["pnae"]["url"],
+                   "salario_minimo": ins["salario_minimo_2027"]["url"],
                    "gasto_obrigatorio": gasto["fonte"], "divida": divida["fonte"]},
     }
 

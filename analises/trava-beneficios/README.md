@@ -23,7 +23,7 @@ A página não refaz conta nenhuma.
    milhões em 2027), incentivo à reciclagem (PL 1.361/2025, sem estimativa) e catadores, cultura e esporte (PLP 321,
    R$ 1,54 bilhão nas partes com estimativa do relator). Nenhum parecer trata do art. 6º-A.
 5. **Os benefícios previstos para 2027 somam R$ 434,3 bilhões,** R$ 13,22 de cada R$ 100 que a Receita arrecada. O
-   freio da PEC 26/2026 (art. 166, § 21, III) os limita a 80%, menos os que a Constituição prevê. Pela nossa lista
+   freio da Emenda Constitucional 143 (art. 166, § 21, III) os limita a 80%, menos os que a Constituição prevê. Pela nossa lista
    (Simples, Zona Franca e filantrópicas, R$ 138,4 bilhões), o corte seria de R$ 59,2 bilhões.
 
 ## Como refazer
@@ -38,7 +38,7 @@ Roda em menos de um segundo e não usa a rede. Lê:
 
 | Arquivo | O que tem | De onde vem |
 |---|---|---|
-| [insumos.json](insumos.json) | O texto do art. 6º-A; a data da divulgação do Banco Central; a frase das consultorias; as leis de 2026 com benefício; os projetos; o freio da PEC e a nossa lista dos benefícios da Constituição | Planalto; Banco Central (nota de 30/1/2026); Informativo do PLOA 2027; Anexos IV.16 e IV.15.1 do projeto de diretrizes de 2027; Câmara e Senado (exposição de motivos e pareceres) |
+| [insumos.json](insumos.json) | O texto do art. 6º-A; a data da divulgação do Banco Central; a frase das consultorias; as leis de 2026 com benefício; os projetos; o freio da Emenda 143 e a nossa lista dos benefícios da Constituição | Planalto; Banco Central (nota de 30/1/2026); Informativo do PLOA 2027; Anexos IV.16 e IV.15.1 do projeto de diretrizes de 2027; Câmara e Senado (exposição de motivos e pareceres) |
 | `pipeline/referencia/regra-fiscal.json` | Resultado primário do Governo Central por ano | Banco Central e relatórios bimestrais (o mesmo de /regra-fiscal) |
 | `pipeline/referencia/impostos-renuncias.json` | Benefícios previstos para 2027 e quanto são da arrecadação | Anexo IV.15.1 do projeto de diretrizes de 2027 (o mesmo de /impostos/carga-e-renuncias) |
 

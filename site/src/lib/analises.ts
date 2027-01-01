@@ -80,7 +80,7 @@ export const ANALISES: Analise[] = [
     resumo: RESUMO_PEC,
     data: "2026-12-11",
     temas: ["Regra fiscal", "Emendas", "Campanhas", "BPC"],
-    fontes: "Texto da PEC 26/2026, Câmara, projeto de orçamento de 2027, Tesouro Nacional, Previdência, Banco Central, TSE",
+    fontes: "Emenda Constitucional 143, Lei 15.588, Câmara, projeto de orçamento de 2027, Tesouro Nacional, Previdência, Banco Central, TSE",
     github: `${REPO}/pec-ajuste-fiscal`,
   },
   {

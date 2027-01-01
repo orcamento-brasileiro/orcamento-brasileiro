@@ -13,6 +13,7 @@ import { contasDe, type Contas } from "./contas";
 import { NOME_AREA } from "./ficha-html";
 import { cemReais } from "./ficha-simples";
 import { moedaCurta } from "./formato";
+import { onibusNaArea } from "./onibus-area";
 import { separouOrigem } from "./origem-receita";
 import { emendasDe, escolasDe, mortalidadeDe, unidadesSaudeDe } from "./indicadores";
 
@@ -35,6 +36,8 @@ export interface Fatia {
   neutra?: boolean;
   porMorador?: number;
   comum?: number | null;
+  /** o ônibus anotado nesta área: quanto é e quanto fica sem ele, de cada R$ 100 */
+  onibus?: { n: number; sem: number } | null;
 }
 export interface Destaque { titulo: string; texto: string }
 
@@ -123,7 +126,7 @@ export async function cidadeHistoria(c: Cidade) {
     const somaOutras = outras.reduce((t, x) => t + x.v, 0);
     const cem = cemReais([...vistas.map((x) => x.v), ...(outras.length ? [somaOutras] : [])]);
     const nomeDa = (cod: string) => NOME[cod] ?? NOME_AREA[cod] ?? docCidades!.funcoes[cod] ?? cod;
-    vistas.forEach((x, i) => areas.push({ cod: x.cod, nome: nomeDa(x.cod), sub: EXPLICA[x.cod] ?? "", n: cem[i], texto: emCem(cem[i], x.v), par: mediana(grupo.map((g) => parteDe(g, x.cod))), porMorador: x.v / c.pop, comum: medianaDa(c, x.cod) }));
+    vistas.forEach((x, i) => areas.push({ cod: x.cod, nome: nomeDa(x.cod), sub: EXPLICA[x.cod] ?? "", n: cem[i], texto: emCem(cem[i], x.v), par: mediana(grupo.map((g) => parteDe(g, x.cod))), porMorador: x.v / c.pop, comum: medianaDa(c, x.cod), onibus: onibusNaArea(c, x.cod, cem[i]) }));
     if (outras.length) {
       const nomes = outras.map((x) => nomeDa(x.cod)).map((t) => (t.startsWith("Câmara") ? t : t.toLowerCase()));
       areas.push({ cod: "outras", nome: `Outras ${outras.length} áreas`, sub: nomes.length > 5 ? `${nomes.slice(0, 4).join(", ")} e mais ${nomes.length - 4}` : juntar(nomes), n: cem.at(-1)!, texto: emCem(cem.at(-1)!, somaOutras), neutra: true,

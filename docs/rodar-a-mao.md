@@ -23,6 +23,7 @@ Todos os comandos rodam da raiz do repositório.
 | [Folha estadual do PR e de SC](#folha-estadual-do-pr-e-de-sc) | uma vez por ano | `uv run --project pipeline estado-pr 2025` e `estado-sc 2025` |
 | [Postos e hospitais](#postos-e-hospitais) | uma vez por ano | `uv run --project pipeline unidades-saude` |
 | [Internações dos moradores](#internações-dos-moradores) | uma vez por ano | `uv run --project pipeline internacoes` |
+| [Ônibus noutra área](#ônibus-noutra-área) | uma vez por ano, em maio | `uv run --project pipeline onibus-area` |
 | [Caminho dos impostos](#caminho-dos-impostos) | uma vez por ano | `uv run --project pipeline caminho-impostos` |
 | [IBDM (índice das cidades)](#ibdm-índice-das-cidades) | uma vez por ano | `calculo.py` do protótipo e `uv run --project pipeline indice-cidades` |
 | [Políticos: a parte das eleições](#políticos-a-parte-das-eleições-pr-142) | depois de cada eleição | `uv run --project pipeline politicos --tse` |
@@ -181,6 +182,20 @@ uv run --project pipeline internacoes
 - **Quando:** uma vez por ano, quando os 12 meses do último ano estiverem no DATASUS. Para refazer só o resumo da
   página da cidade: `--so-resumo`.
 - **Depois:** commit de `pipeline/referencia/internacoes.json`.
+
+## Ônibus noutra área
+
+```bash
+uv run --project pipeline onibus-area
+```
+
+- **O que baixa:** a matriz de saldos (MSC) de dezembro das prefeituras que podem ter anotado o transporte coletivo fora
+  de Urbanismo e Transporte. Serve ao aviso em "Para onde vai o dinheiro?", na página da cidade.
+- **Quando:** uma vez por ano, em maio, depois que `cidades` tiver a DCA do ano novo. O aviso só aparece quando o ano da
+  carga é o mesmo da página: sem a carga nova, ele some. Nenhum número errado fica no ar.
+- **Cuidados:** rodar depois do `saude-entidades` do mesmo ano. Com o cache dele são ~10 minutos; sem ele, a API é
+  consultada para mais cidades. Precisa de `site/public/data/cidades/municipios.json` atualizado.
+- **Depois:** conferir a lista que o programa mostra e fazer commit de `pipeline/referencia/onibus-area.json`.
 
 ## IBDM (índice das cidades)
 

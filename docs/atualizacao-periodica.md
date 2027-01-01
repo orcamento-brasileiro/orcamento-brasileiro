@@ -88,6 +88,7 @@ download).
 | `unidades-saude` | CNES, SIH, SIA (~28 GB), SISAB, SI-PNI, cobertura da APS | mensal, com meses de atraso | 21/11 | o SIA levaria ~10 h do GitHub; a API da cobertura não responde ao GitHub |
 | `internacoes` | SIH (FTP do DATASUS, ~10 GB/ano), espelhado em `brutos/datasus/sih/` | mensal, com meses de atraso | 01/12 | só lê ano inteiro; ~10 GB lidos e apagados |
 | `saude-entidades` | MSC de dezembro de cada prefeitura (SICONFI) | anual | 29/11 | ~3 h a 1 consulta por segundo |
+| `onibus-area` | MSC de dezembro (SICONFI), só as cidades que podem ter o ônibus noutra área | anual (DCA até maio) | 01/01/2027 | ~10 min depois do `saude-entidades`; 1 consulta por segundo |
 | `caminho-impostos` | DCA (cache do SICONFI), RTN, gastos tributários da Receita | anual (DCA até maio) | 21/11 | ano fixo em 2025 no código |
 | `politicos --tse` | TSE (candidaturas, bens, votos, ~2 GB) | a cada eleição | 23/11 | só depois de eleição; **o código lê só 2018 e 2022** |
 | `federal 2025 --beneficios` | Portal: zips do Bolsa Família e do BPC (~6,5 GB/ano) | mensal | 19/11 (só 2025) | **captcha** em downloads seguidos: o Guilherme baixa no navegador |

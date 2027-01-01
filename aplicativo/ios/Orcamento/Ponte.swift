@@ -3,7 +3,7 @@ import UIKit
 import UserNotifications
 import WebKit
 
-/// O que as telas do aplicativo (../src/avisos.js) pedem ao iPhone: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem e o bairro. O site não tem acesso:
+/// O que as telas do aplicativo (../src/avisos.js) pedem ao iPhone: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem ou uma foto, o bairro e o ponto do mapa. O site não tem acesso:
 /// só responde a quem veio de dentro do aplicativo.
 final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
     weak var tela: Tela?
@@ -38,12 +38,18 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
         case "site":
             tela?.abrirSite(deNovo: corpo["deNovo"] as? Bool ?? false)
             return ([String: Any](), nil)
-        case "mandar":   // a imagem do quadro e o texto, na janela de mandar do iPhone
+        case "mandar":   // a imagem do quadro (ou a foto do problema, que pode não haver) e o texto, na janela de mandar do iPhone
+            if corpo["foto"] as? Bool == true, (corpo["imagem"] as? String ?? "").isEmpty {
+                tela?.compartilhar([corpo["texto"] as? String ?? ""])
+                return ([String: Any](), nil)
+            }
             guard let texto = corpo["imagem"] as? String, let dados = Data(base64Encoded: texto), let imagem = UIImage(data: dados) else { return (nil, "não deu para fazer a imagem") }
             tela?.compartilhar([imagem, corpo["texto"] as? String ?? ""])
             return ([String: Any](), nil)
         case "onde":
             return (await lugar.achar(), nil)
+        case "posicao":
+            return (await lugar.achar(ponto: true), nil)
         default:
             return (nil, "não existe")
         }
@@ -51,19 +57,21 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
 }
 
 /// Descobre o bairro de onde a pessoa está, uma vez, quando ela toca em "Usar onde estou". Quem troca a posição pelo nome do bairro é o próprio iPhone, e a tela
-/// recebe só os nomes.
+/// recebe só os nomes. Em "Apontar um problema", a tela recebe o ponto, para abrir o mapa ali, e não o manda a ninguém.
 @MainActor
 final class Lugar: NSObject, CLLocationManagerDelegate {
     private var gerente: CLLocationManager?
     private var espera: CheckedContinuation<[String: Any], Never>?
     private var relogio: Task<Void, Never>?
+    private var soPonto = false
 
     nonisolated override init() { super.init() }
 
-    func achar() async -> [String: Any] {
+    func achar(ponto: Bool = false) async -> [String: Any] {
         responder([:])   // um segundo toque desiste do primeiro
+        soPonto = ponto
         let g = CLLocationManager()
-        g.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        g.desiredAccuracy = ponto ? kCLLocationAccuracyNearestTenMeters : kCLLocationAccuracyHundredMeters
         gerente = g
         return await withCheckedContinuation { c in
             espera = c
@@ -99,6 +107,7 @@ final class Lugar: NSObject, CLLocationManagerDelegate {
         let quem = ObjectIdentifier(g), perto = aqui.horizontalAccuracy >= 0 && aqui.horizontalAccuracy <= 1_000   // com a posição aproximada, dá para dizer a cidade, não o bairro
         Task { @MainActor in
             guard espera != nil else { return }
+            if soPonto { return responder(["lng": aqui.coordinate.longitude, "lat": aqui.coordinate.latitude]) }
             let p = try? await CLGeocoder().reverseGeocodeLocation(aqui, preferredLocale: Locale(identifier: "pt_BR")).first
             guard gerente.map(ObjectIdentifier.init) == quem else { return }   // a pessoa já tocou de novo: quem responde é o pedido novo
             responder(["bairro": perto ? p?.subLocality : nil, "cep": perto ? p?.postalCode : nil, "cidade": p?.locality ?? p?.subAdministrativeArea, "estado": p?.administrativeArea].compactMapValues { $0 })

@@ -35,11 +35,16 @@
         </provider>
     </application>
 
+    <!-- Para abrir a câmera do telefone em "Apontar um problema": quem tira a foto é o aplicativo da câmera, e por isso não há permissão de câmera aqui. -->
+    <queries>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Só quando a pessoa toca em "Usar onde estou", para achar o bairro dela. -->
+    <!-- Só quando a pessoa toca em "Usar onde estou": o bairro dela, ou o mapa de "Apontar um problema". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />

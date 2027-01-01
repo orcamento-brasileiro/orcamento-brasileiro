@@ -22,7 +22,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
-/** O que as telas (src/avisos.js) pedem ao Android: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem e o bairro de onde a pessoa está. */
+/** O que as telas (src/avisos.js) pedem ao Android: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem ou uma foto, o bairro e o ponto do mapa. */
 @CapacitorPlugin(name = "Avisos", permissions = {
     @Permission(alias = "avisos", strings = { Manifest.permission.POST_NOTIFICATIONS }),
     @Permission(alias = "lugar", strings = { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION })
@@ -97,10 +97,17 @@ public class AvisosPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Abre a janela de mandar, com a imagem do quadro e o texto. A imagem fica só na pasta temporária do aplicativo, e a próxima toma o lugar dela. */
+    /** Abre a janela de mandar, com a imagem do quadro (ou a foto do problema, que pode não haver) e o texto. A imagem fica só na pasta temporária do aplicativo, e a próxima toma o lugar dela. */
     @PluginMethod
     public void mandar(PluginCall call) {
-        File f = new File(getContext().getCacheDir(), "orcamento-brasileiro.png");
+        boolean foto = Boolean.TRUE.equals(call.getBoolean("foto", false));
+        if (foto && call.getString("imagem", "").isEmpty()) {
+            Intent so = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, call.getString("texto", ""));
+            getActivity().startActivity(Intent.createChooser(so, getContext().getString(R.string.mandar_titulo)));
+            call.resolve();
+            return;
+        }
+        File f = new File(getContext().getCacheDir(), foto ? "foto.jpg" : "orcamento-brasileiro.png");
         try (OutputStream s = new FileOutputStream(f)) {
             s.write(Base64.decode(call.getString("imagem", ""), Base64.DEFAULT));
         } catch (IOException | IllegalArgumentException erro) {
@@ -108,7 +115,7 @@ public class AvisosPlugin extends Plugin {
             return;
         }
         Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
-        Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, call.getString("texto", "")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent i = new Intent(Intent.ACTION_SEND).setType(foto ? "image/jpeg" : "image/png").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, call.getString("texto", "")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.setClipData(ClipData.newRawUri(null, u));   // a janela de mandar mostra a imagem
         getActivity().startActivity(Intent.createChooser(i, getContext().getString(R.string.mandar_titulo)));
         call.resolve();
@@ -118,13 +125,27 @@ public class AvisosPlugin extends Plugin {
     @PluginMethod
     public void onde(PluginCall call) {
         if (!Lugar.ligada(getContext())) call.resolve(new JSObject().put("desligado", true));
-        else if (Lugar.deixa(getContext())) Lugar.achar(getContext(), call::resolve);
+        else if (Lugar.deixa(getContext())) Lugar.achar(getContext(), false, call::resolve);
         else requestPermissionForAlias("lugar", call, "respondeuLugar");
+    }
+
+    /** O ponto do mapa em que a pessoa está, para "Apontar um problema" abrir o mapa ali. A tela não o manda a ninguém. */
+    @PluginMethod
+    public void posicao(PluginCall call) {
+        if (!Lugar.ligada(getContext())) call.resolve(new JSObject().put("desligado", true));
+        else if (Lugar.deixa(getContext())) Lugar.achar(getContext(), true, call::resolve);
+        else requestPermissionForAlias("lugar", call, "respondeuPosicao");
+    }
+
+    @PermissionCallback
+    private void respondeuPosicao(PluginCall call) {
+        if (Lugar.deixa(getContext())) Lugar.achar(getContext(), true, call::resolve);
+        else call.resolve(new JSObject().put("negado", true));
     }
 
     @PermissionCallback
     private void respondeuLugar(PluginCall call) {
-        if (Lugar.deixa(getContext())) Lugar.achar(getContext(), call::resolve);
+        if (Lugar.deixa(getContext())) Lugar.achar(getContext(), false, call::resolve);
         else call.resolve(new JSObject().put("negado", true));
     }
 

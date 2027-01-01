@@ -27,6 +27,7 @@ export async function abrirRuas(onde, { cidade, ponto, mexeu }) {
   // As cores do papel do site: o chão, a água e o verde; o que é prédio, divisa e estrada de ferro sai.
   for (const { id, type } of mapa.getStyle().layers) {
     if (/building|boundary|railway|aeroway|shield|country/.test(id)) mapa.setLayoutProperty(id, "visibility", "none");
+    else if (/^label_(city|town)/.test(id)) mapa.setLayerZoomRange(id, 0, 13);   // de perto, o nome da cidade fica embaixo do ponto
     else if (type === "background") mapa.setPaintProperty(id, "background-color", "#f1ede4");
     else if (id === "water") mapa.setPaintProperty(id, "fill-color", "#bfdcea");
     else if (/^(park|landcover_wood)$/.test(id)) mapa.setPaintProperty(id, "fill-color", "#dfe8d3");

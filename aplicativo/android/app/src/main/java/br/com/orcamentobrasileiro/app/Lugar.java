@@ -41,9 +41,9 @@ final class Lugar {
         return ContextCompat.checkSelfPermission(c, permissao) == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** Responde uma vez só: com os nomes, ou vazio quando o aparelho não achou a tempo. */
+    /** Responde uma vez só: com os nomes (ou, com `ponto`, só a longitude e a latitude), ou vazio quando o aparelho não achou a tempo. */
     @SuppressLint("MissingPermission")   // quem chama já perguntou (deixa)
-    static void achar(Context c, Consumer<JSObject> resposta) {
+    static void achar(Context c, boolean ponto, Consumer<JSObject> resposta) {
         AtomicBoolean foi = new AtomicBoolean();
         Consumer<JSObject> uma = r -> { if (foi.compareAndSet(false, true)) resposta.accept(r); };
         CancellationSignal parar = new CancellationSignal();
@@ -57,6 +57,7 @@ final class Lugar {
         try {
             LocationManagerCompat.getCurrentLocation(m, por, parar, ContextCompat.getMainExecutor(c), l -> {
                 if (l == null) uma.accept(new JSObject());
+                else if (ponto) uma.accept(new JSObject().put("lng", l.getLongitude()).put("lat", l.getLatitude()));
                 else nomes(c, l, uma);
             });
         } catch (SecurityException erro) {   // a pessoa tirou a permissão agora mesmo

@@ -2,25 +2,26 @@
 /**
  * Política de privacidade: o que o site guarda de quem visita (quase nada), o e-mail de quem segue uma cidade
  * (functions/api/*, site/servidor/seguir.ts), o uso dos serviços de API do YouTube para publicar os vídeos do canal,
- * que o Google pede numa página pública antes de liberar o app de publicação, e a resposta automática às mensagens
- * do Instagram, que a Meta pede no endereço de política de privacidade do app.
+ * que o Google pede numa página pública antes de liberar o app de publicação, os comentários que guardamos dos nossos
+ * posts e a resposta automática às mensagens do Instagram, que a Meta pede no endereço de política de privacidade do app.
+ * A coleta dos comentários procura aqui a frase "Guardamos o texto dos comentários" e não grava nada sem ela.
  * Ao mudar o que o site coleta, atualize esta página e a data abaixo.
  */
 import Base from "../layouts/Base.astro";
 
-const ATUALIZADA = "19 de dezembro de 2026";
+const ATUALIZADA = "1º de janeiro de 2027";
 const CONTATO = "contato@orcamentobrasileiro.com.br";
 ---
 
-<Base title="Privacidade · Orçamento Brasileiro" description="O que o Orçamento Brasileiro guarda sobre quem visita o site, segue uma cidade por e-mail, vê os nossos vídeos ou manda mensagem no Instagram.">
+<Base title="Privacidade · Orçamento Brasileiro" description="O que o Orçamento Brasileiro guarda sobre quem visita o site, segue uma cidade por e-mail, vê os nossos vídeos, comenta nos nossos posts ou manda mensagem no Instagram.">
   <div class="wrap">
     <section class="topo">
       <span class="sobretitulo">Atualizada em {ATUALIZADA}</span>
       <h1>Privacidade</h1>
       <p>
         O site mostra dinheiro público, não dados de quem visita. Não pedimos cadastro, não colocamos cookies, não usamos
-        ferramentas de rastreamento nem de anúncios. A única informação pessoal que guardamos é o e-mail de quem pede
-        para seguir uma cidade ou um estado.
+        ferramentas de rastreamento nem de anúncios. Guardamos só o e-mail de quem pede para seguir uma cidade ou um estado e
+        o texto dos comentários nos nossos posts, sem o nome de quem escreveu.
       </p>
     </section>
 
@@ -66,13 +67,39 @@ const CONTATO = "contato@orcamentobrasileiro.com.br";
       </p>
       <p>
         Para publicar os vídeos, usamos os serviços de API do YouTube (YouTube API Services) com a nossa própria conta. Esse
-        uso serve só para enviar vídeos ao nosso canal e ler os dados do próprio canal. Não pedimos acesso à sua conta do
-        Google ou do YouTube, e não coletamos, guardamos nem compartilhamos dados de quem assiste. Ao usar o YouTube, você
+        uso serve só para enviar vídeos ao nosso canal, ler os dados do próprio canal e ler e responder os comentários dele. Não
+        pedimos acesso à sua conta do Google ou do YouTube, e não coletamos, guardamos nem compartilhamos dados de quem só
+        assiste. O que guardamos dos comentários está logo abaixo. Ao usar o YouTube, você
         segue os <a href="https://www.youtube.com/t/terms">Termos de Serviço do YouTube</a> e a
         {" "}<a href="https://policies.google.com/privacy?hl=pt-BR">Política de Privacidade do Google</a>. Se algum dia você der
         acesso à sua conta a um app nosso, pode tirar esse acesso a qualquer momento
         na <a href="https://myaccount.google.com/permissions">página de permissões da sua Conta do Google</a>.
       </p>
+    </section>
+
+    <section class="bloco">
+      <h2>Quando você comenta num post nosso</h2>
+      <p>
+        Guardamos o texto dos comentários que as pessoas deixam nos nossos posts do Instagram e do YouTube. Serve para saber
+        que cidades e assuntos as pessoas pedem e decidir o que fazer a seguir.
+      </p>
+      <ul>
+        <li>
+          Não guardamos o seu nome nem o seu usuário. No lugar, fica um código que muda de post para post e serve só para não
+          contar a mesma pessoa duas vezes.
+        </li>
+        <li>
+          Se você marcar alguém ou escrever um e-mail, um telefone ou um CPF no comentário, tiramos isso do texto antes de
+          guardar.
+        </li>
+        <li>Se você apagar o comentário na rede, ele sai do nosso banco de dados em até 30 dias.</li>
+        <li>
+          Para apagar antes, escreva para o <a href={`mailto:${CONTATO}`}>nosso e-mail</a> e diga em que post você comentou e
+          o que escreveu.
+        </li>
+        <li>Só a nossa equipe lê. Não publicamos o comentário de ninguém nem passamos para outras pessoas.</li>
+        <li>As mensagens diretas não entram.</li>
+      </ul>
     </section>
 
     <section class="bloco">
@@ -86,8 +113,9 @@ const CONTATO = "contato@orcamentobrasileiro.com.br";
       </p>
       <ul>
         <li>
-          O programa não guarda a sua mensagem, o seu comentário nem quem você é. Ele roda na Cloudflare, que mantém por
-          alguns dias um registro técnico de cada chamada, sem o texto.
+          O programa que responde não guarda a sua mensagem nem quem você é. Ele roda na Cloudflare, que mantém por alguns
+          dias um registro técnico de cada chamada, sem o texto. O texto dos comentários fica guardado à parte, sem o seu
+          nome, como está explicado acima.
         </li>
         <li>
           Quando responde a uma mensagem, o programa pergunta ao Instagram se você já segue a página, só para saber se

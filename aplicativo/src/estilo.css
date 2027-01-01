@@ -589,6 +589,7 @@ a.fora { align-self: flex-start; }
 .menu .altos a:last-child:nth-child(odd):not(:first-child) { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 118px; }
 .menu h2 { margin: 24px 0 6px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
 .menu .perguntas { padding: 0; }
+.menu .a-parte { margin-top: 24px; }
 .menu small { font-size: 16px; }
 .menu .nota:not(:empty) + #achados > ul { margin-top: 14px; }
 

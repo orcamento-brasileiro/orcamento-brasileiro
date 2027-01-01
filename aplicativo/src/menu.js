@@ -51,6 +51,7 @@ function tela(c) {
       <div class="botoes altos">${fazer.map(([nome, figura, cor, onde]) => `<a href="${onde}">${desenho(figura, `cor-${cor}`)}<span>${nome}</span></a>`).join("")}</div>
       <h2>Assuntos</h2>
       <ul class="perguntas menores">${ASSUNTOS.map(([nome, onde]) => linha(onde, nome)).join("")}</ul>
+      <ul class="perguntas menores a-parte">${linha(`${SITE}/privacidade/`, "Política de privacidade")}</ul>
     </div>
   </main>`, ligar(onde) {
     const campo = onde.querySelector(".busca"), achados = onde.querySelector("#achados"), menu = onde.querySelector("#do-menu"), aviso = onde.querySelector("[role=status]");

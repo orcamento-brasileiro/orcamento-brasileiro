@@ -2,8 +2,9 @@
 
 import re
 import unittest
-from datetime import date
 import urllib.parse
+from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.robos import fiorilli
 
@@ -115,6 +116,45 @@ class SessaoFalsa:
         corpo = _grade(linhas, pagina)
         ev = "evNOVA"
         return 200, f"{len(ev)}|{ev}/*DX*/({{'result':'{_js(corpo)}','id':0}})"
+
+
+class TrocaAno(SessaoFalsa):
+    """Abre no exercício `abre` e troca de ano como a página inicial; o mês aberto continua o mesmo. Com `sem_mes`, a
+    consulta abre em "à Pesquisar..." até alguém escolher o mês. `trocas` guarda os exercícios pedidos."""
+
+    def __init__(self, abre, sem_mes=False, **k):
+        super().__init__(**k)
+        self.ano, self.sem_mes, self.pesquisou = abre, sem_mes, False
+        self.pedido, self.trocas = None, []
+
+    def pedir(self, url, form=None, **kw):
+        if url.endswith("Default.aspx"):
+            return 200, '<input type="hidden" id="hfCodigoEntidade" value="1" /><span id="lblNome">CÂMARA</span>'
+        if url.endswith("TrocarEntidadeExercicio.aspx"):
+            if form:
+                assert form["btnOk"] == "OK" and form["cmbEntidadeContabil_VI"] == "1"
+                self.pedido = form["cmbExercicio_VI"]
+            return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
+        if url.endswith("RecuperarDados"):
+            assert kw["json_"] == {"strLnkButtonID": "LnkServidores", "strExercicio": self.pedido, "strEmpresa": "1"}
+            self.ano, self.pesquisou = int(self.pedido), False
+            self.trocas.append(self.ano)
+            return 200, '{"d":0}'
+        if form and "btnPesquisar" in form:
+            self.pesquisou = True
+        st, p = super().pedir(url, form, **kw)
+        if self.sem_mes and not self.pesquisou:
+            p = re.sub(r"(Refer&#234;ncia:) .*?</span>", r"\1 &#224; Pesquisar...</span>", p)
+        return st, p
+
+
+def hoje(ano, mes, dia, robo=fiorilli):
+    """O dia de hoje para o robô."""
+    class Hoje(date):
+        @classmethod
+        def today(cls):
+            return cls(ano, mes, dia)
+    return mock.patch.object(robo, "date", Hoje)
 
 
 ORGAO = {"uf": "SP", "municipio": "Teste", "orgao": "camara", "ibge": "3500000", "empresa": "fiorilli",
@@ -324,29 +364,29 @@ class Fiorilli(unittest.TestCase):
         self.assertIsNone(fiorilli.bruto({"LIQUIDO": "8.765,44"}))
 
     def test_portal_aberto_no_ano_seguinte_troca_o_exercicio(self):
-        class AnoQueVem(SessaoFalsa):
-            ano = 2099
-            trocou = False
-
-            def pedir(self, url, form=None, **kw):
-                if url.endswith("RecuperarDados"):
-                    assert kw["json_"] == {"strLnkButtonID": "LnkServidores",
-                                           "strExercicio": str(date.today().year), "strEmpresa": "1"}
-                    self.ano = int(kw["json_"]["strExercicio"]) if self.trocou else self.ano
-                    return 200, '{"d":0}'
-                if url.endswith("Default.aspx"):
-                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="1" /><span id="lblNome">CÂMARA</span>'
-                if url.endswith("TrocarEntidadeExercicio.aspx"):
-                    if form:
-                        assert form["cmbExercicio_VI"] == str(date.today().year) and form["btnOk"] == "OK"
-                        assert form["cmbEntidadeContabil_VI"] == "1"
-                        self.trocou = True
-                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
-                st, p = super().pedir(url, form, **kw)
-                return st, p.replace("de 2026", f"de {self.ano}")
-        linhas, resumo = self.coletar(AnoQueVem(), meses=1)
+        s = TrocaAno(abre=2027, folhas={2026: FOLHA})
+        with hoje(2026, 12, 5):
+            linhas, resumo = self.coletar(s, meses=1)
         self.assertTrue(linhas)
-        self.assertEqual(resumo["ultimo_mes"], f"{date.today().year}-11")
+        self.assertEqual(s.trocas, [2026])
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+
+    def test_em_janeiro_o_ano_novo_sem_folha_nao_gasta_a_busca(self):
+        """O exercício novo já abre, vazio: qualquer que seja o mês mostrado, a coleta chega aos meses do ano anterior."""
+        for mes in (1, 11, 12):
+            with self.subTest(mes=mes), hoje(2027, 1, 10):
+                s = TrocaAno(abre=2027, mes_inicial=mes, folhas={2026: FOLHA})
+                _, resumo = self.coletar(s, meses=3)
+                self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 3))
+
+    def test_em_janeiro_portal_que_abre_sem_mes(self):
+        """A consulta abre em "à Pesquisar..." e o robô escolhe o mês. Com o portal ainda em 2026, janeiro não serve:
+        pularia de fevereiro a dezembro. Com ele em 2027, a volta para 2026 também abre sem mês."""
+        folhas = {2026: FOLHA | {1: FOLHA[10]}}
+        for abre in (2026, 2027):
+            with self.subTest(abre=abre), hoje(2027, 1, 10):
+                _, resumo = self.coletar(TrocaAno(abre=abre, sem_mes=True, folhas=folhas), meses=3)
+                self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 3))
 
     def test_camara_escolhe_a_entidade_pelo_nome(self):
         """Portal com prefeitura e Câmara na lista (Aramina/SP): a Câmara pede a entidade da Câmara."""

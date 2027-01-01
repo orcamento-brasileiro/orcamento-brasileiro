@@ -4,11 +4,20 @@ import json
 import unittest
 import urllib.parse
 from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import aam
 
-ANO = date.today().year
+ANO = 2026
+
+
+def _hoje(ano, mes, dia):
+    class Hoje(date):
+        @classmethod
+        def today(cls):
+            return cls(ano, mes, dia)
+    return mock.patch.object(aam, "date", Hoje)
 
 
 def _pagina(anos: dict) -> str:
@@ -51,6 +60,11 @@ def _orgao(link):
 
 
 class TestAam(unittest.TestCase):
+    def setUp(self):
+        p = _hoje(ANO, 12, 5)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_codigo_do_orgao(self):
         self.assertEqual(aam.codigo_do_orgao("https://transparenciamunicipalaam.org.br/p/anori/t/servidores-publicos"),
                          "anori")
@@ -79,6 +93,15 @@ class TestAam(unittest.TestCase):
         self.assertIn("só PDF", str(e.exception))
         # nenhum PDF é baixado: só a página e a lista de arquivos
         self.assertFalse([u for u, _ in f.pedidos if "/download/" in u])
+
+    def test_em_janeiro_acha_o_ultimo_mes_do_ano_anterior(self):
+        pag = _pagina({ANO: {"meses": {"11 Novembro": "nov", "12 Dezembro": "dez"}},
+                       ANO + 1: {"meses": {"01 Janeiro": "jan", "02 Fevereiro": "fev"}}})
+        f = Falso({"anori": pag}, {"nov": ["FOLHA NOVEMBRO.pdf"], "dez": [], "jan": []})
+        with _hoje(ANO + 1, 1, 10), self.assertRaises(SemConsulta) as e:
+            aam.coletar(_orgao("https://transparenciamunicipalaam.org.br/p/anori"), 12, aam.Aam(f))
+        self.assertIn(f"último mês publicado {ANO}-11", str(e.exception))
+        self.assertNotIn("fev", [x["path"] for _, x in f.pedidos if x])   # fevereiro ainda não chegou
 
     def test_pdf_solto_na_pasta_do_ano(self):
         pag = _pagina({ANO - 1: {"pasta": "solta"}})

@@ -308,7 +308,10 @@ def coletar(orgao: dict, meses: int, a: Abase | None = None, com_liquido: bool =
         if not anos:
             motivos.append(f"{s.nome}: sem anos publicados")
             continue
-        anos = anos[: (meses + 11) // 12 + 1]
+        # Em janeiro e fevereiro o ano novo já está na lista, quase sem folha, e ocuparia o lugar de um ano com meses da
+        # janela: entra também o ano em que ela começa quando a última folha é a do mês de corte.
+        inicio = _mes_corte(date.today(), 3 + meses - 1)[0]
+        anos = [x for i, x in enumerate(anos) if i < (meses + 11) // 12 + 1 or x >= inicio]
         try:
             entidade, nome_ent = escolher_entidade(s.entidades(), orgao["orgao"], ent_link)
         except SemConsulta as e:

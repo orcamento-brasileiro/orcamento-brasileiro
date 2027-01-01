@@ -24,6 +24,12 @@ class DataFixa(datetime.date):
         return cls(2026, 12, 5)
 
 
+class Janeiro(datetime.date):
+    @classmethod
+    def today(cls):
+        return cls(2027, 1, 10)
+
+
 class AbaseFalsa:
     """Responde como a API da Abase. `rotas` = {caminho: função(params, form) -> dict}."""
 
@@ -40,10 +46,10 @@ class AbaseFalsa:
         return self.rotas[caminho](params, form)
 
 
-def _usuario(linhas_por_cargo):
+def _usuario(linhas_por_cargo, anos="2026,2025"):
     def lista(params, form):
-        assert form["tipo_folha"] == "3" and form["entidade"] == "2" and form["ano"] == "2026,2025", form
-        todas = linhas_por_cargo.get(form["cargo"], [])
+        assert form["tipo_folha"] == "3" and form["entidade"] == "2" and form["ano"] == anos, form
+        todas = [r for r in linhas_por_cargo.get(form["cargo"], []) if str(r["ano"]) in anos.split(",")]
         ini, n = int(form["start"]), int(form["length"])
         return {"status": "success", "recordsFiltered": len(todas), "data": todas[ini:ini + n]}
 
@@ -96,7 +102,8 @@ class SistemaUsuario(unittest.TestCase):
                   for i in range(230)]
         linhas.append(_ver(9998, "SUPLENTE", 2026, 12, 0))      # dezembro ainda aberto: só zeros, fica de fora
         a = AbaseFalsa(_usuario({"VEREADOR": linhas}))
-        out, resumo = abase.coletar(ORGAO, 12, a)
+        with unittest.mock.patch.object(abase, "date", DataFixa):
+            out, resumo = abase.coletar(ORGAO, 12, a)
         self.assertEqual(resumo["meses_publicados"], 12)
         self.assertEqual(resumo["ultimo_mes"], "2026-11")
         self.assertEqual(resumo["cargos"], "VEREADOR")
@@ -111,6 +118,15 @@ class SistemaUsuario(unittest.TestCase):
         # pediu só o cargo de vereador (não o sub-prefeito nem o diretor da Câmara)
         pedidos = {f["cargo"] for c, p, f in a.pedidos if c.endswith("ListaFolhaPagamento")}
         self.assertEqual(pedidos, {"VEREADOR"})
+
+    def test_em_janeiro_ainda_sao_doze_meses(self):
+        # 2027 já está na lista de anos, sem folha, e dezembro não saiu: o 12º mês é o de dez/2025
+        linhas = [_ver(1000 + i, "PESSOA", 2025 + i // 12, i % 12 + 1, 5804.65) for i in range(23)]
+        a = AbaseFalsa(_usuario({"VEREADOR": linhas}, anos="2027,2026,2025"))
+        with unittest.mock.patch.object(abase, "date", Janeiro):
+            out, resumo = abase.coletar(ORGAO, 12, a, com_liquido=False)
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 12))
+        self.assertEqual(min(l.competencia for l in out), "2025-12")
 
 
 def l0_codigo(linhas, l):

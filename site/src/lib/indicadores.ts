@@ -151,8 +151,11 @@ export interface PorAlunoEstado {
   basica: number;
   /** Mediana dos 26 estados (sem o DF) no mesmo ano. */
   mediana: number | null;
-  /** Posição entre os 27 (1 = quem mais gasta por aluno) e quantos entraram na conta. */
-  posicao: number;
+  /**
+   * Posição entre os estados (1 = quem mais gasta por aluno) e quantos entraram na conta. O DF fica fora (null): a União paga
+   * direto parte da educação de lá (lib/fundo-df.ts), e o governo cuida também do que nos estados é das prefeituras.
+   */
+  posicao: number | null;
   de: number;
 }
 
@@ -169,7 +172,7 @@ function contaEstado(e: Cidade): { alunos: number; basica: number; superior: num
 export function porAlunoEstado(e: Cidade, estados: Cidade[]): PorAlunoEstado | null {
   const conta = contaEstado(e);
   if (!conta || !docMatriculas || e.ano === null) return null;
-  const doAno = estados.filter((x) => x.ano === e.ano)
+  const doAno = estados.filter((x) => x.ano === e.ano && x.ibge !== 53)
     .map((x) => ({ x, c: contaEstado(x) }))
     .filter((v): v is { x: Cidade; c: NonNullable<ReturnType<typeof contaEstado>> } => v.c !== null)
     .map(({ x, c }) => ({ ibge: x.ibge, v: c.basica / c.alunos }));
@@ -177,8 +180,8 @@ export function porAlunoEstado(e: Cidade, estados: Cidade[]): PorAlunoEstado | n
   return {
     ano: e.ano, fonte: docMatriculas.fonte, alunos: conta.alunos, porAluno: conta.basica / conta.alunos,
     superior: conta.superior, basica: conta.basica,
-    mediana: mediana(doAno.filter((v) => v.ibge !== 53).map((v) => v.v)),
-    posicao: ordem.findIndex((v) => v.ibge === e.ibge) + 1, de: ordem.length,
+    mediana: mediana(doAno.map((v) => v.v)),
+    posicao: e.ibge === 53 ? null : ordem.findIndex((v) => v.ibge === e.ibge) + 1, de: ordem.length,
   };
 }
 
@@ -553,6 +556,9 @@ interface DocEmendas {
 }
 const arquivosEmendas = import.meta.glob<DocEmendas>("../../public/data/indicadores/emendas.json", { eager: true, import: "default" });
 const docEmendas: DocEmendas | null = Object.values(arquivosEmendas)[0] ?? null;
+/** O último ano fechado das emendas: o penúltimo do arquivo da CGU. Não dá para ir pelo calendário, porque os pagamentos de
+ *  dezembro continuam chegando em janeiro. O ano só fecha quando já há pagamento do seguinte. */
+const anoFechadoEmendas = docEmendas?.anos.at(-2);
 
 export interface Emendas {
   fonte: string;
@@ -574,9 +580,7 @@ export function emendasDe(c: Cidade, esfera: "mun" | "uf"): Emendas | null {
   if (!docEmendas || !c.pop) return null;
   const porAno = docEmendas[esfera][String(c.ibge)];
   if (!porAno) return null;
-  const anoAtual = new Date().getFullYear();
-  // O último ano fechado: o ano corrente ainda está em andamento.
-  const ano = docEmendas.anos.filter((a) => a < anoAtual).at(-1);
+  const ano = anoFechadoEmendas;
   if (!ano) return null;
   // Na cidade, o total deixa de fora os órgãos estaduais e federais com sede nela (quase sempre a
   // capital): eles atendem o estado inteiro e já contam na página do estado.
@@ -591,7 +595,7 @@ export function emendasDe(c: Cidade, esfera: "mun" | "uf"): Emendas | null {
     porHab: totalDe(v) / c.pop, mediana: mediana(valores),
     autores: docEmendas.autores[String(c.ibge)]?.[String(ano)] ?? [],
     areas: docEmendas.areas[String(c.ibge)]?.[String(ano)] ?? [],
-    serie: docEmendas.anos.map((a) => ({ ano: a, valor: totalDe(porAno[String(a)]) / 1e6, preliminar: a >= anoAtual })),
+    serie: docEmendas.anos.map((a) => ({ ano: a, valor: totalDe(porAno[String(a)]) / 1e6, preliminar: a > ano })),
   };
 }
 
@@ -608,7 +612,7 @@ export function emendasPorAno(c: Cidade): Record<string, [number, number]> | und
  */
 export function emendasParaMapa() {
   if (!docEmendas) return null;
-  const ano = docEmendas.anos.filter((a) => a < new Date().getFullYear()).at(-1);
+  const ano = anoFechadoEmendas;
   if (!ano) return null;
   const a = String(ano);
   const pop = new Map([...(docCidades?.cidades ?? []), ...(docEstados?.cidades ?? [])].map((x) => [String(x.ibge), x.pop]));

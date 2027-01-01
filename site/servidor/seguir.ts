@@ -77,7 +77,8 @@ export function emailValido(s: unknown): s is string {
 
 export const ALVO = /^(mun-\d{7}|uf-[A-Z]{2})$/;
 
-export interface ResumoCurto { alvo: string; titulo: string; uf: string; esfera: "mun" | "uf"; url: string }
+/** `de`: o que vem antes do título em "as contas do Distrito Federal" ("do", "da" ou "de"). */
+export interface ResumoCurto { alvo: string; titulo: string; de?: string; uf: string; esfera: "mun" | "uf"; url: string }
 
 /** O lugar, lido do resumo que o site gera (seguir/resumo/<alvo>.json); null se não existe. */
 export async function lugar(env: Ambiente, base: string, alvo: string): Promise<ResumoCurto | null> {
@@ -137,14 +138,19 @@ export async function enviar(env: Ambiente, m: Mensagem): Promise<void> {
   }
 }
 
+/** O artigo de "seguir o Distrito Federal" e "seguir a Bahia", tirado do `de`; sem ele, "seguir Joinville". */
+const ARTIGO: Record<string, string> = { do: "o ", da: "a " };
+
 /** O e-mail que pede para confirmar, no visual do mock aprovado (Claude Design, 26/11/2026). */
-export function emailConfirmacao(nomes: string[], link: string): { assunto: string; texto: string; html: string } {
-  const lugares = juntar(nomes);
+export function emailConfirmacao(ls: ResumoCurto[], link: string): { assunto: string; texto: string; html: string } {
+  const nomes = nomesDosLugares(ls);
+  const lugares = juntar(nomes.map((n, i) => `${ARTIGO[ls[i].de ?? ""] ?? ""}${n}`));
+  const contas = (nome: (n: string) => string) => juntar(nomes.map((n, i) => `${ls[i].de ?? "de"} ${nome(n)}`));
   const assunto = `Confirme: seguir ${lugares}`;
   const texto = [
     `Falta um clique para seguir ${lugares}.`,
     "",
-    `Alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de ${lugares}. Para confirmar, abra:`,
+    `Alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas ${contas((n) => n)}. Para confirmar, abra:`,
     link,
     "",
     "Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo.",
@@ -161,7 +167,7 @@ export function emailConfirmacao(nomes: string[], link: string): { assunto: stri
 <tr><td style="padding:32px 32px 28px;font-family:Inter,Arial,sans-serif;color:#191919;">
 <p style="margin:0 0 20px;font-family:Georgia,serif;font-size:20px;font-weight:700;"><img src="${SITE}/email/marca.png" width="35" height="24" alt="" style="vertical-align:-4px;margin-right:10px;border:0;">Orçamento Brasileiro</p>
 <h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:28px;line-height:1.2;">Falta um clique para seguir ${l}</h1>
-<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d3a33;">Alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de <strong style="color:#191919;">${l}</strong>. Confirme no botão abaixo.</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d3a33;">Alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas ${contas((n) => `<strong style="color:#191919;">${escapar(n)}</strong>`)}. Confirme no botão abaixo.</p>
 <p style="margin:0 0 24px;"><a href="${escapar(link)}" style="display:inline-block;padding:15px 26px;background:#0e6b3b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#3d3a33;">Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo: contas, contratos, emendas, a nota do Tesouro.</p>
 <p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.</p>

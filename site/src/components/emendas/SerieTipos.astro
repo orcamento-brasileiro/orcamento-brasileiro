@@ -33,7 +33,7 @@ const VIRADAS: Record<number, { n: string; texto: string }> = {
             <i data-tipo={t.id} style={`flex-grow:${p[t.id]};background:${t.cor}`} title={`${t.nome}, ${p.ano}: R$ ${bi(p[t.id])} bi`}></i>
           ))}
         </div>
-        <span class="ano">{p.ano}{p.parcial && <small>até {MESES[p.meses]}</small>}</span>
+        <span class="ano">{p.ano}{p.parcial && <small>{p.meses < 12 ? `até ${MESES[p.meses]}` : "até agora"}</small>}</span>
         {notas && VIRADAS[p.ano] && <b class="virada" aria-hidden="true">{VIRADAS[p.ano].n}</b>}
       </div>
     ))}

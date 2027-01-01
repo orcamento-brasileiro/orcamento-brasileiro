@@ -39,6 +39,7 @@
 /* o resumo do topo */
 .cp-resumo { border-top: 2px solid var(--tinta); padding: 24px 0 32px; }
 .cp-resumo h2 { font-size: 28px; margin-bottom: 14px; }
+.cp-resumo .cp-aviso { max-width: 900px; margin: 18px 0 0; line-height: 1.5; }
 .cp-resumo ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; max-width: 900px; }
 .cp-resumo li { font-size: 19px; line-height: 1.45; padding-left: 22px; position: relative; color: var(--texto-2); }
 .cp-resumo li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 10px; height: 10px; background: var(--marca-texto); border: 1px solid var(--tinta); }

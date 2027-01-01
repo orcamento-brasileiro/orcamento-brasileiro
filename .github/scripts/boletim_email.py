@@ -140,6 +140,16 @@ def _quem(r: dict) -> str:
     return r["quem"]
 
 
+def _de(r: dict, nome: str) -> str:
+    """"do Distrito Federal", "da Bahia", "de Joinville"."""
+    return f"{r.get('de', 'de')} {nome}"
+
+
+def _o(r: dict, nome: str) -> str:
+    """Depois de "seguir": "o Distrito Federal", "a Bahia", "Joinville"."""
+    return {"do": "o ", "da": "a "}.get(r.get("de"), "") + nome
+
+
 def s_cem(b: dict) -> dict | None:
     r = b["r"]
     t = r.get("retrato")
@@ -151,6 +161,7 @@ def s_cem(b: dict) -> dict | None:
     return {"caixa": True, "pergunta": f"Em {t['ano']}, de cada R$ 100 que {_quem(r)} gastou:",
             "barras": [(n, v, VERDE) for n, v in t["areas"]] + ([("Todas as outras áreas", resto, cinza)] if resto > 0 else []),
             "texto": f"No total, foram **{t['totalTexto']}**, ou **{t['porMorador']}** por morador." + (f" {parecidas}, o valor do meio é {t['mediana']}." if t["mediana"] else ""),
+            "depois": t.get("aviso"),   # só no DF: o que a União paga direto, fora destas contas
             "link": (r["url"] + "#areas", "Ver todas as áreas")}
 
 
@@ -340,7 +351,7 @@ def _secao(s: dict, nivel: str) -> str:
     depois = _p(s["depois"], "margin:8px 0 6px;") if s.get("depois") else ""
     if s.get("caixa"):
         return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#ffffff;border:1px solid {LINHA};"><tr><td style="padding:22px 20px 10px;">'
-                f'<{nivel} style="margin:0 0 18px;font-family:{SERIF};font-size:22px;line-height:1.25;color:{TINTA};">{_rico(s["pergunta"])}</{nivel}>{barras}{texto}{link}</td></tr></table>')
+                f'<{nivel} style="margin:0 0 18px;font-family:{SERIF};font-size:22px;line-height:1.25;color:{TINTA};">{_rico(s["pergunta"])}</{nivel}>{barras}{texto}{depois}{link}</td></tr></table>')
     espaco = 14 if barras else 8
     return (f'<div style="padding:22px 0 12px;border-top:1px solid {LINHA};"><{nivel} style="margin:0 0 {espaco}px;font-family:{SERIF};font-size:20px;line-height:1.25;color:{TINTA};">'
             f'{_rico(s["pergunta"])}</{nivel}>{barras}{texto}{itens}{depois}{link}</div>')
@@ -350,7 +361,7 @@ PRIMEIRO = "Este é o primeiro e-mail, com um resumo das contas. Depois, só esc
 
 
 def _titulo(b: dict, nome: str, hoje: dt.date) -> str:
-    return f"Para onde vai o dinheiro público de {nome}" if b["primeiro"] else f"{nome}: as novidades de {MESES[hoje.month - 1]}"
+    return f"Para onde vai o dinheiro público {_de(b['r'], nome)}" if b["primeiro"] else f"{nome}: as novidades de {MESES[hoje.month - 1]}"
 
 
 def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[str, str]], sair_tudo: str) -> tuple[str, str, str]:
@@ -376,7 +387,7 @@ def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[st
         if varios:
             corpo.append(f'<div style="{"margin-top:40px;" if i else ""}padding-top:24px;border-top:3px solid {TINTA};">{h("h2", nome, 26)}</div>')
             texto.append(nome.upper())
-            intro = None if todos_novos or not b["primeiro"] else f"Você começou a seguir {nome}. Este é o resumo das contas."
+            intro = None if todos_novos or not b["primeiro"] else f"Você começou a seguir {_o(b['r'], nome)}. Este é o resumo das contas."
         else:
             corpo.append(h("h1", _titulo(b, nome, hoje), 30))
             texto.append(_titulo(b, nome, hoje).upper())
@@ -388,11 +399,11 @@ def documento(blocos: list[dict], hoje: dt.date, marca: str, sair: list[tuple[st
             corpo.append('<div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div>')
         corpo += [_secao(s, "h3" if varios else "h2") for s in secoes]
         texto += [_puro(s) for s in secoes]
-        corpo.append(f'<p style="margin:12px 0 0;"><a href="{e(b["r"]["url"])}" style="display:block;padding:16px 20px;background:{VERDE};color:#ffffff;text-align:center;text-decoration:none;font-weight:600;font-size:17px;">Ver a página de {e(nome)}</a></p>')
-        texto.append(f"Ver a página de {nome}: {b['r']['url']}")
-    passe = f"**Conhece alguém de {titulos[0]}?** Encaminhe este e-mail. Se achou um erro ou ficou com dúvida, é só responder."
+        corpo.append(f'<p style="margin:12px 0 0;"><a href="{e(b["r"]["url"])}" style="display:block;padding:16px 20px;background:{VERDE};color:#ffffff;text-align:center;text-decoration:none;font-weight:600;font-size:17px;">Ver a página {e(_de(b["r"], nome))}</a></p>')
+        texto.append(f"Ver a página {_de(b['r'], nome)}: {b['r']['url']}")
+    passe = f"**Conhece alguém {_de(blocos[0]['r'], titulos[0])}?** Encaminhe este e-mail. Se achou um erro ou ficou com dúvida, é só responder."
     corpo.append(f'<div style="margin:26px 0 0;padding:20px 0 0;border-top:1px solid {LINHA};">{_p(passe)}</div>')
-    porque = f"Você recebe este e-mail porque pediu para seguir {juntar(titulos)}. Os números vêm do Tesouro, da CGU, do Portal Nacional de Contratações Públicas e de outras fontes oficiais."
+    porque = f"Você recebe este e-mail porque pediu para seguir {juntar([_o(b['r'], t) for b, t in zip(blocos, titulos)])}. Os números vêm do Tesouro, da CGU, do Portal Nacional de Contratações Públicas e de outras fontes oficiais."
     links = "".join(f'<a href="{e(u)}" style="display:inline-block;padding:8px 18px 8px 0;color:{VERDE};">Parar de seguir {e(t)}</a> ' for t, u in sair)
     # O espaço em branco depois da prévia impede que o começo do e-mail apareça junto dela.
     escondido = f'<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{e(previa(blocos[0]))}{"&#847;&zwnj;&nbsp;" * 60}</div>'
@@ -420,23 +431,26 @@ def _puro(s: dict) -> str:
     for titulo, detalhe, valor, url in s.get("itens") or []:
         linhas.append(f"- {titulo}: {valor}" + (f" ({detalhe})" if detalhe else "") + (f"\n  {url}" if url else ""))
     if s.get("depois"):
-        linhas.append(s["depois"])
+        linhas.append(s["depois"].replace("**", ""))
     if s.get("link"):
         linhas.append(f"{s['link'][1]}: {s['link'][0]}")
     return "\n".join(linhas)
 
 
-def lembrete(titulos: list[str], link: str, marca: str, prazo: int) -> tuple[str, str, str]:
+def lembrete(resumos: list[dict], link: str, marca: str, prazo: int) -> tuple[str, str, str]:
     """(assunto, HTML, texto puro) do único lembrete a quem não confirmou. O desenho é o do e-mail de confirmação
     (site/servidor/seguir.ts), com o mesmo link."""
-    lugares = juntar(titulos)
+    titulos = nomes(resumos)
+    lugares = juntar([_o(r, t) for r, t in zip(resumos, titulos)])
+    contas = juntar([_de(r, t) for r, t in zip(resumos, titulos)])
+    contas_html = juntar([_de(r, f'<strong style="color:{TINTA};">{e(t)}</strong>') for r, t in zip(resumos, titulos)])
     ass = f"Ainda falta confirmar: seguir {lugares}"
-    pedido = "Há alguns dias, alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de"
+    pedido = "Há alguns dias, alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas"
     depois = "Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo"
     unico = f"Este é o único lembrete. Não foi você? É só ignorar: sem a confirmação, apagamos o endereço {prazo} dias depois do pedido."
     texto = "\n".join([
         f"Ainda falta um clique para seguir {lugares}.", "",
-        f"{pedido} {lugares}. O pedido ainda não foi confirmado. Para confirmar, abra:", link, "",
+        f"{pedido} {contas}. O pedido ainda não foi confirmado. Para confirmar, abra:", link, "",
         f"{depois}.", "", unico, "", "Orçamento Brasileiro · orcamento.com.br", ""])
     doc = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>{e(ass)}</title></head>
 <body style="margin:0;padding:0;background:#e9e4d8;">
@@ -445,7 +459,7 @@ def lembrete(titulos: list[str], link: str, marca: str, prazo: int) -> tuple[str
 <tr><td style="padding:32px 32px 28px;font-family:{SANS};color:{TINTA};">
 <p style="margin:0 0 20px;font-family:{SERIF};font-size:19px;font-weight:700;white-space:nowrap;"><img src="{marca}" width="35" height="24" alt="" style="vertical-align:-4px;margin-right:10px;border:0;">Orçamento Brasileiro</p>
 <h1 style="margin:0 0 20px;font-family:{SERIF};font-size:28px;line-height:1.2;">Ainda falta um clique para seguir {e(lugares)}</h1>
-<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:{TEXTO};">{pedido} <strong style="color:{TINTA};">{e(lugares)}</strong>. O pedido ainda não foi confirmado.</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:{TEXTO};">{pedido} {contas_html}. O pedido ainda não foi confirmado.</p>
 <p style="margin:0 0 24px;"><a href="{e(link)}" style="display:inline-block;padding:15px 26px;background:{VERDE};color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:{TEXTO};">{depois}: contas, obras, contratos e emendas.</p>
 <p style="margin:0;padding-top:16px;border-top:1px solid {LINHA};font-size:13px;line-height:1.5;color:{CINZA};">{unico}</p>

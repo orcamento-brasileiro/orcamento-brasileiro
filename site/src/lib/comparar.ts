@@ -10,6 +10,7 @@
  */
 import { moedaCompleta, moedaCurta, pct } from "./formato";
 import { contaErrada } from "./conta-errada";
+import { avisoFundoHtml } from "./fundo-df";
 import { separouOrigem } from "./origem-receita";
 import type { Ficha, Pacote } from "./ficha";
 
@@ -170,6 +171,8 @@ export interface Comparacao {
   ano: number;
   blocos: Bloco[];
   resumo: string[];
+  /** Um cuidado para ler a comparação, em HTML: o DF, com parte da saúde e da educação fora da conta. */
+  aviso: string | null;
 }
 
 /** A diferença em poucas palavras: qual lado tem mais e quanto. */
@@ -415,7 +418,8 @@ export function montar(la: Lado, lb: Lado, ano: number): Comparacao {
   add(linhasEscola[0]);
   add(linhasSaude[0]);
 
-  return { A, B, ano, blocos, resumo };
+  const df = [fa, fb].find((f) => f.fundo);
+  return { A, B, ano, blocos, resumo, aviso: df ? avisoFundoHtml(df.fundo!, ano, df.pop) : null };
 }
 
 // ----- desenho -----
@@ -481,6 +485,7 @@ export function desenhar(c: Comparacao): string {
   return `<section class="cp-resumo" aria-label="As maiores diferenças">
     <h2>Em ${c.ano}, as diferenças que mais chamam a atenção</h2>
     <ul>${c.resumo.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+    ${c.aviso ? `<p class="cp-aviso">${c.aviso}</p>` : ""}
   </section>
   <div class="cp-espelho">
     <div class="cp-cabeca-esp"><h2 class="cp-a">${esc(c.A.curto)}</h2><span>×</span><h2 class="cp-b">${esc(c.B.curto)}</h2></div>

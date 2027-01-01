@@ -5,18 +5,21 @@
  * fora, porque os alunos delas não estão nas matrículas da educação básica.
  */
 import Resposta from "../Resposta.astro";
-import { moedaCurta } from "../../lib/formato";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { docEstados, porPessoa, type Cidade } from "../../lib/cidades";
+import { metodoFundo, type FundoDf } from "../../lib/fundo-df";
 import { porAlunoEstado } from "../../lib/indicadores";
 
 interface Props {
   estado: Cidade;
   /** "o governo do Ceará" */
   quem: string;
+  /** Só no DF: o que a União paga direto (lib/fundo-df.ts), para o cartão. */
+  fundo?: FundoDf | null;
   /** Em cartão (a aba "O estado"). */
   cartao?: boolean;
 }
-const { estado, quem, cartao = false } = Astro.props;
+const { estado, quem, fundo = null, cartao = false } = Astro.props;
 const conta = porAlunoEstado(estado, docEstados?.cidades ?? []);
 const ehDF = estado.ibge === 53;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -35,18 +38,25 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
       <thead><tr><th scope="col">Por aluno, {conta.ano}</th><th scope="col">Aqui</th><th scope="col">{ehDF ? "" : "Estados"}</th></tr></thead>
       <tbody>
         <tr>
-          <th scope="row">Educação básica<small>{moedaCurta(conta.basica)} no total{!ehDF && ` · ${conta.posicao}º de ${conta.de} estados`}</small></th>
+          <th scope="row">Educação básica<small>{moedaCurta(conta.basica)} no total{conta.posicao !== null && ` · ${conta.posicao}º de ${conta.de} estados`}</small></th>
           <td class="aq">{porPessoa(conta.porAluno)}</td>
           <td>{ehDF || conta.mediana === null ? "—" : porPessoa(conta.mediana)}</td>
         </tr>
       </tbody>
     </table>
+    {fundo && !fundo.dentro && (
+      <p class="cc-mi">
+        Nesta conta não entra o que a União paga direto, pelo Fundo Constitucional do DF: mais <strong>{moedaExtenso(fundo.educacao - (fundo.aposentados?.educacao ?? 0))}</strong> para a educação
+        em {conta.ano}, {fundo.aposentados ? <>sem contar {moedaExtenso(fundo.aposentados.educacao)} de aposentados e pensionistas</> : "contando aposentados e pensionistas"}.
+      </p>
+    )}
     <p class="menor">
       A conta divide o gasto em educação pelas matrículas das escolas {ehDF ? "do Distrito Federal" : "estaduais"} no Censo Escolar
       de {conta.ano}, {ehDF ? "da creche ao ensino médio, porque no DF o governo cuida de todas as etapas" : "a maioria no ensino médio"}.{conta.superior > 0 && <> O gasto com universidades {ehDF ? "distritais" : "estaduais"} ({moedaCurta(conta.superior)}) fica de fora, porque os alunos delas não entram nessas matrículas.</>}
       {" "}Entram salários, merenda, transporte e, em alguns estados, aposentadorias de professores, o que aumenta o valor por aluno.
-      A coluna "Estados" é a mediana dos estados.
+      {!ehDF && 'A coluna "Estados" é a mediana dos estados. O Distrito Federal fica fora da mediana e da posição.'}
     </p>
+    {fundo && !fundo.dentro && <p class="menor" set:html={metodoFundo(fundo)} />}
   </section>
 )}
 
@@ -74,7 +84,7 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
     <div class="numeros-educ">
       <div><span>Por aluno</span><strong class="num">{porPessoa(conta.porAluno)}</strong></div>
       <div><span>Mediana dos estados</span><strong class="num muted">{conta.mediana === null ? "—" : porPessoa(conta.mediana)}</strong></div>
-      <div><span>Posição</span><strong class="num">{conta.posicao}º <small>de {conta.de}</small></strong></div>
+      <div><span>Posição</span><strong class="num">{conta.posicao === null ? "—" : <>{conta.posicao}º <small>de {conta.de}</small></>}</strong></div>
     </div>
   </section>
 )}

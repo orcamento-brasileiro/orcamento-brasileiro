@@ -6,8 +6,9 @@ import { apagarOriginal, mandarFoto, posicao, sabeOnde } from "./avisos.js";
 import { arquivo } from "./dados.js";
 import { desenho } from "./desenhos.js";
 import { LIGADO } from "./ligado.js";
+import { contatosDaOuvidoria } from "./ouvidoria.js";
 import { dinheiroDaArea, falta, gastoDaArea, nomeDoCaso, textoPronto, TIPOS } from "./problemas.js";
-import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, FORA, pintar, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, pintar, SETA } from "./telas.js";
 import { deCidade, emCidade, escapar as x } from "./texto.js";
 
 /** O que a pessoa está apontando agora: {ibge, tipo, caso, obra, foto: {arquivo, url}, ponto: [longitude, latitude], rua}. Com o mapa dos vizinhos ligado, também: `mandado`, o
@@ -203,9 +204,10 @@ async function copiar(texto) {
   campo.setSelectionRange(0, texto.length);
   try { return document.execCommand("copy"); } finally { campo.remove(); }
 }
-function telaDoTexto(c, tipo) {
+/** `contato`: o da ouvidoria da cidade (ouvidoria.js), ou null. */
+function telaDoTexto(c, tipo, contato) {
   agora.pronto = true;
-  const q = quem(c), df = c.uf === "DF", texto = textoPronto(agora), incompleto = falta(agora), procura = `https://www.google.com/search?q=${encodeURIComponent(df ? "ouvidoria governo do Distrito Federal" : `ouvidoria prefeitura ${c.nome} ${c.uf}`)}`;
+  const q = quem(c), texto = textoPronto(agora), incompleto = falta(agora), para = contatosDaOuvidoria(contato, { c, q, texto, assunto: `${nomeDoCaso(agora)}, ${c.nome}`, foto: !!agora.foto });
   return tela("O texto pronto", "O texto está pronto", botaoVoltar(...(agora.volta ?? [`#/apontar/${tipo}/quem`, "Quem cuida"])), `
       <h1 tabindex="-1">${incompleto.length ? `Falta você escrever ${incompleto.join(" e ")}` : `O texto para ${x(q.inteiro)} está pronto`}</h1>
       ${incompleto.length ? `<p class="texto">O texto é para ${x(q.inteiro)}. Complete onde está “escreva aqui” na hora de mandar.</p>` : ""}
@@ -214,9 +216,9 @@ function telaDoTexto(c, tipo) {
       <button type="button" class="contorno" id="enviar">${agora.foto ? "Enviar com a foto" : "Enviar"}</button>
       <p class="nota" role="status"></p>
       <ul class="perguntas menores">
-        <li><a href="${x(procura)}"><span><b>Para onde eu mando?</b><small>Para a ouvidoria ${q.da}. Ela é obrigada a responder. Toque para procurar o endereço na internet.</small></span>${FORA}</a></li>
+        ${para.lista}
         <li><div><b>Quanto tempo ela tem?</b><small>30 dias, que podem virar 60. É o artigo 16 da Lei 13.460, de 2017.</small></div></li>
-      </ul>
+      </ul>${para.nota}
       ${agora.mandado || !(agora.ponto || agora.foto) ? "" : `<p class="nota">${agora.ponto && agora.foto ? "A foto e o ponto marcado ficam" : agora.foto ? "A foto fica" : "O ponto marcado fica"} só no seu telefone até você enviar.${agora.ponto ? " O desenho das ruas vem da internet, e quem o entrega fica sabendo a região que você olhou." : ""}</p>`}`, (onde) => {
     const aviso = onde.querySelector("[role=status]"), bCopiar = onde.querySelector("#copiar"), enviar = onde.querySelector("#enviar");
     bCopiar.onclick = async () => { const foi = await copiar(texto); bCopiar.textContent = foi ? "Copiado" : "Copiar o texto"; aviso.textContent = foi ? (agora.foto ? "O texto está copiado. A foto vai à parte." : "O texto está copiado.") : "Não deu para copiar. Toque e segure no texto para copiar."; };
@@ -250,7 +252,12 @@ export async function abrir([, tipo, passo], c, mostrar) {
   if (passo === "onde") { comecar(c, tipo); return pintar(telaDoLugar(c, tipo), mostrar); }
   // Quem chega no meio do caminho (o aplicativo fechou e abriu de novo) recomeça: a foto e o lugar não ficaram guardados.
   if (agora.tipo !== tipo || agora.ibge !== c.ibge) return desviar(`#/apontar/${tipo}/onde`);
-  if (passo === "texto") return pintar(telaDoTexto(c, tipo), mostrar);
+  const contato = arquivo("ouvidorias", c.ibge);   // já vem vindo enquanto a pessoa lê quem cuida
+  if (passo === "texto") {
+    const o = await esperar(Promise.race([contato, new Promise((r) => setTimeout(r, 3000, null))]), mostrar);   // internet lenta: o texto não espera por isso
+    if (location.hash === rota) pintar(telaDoTexto(c, tipo, o), mostrar);
+    return;
+  }
   if (agora.mandado) return desviar("#/apontar");   // já foi: o botão de mandar não aparece de novo
   const d = TIPOS[tipo].area ? await esperar(arquivo("", c.ibge), mostrar) : null;
   if (location.hash === rota) pintar(telaDeQuem(c, tipo, d), mostrar);

@@ -15,6 +15,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; overflow-wrap:
 h1 { font-size: clamp(27px, 8vw, 32px); line-height: 1.1; text-wrap: balance; }
 h3 { font-size: 20px; line-height: 1.2; }
 small { font-size: 16px; line-height: 1.3; color: var(--cinza); }
+.quebra { overflow-wrap: anywhere; }   /* e-mail comprido, em tela estreita */
 b { font-weight: 650; }
 p { margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }

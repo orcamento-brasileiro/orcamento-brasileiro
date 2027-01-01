@@ -19,8 +19,6 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     private var comBarra: NSLayoutConstraint!, semBarra: NSLayoutConstraint!
     /// Só existe enquanto a página do site pedida ainda não chegou.
     private var relogio: Timer?
-    /// Sobe a cada pedido: a resposta de uma página que demora não desfaz um toque mais novo.
-    private var vez = 0
     /// A página que não abriu, para o "Tentar de novo".
     private var falhou: String?
     /// O que o toque num aviso pediu, enquanto a primeira tela ainda não abriu.
@@ -85,7 +83,6 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
 
     func abrir(_ endereco: String) {
         guard let url = URL(string: endereco) else { return }
-        vez += 1
         let vinha = url.scheme == Site.esquema && desistir()
         // Das telas do aplicativo para outra delas, só muda o que vem depois do #. Vale a página que está na tela: pagina.url já é a que vem.
         if url.scheme == Site.esquema, pagina.backForwardList.currentItem?.url.scheme == Site.esquema, let tela = url.fragment {
@@ -150,26 +147,22 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         let doSite = !url.hasPrefix(Site.esquema)
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
         mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
-        // O estado não tem um botão embaixo: a pessoa entra nele pelo Início.
-        let aba: Aba? = Site.eTela(url, "inicio") || url.hasPrefix(Site.local("estado/")) || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
-            : Site.eDaCidade(url) || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
-            : url.hasPrefix(Site.local("avisos")) ? .avisos : nil
+        let botao = Site.botao(url)
+        let aba: Aba? = botao == "inicio" || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
+            : botao == "cidade" || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
+            : botao == "avisos" ? .avisos : botao == "menu" ? .menu : nil
         barra.selectedItem = aba.map { barra.items![$0.rawValue] }
     }
 
     func tabBar(_ b: UITabBar, didSelect item: UITabBarItem) {
         let url = pagina.url, aba = Aba(rawValue: item.tag)!
-        // Menu e Enviar não são lugares: a marca volta para onde a pessoa está. Nos outros, ela muda com o endereço.
-        if aba == .menu || aba == .enviar { mudou(url?.absoluteString ?? "") }
+        // Enviar não é um lugar: a marca volta para onde a pessoa está. Nos outros, ela muda com o endereço.
+        if aba == .enviar { mudou(url?.absoluteString ?? "") }
         switch aba {
         case .inicio: abrir(Site.local("inicio"))
         case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))
         case .avisos: abrir(Site.local(Site.cidade == nil ? "cidade" : "avisos"))
-        case .menu:   // o ☰ do próprio site: um item novo lá aparece aqui sozinho
-            vez += 1
-            pagina.evaluateJavaScript("(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()") { [weak self, vez] tem, _ in
-                if tem as? Bool != true, vez == self?.vez { self?.abrir(Site.inicio + "#menu") }
-            }
+        case .menu: abrir(Site.local("menu"))
         case .enviar:
             if Site.eDoSite(url) { return compartilhar([pagina.title ?? "", url!]) }
             // Numa tela do aplicativo, vai o endereço da mesma coisa no site (src/telas.js).

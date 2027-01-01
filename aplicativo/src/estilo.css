@@ -582,6 +582,15 @@ a.fora { align-self: flex-start; }
 .metodo[open] summary::after { content: "–"; }
 .metodo p { margin: 0 0 12px; overflow-wrap: break-word; }
 
+/* ---- o Menu ---- */
+.menu .botoes { margin-top: 14px; }
+.menu .altos a:first-child:nth-last-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 78px; }   /* com três, o mapa fica na largura toda, e os outros dois lado a lado */
+.menu .altos a:last-child:nth-child(odd):not(:first-child) { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 118px; }
+.menu h2 { margin: 24px 0 6px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
+.menu .perguntas { padding: 0; }
+.menu small { font-size: 16px; }
+.menu .nota:not(:empty) + #achados > ul { margin-top: 14px; }
+
 /* ---- os mapas ---- */
 .com-mapa h1 { font-size: clamp(25px, 7.4vw, 29px); }
 .outra-coisa { display: inline-flex; align-items: center; min-height: 48px; font-size: 18px; font-weight: 600; text-decoration-color: var(--borda); text-underline-offset: 4px; }

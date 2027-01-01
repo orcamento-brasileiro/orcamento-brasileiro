@@ -121,11 +121,12 @@ final class TestesDeTela: XCTestCase {
         aba("Início")
         ver("Escolha um assunto")
 
-        aba("Menu")   // abre a página inicial do site com o ☰ dela aberto
-        verDoSite("O governo federal")
-        ver("Governo federal")
-        foto("12-menu")
         aba("Menu")
+        ver("Mapa do dinheiro")
+        foto("12-menu")
+        pagina.links.matching(NSPredicate(format: "label CONTAINS 'Mais no site'")).firstMatch.tap()   // a página inicial do site com o ☰ dela aberto
+        verDoSite("O governo federal")
+        foto("12b-menu-do-site")
 
         aba("Enviar")
         let janela = app.otherElements["ActivityListView"]

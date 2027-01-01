@@ -12,10 +12,16 @@ enum Site {
     /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/saude").
     static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") || url.hasPrefix(local(tela) + "/") }
 
-    /// Uma tela com os números da cidade ou do estado: todas as do aplicativo, menos as de escolher e a de sem internet.
-    static func eDaCidade(_ url: String) -> Bool {
-        guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return false }
-        return !["inicio", "boas-vindas", "assuntos", "avisos", "sem-rede"].contains(nome)
+    /// O botão de baixo de uma tela do aplicativo: "inicio", "cidade", "avisos" ou "menu"; nil se ela não é de nenhum.
+    static func botao(_ url: String) -> String? {
+        guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return nil }
+        switch nome {
+        case "boas-vindas", "assuntos", "sem-rede": return nil
+        case "inicio", "estado", "brasil": return "inicio"   // o estado e o governo federal não têm um botão: a pessoa entra neles pelo Início
+        case "avisos": return "avisos"
+        case "menu", "mapa", "de", "sugerir", "apontar", "perguntar": return "menu"   // "de": outra cidade, aberta pelo mapa ou pela busca
+        default: return "cidade"
+        }
     }
 
     /// Links antigos têm o endereço de antes, que leva à mesma página no de agora.

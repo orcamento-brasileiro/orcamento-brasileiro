@@ -25,8 +25,6 @@ public class MainActivity extends BridgeActivity {
     /** Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. */
     private boolean comecando;
     private boolean teclado;
-    /** Sobe a cada pedido: a resposta de uma página que demora não desfaz um toque mais novo. */
-    private int vez;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,7 +82,6 @@ public class MainActivity extends BridgeActivity {
     }
 
     void abrir(String url) {
-        vez++;
         paginas.abrir(pagina, url);
     }
 
@@ -94,10 +91,10 @@ public class MainActivity extends BridgeActivity {
         int aqui = lista.getCurrentIndex();
         String url = pagina.getUrl();
         if (Site.eTela(url, "inicio") || Site.eTela(url, "boas-vindas")) return 0;   // o começo: voltar sai do aplicativo
-        if (Site.eDaCidade(url) || Site.eTela(url, "assuntos") || Site.eTela(url, "avisos")) return aqui > 0 ? -1 : 0;
+        if (Site.eDeDentro(url) || Site.eTela(url, "assuntos") || Site.eTela(url, "avisos")) return aqui > 0 ? -1 : 0;
         for (int i = aqui - 1; i >= 0; i--) {
             String antes = lista.getItemAtIndex(i).getUrl();
-            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eDaCidade(antes)) return i - aqui;
+            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eDeDentro(antes)) return i - aqui;
         }
         return 0;
     }
@@ -108,13 +105,7 @@ public class MainActivity extends BridgeActivity {
             abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));
         });
         findViewById(R.id.aba_avisos).setOnClickListener(v -> abrir(Site.local(Site.cidade(this) == null ? "cidade" : "avisos")));
-        // O menu é o ☰ do próprio site: um item novo lá aparece aqui sozinho.
-        findViewById(R.id.aba_menu).setOnClickListener(v -> {
-            int esta = ++vez;
-            pagina.evaluateJavascript(
-                "(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()",
-                tem -> { if (!"true".equals(tem) && esta == vez) abrir(Site.INICIO + "#menu"); });
-        });
+        findViewById(R.id.aba_menu).setOnClickListener(v -> abrir(Site.local("menu")));
         findViewById(R.id.aba_enviar).setOnClickListener(v -> {
             String url = pagina.getUrl();
             boolean doSite = url != null && Site.eDoSite(Uri.parse(url));
@@ -140,9 +131,10 @@ public class MainActivity extends BridgeActivity {
         String limpa = url.replaceFirst("[?#].*$", "").replaceFirst("/$", "");
         comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
         mostrarBarra();
-        boolean doEstado = url.startsWith(Site.local("estado/"));   // não tem um botão embaixo: a pessoa entra nele pelo Início
-        findViewById(R.id.aba_inicio).setSelected(doEstado || Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
-        findViewById(R.id.aba_cidade).setSelected((Site.eDaCidade(url) && !doEstado) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
-        findViewById(R.id.aba_avisos).setSelected(url.startsWith(Site.local("avisos")));
+        String botao = Site.botao(url);
+        findViewById(R.id.aba_inicio).setSelected(botao.equals("inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
+        findViewById(R.id.aba_cidade).setSelected(botao.equals("cidade") || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
+        findViewById(R.id.aba_avisos).setSelected(botao.equals("avisos"));
+        findViewById(R.id.aba_menu).setSelected(botao.equals("menu"));
     }
 }

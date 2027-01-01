@@ -23,11 +23,25 @@ final class Site {
         return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?") || url.startsWith(local(tela) + "/"));
     }
 
-    /** Uma tela com os números da cidade ou do estado: todas as do aplicativo, menos as de escolher e a de sem internet. */
-    static boolean eDaCidade(String url) {
-        if (url == null || !url.startsWith(LOCAL)) return false;
-        String nome = url.substring(LOCAL.length()).split("[/?]", 2)[0];
-        return !nome.isEmpty() && !Arrays.asList("inicio", "boas-vindas", "assuntos", "avisos", "sem-rede").contains(nome);
+    /** O começo do endereço de uma tela do aplicativo ("area", "estado", "mapa"); vazio numa página do site. */
+    private static String nome(String url) {
+        return url == null || !url.startsWith(LOCAL) ? "" : url.substring(LOCAL.length()).split("[/?]", 2)[0];
+    }
+
+    /** Uma tela de onde voltar leva à anterior, uma por uma: todas as do aplicativo, menos o Início, as de escolher e a de sem internet. */
+    static boolean eDeDentro(String url) {
+        return !nome(url).isEmpty() && !Arrays.asList("inicio", "boas-vindas", "assuntos", "avisos", "sem-rede").contains(nome(url));
+    }
+
+    /** O botão de baixo de uma tela do aplicativo: "inicio", "cidade", "avisos" ou "menu"; vazio se ela não é de nenhum. */
+    static String botao(String url) {
+        switch (nome(url)) {
+            case "": case "boas-vindas": case "assuntos": case "sem-rede": return "";
+            case "inicio": case "estado": case "brasil": return "inicio";   // o estado e o governo federal não têm um botão: a pessoa entra neles pelo Início
+            case "avisos": return "avisos";
+            case "menu": case "mapa": case "de": case "sugerir": case "apontar": case "perguntar": return "menu";   // "de": outra cidade, aberta pelo mapa ou pela busca
+            default: return "cidade";
+        }
     }
 
     /** Links antigos têm o endereço de antes, que leva à mesma página no de agora. */

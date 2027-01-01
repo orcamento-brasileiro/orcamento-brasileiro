@@ -6,6 +6,8 @@
  * para /dados/fichas/{ano}/{uf|estados}.json e são desenhados no navegador (lib/ficha-html.ts).
  */
 import { docCidades, docEstados, type Cidade, type DocCidades } from "./cidades";
+import { fundoDf, type FundoDf } from "./fundo-df";
+import { docs } from "./perfis";
 import { balancoDe, contasDe, inssDe, naturezaDe, vermelhoNoAno, type Balanco, type Contas, type Esfera, type Inss, type Natureza, type Vermelho } from "./contas";
 
 /** O registro de gasto (DCA, Anexo I-E) de um ente num ano. */
@@ -33,6 +35,8 @@ export interface Ficha extends Gasto {
   natureza: Natureza | null;
   balanco: Balanco | null;
   inss: Inss | null;
+  /** Só no Distrito Federal: a saúde e a educação que a União paga direto (lib/fundo-df.ts). */
+  fundo?: FundoDf | null;
 }
 
 /** O que a página precisa, além da ficha, para desenhar um ano: nomes e medianas daquele ano. */
@@ -72,6 +76,9 @@ export async function pacoteDe(esfera: Esfera, ano: number): Promise<Pacote | nu
   };
 }
 
+/** O Fundo Constitucional do DF num ano, e se o DF o pôs na própria conta. */
+export const fundoNoAno = (ano: number, contas: Contas | null) => fundoDf(docs.find((d) => d.ano === ano), contas?.uniao);
+
 export async function fichaDe(c: Cidade, esfera: Esfera, ano: number): Promise<Ficha | null> {
   let g = (await gastosDo(esfera === "uf" ? "estados" : "municipios", ano))?.[String(c.ibge)];
   // Sem o detalhe por ano (pipeline antigo), o ano mais recente ainda sai do documento principal.
@@ -79,5 +86,9 @@ export async function fichaDe(c: Cidade, esfera: Esfera, ano: number): Promise<F
   if (!g) return null;
   const e = { ...c, ano };
   const [contas, natureza, balanco, inss] = await Promise.all([contasDe(e, esfera), naturezaDe(e, esfera), balancoDe(e, esfera), inssDe(e, esfera)]);
-  return { ...g, ano, anterior: c.hist?.[String(ano - 1)] ?? null, contas, natureza, balanco, inss };
+  const ficha: Ficha = { ...g, ano, anterior: c.hist?.[String(ano - 1)] ?? null, contas, natureza, balanco, inss };
+  if (c.ibge !== 53) return ficha;
+  const fundo = fundoNoAno(ano, contas), antes = fundoNoAno(ano - 1, await contasDe({ ...c, ano: ano - 1 }, esfera));
+  // O fundo entrou na conta do DF em 2015 e saiu em 2017: nesses anos, a variação mediria a troca de conta, não o gasto.
+  return { ...ficha, fundo, anterior: fundo && antes && fundo.dentro !== antes.dentro ? null : ficha.anterior };
 }

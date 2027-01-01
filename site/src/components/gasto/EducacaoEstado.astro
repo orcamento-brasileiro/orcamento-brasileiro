@@ -5,18 +5,21 @@
  * fora, porque os alunos delas não estão nas matrículas da educação básica.
  */
 import Resposta from "../Resposta.astro";
-import { moedaCurta } from "../../lib/formato";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { docEstados, porPessoa, type Cidade } from "../../lib/cidades";
+import { METODO_FUNDO, type FundoDf } from "../../lib/fundo-df";
 import { porAlunoEstado } from "../../lib/indicadores";
 
 interface Props {
   estado: Cidade;
   /** "o governo do Ceará" */
   quem: string;
+  /** Só no DF: o que a União paga direto (lib/fundo-df.ts), para o cartão. */
+  fundo?: FundoDf | null;
   /** Em cartão (a aba "O estado"). */
   cartao?: boolean;
 }
-const { estado, quem, cartao = false } = Astro.props;
+const { estado, quem, fundo = null, cartao = false } = Astro.props;
 const conta = porAlunoEstado(estado, docEstados?.cidades ?? []);
 const ehDF = estado.ibge === 53;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -41,12 +44,19 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
         </tr>
       </tbody>
     </table>
+    {fundo && !fundo.dentro && (
+      <p class="cc-mi">
+        Nesta conta não entra o que a União paga direto, pelo Fundo Constitucional do DF: mais <strong>{moedaExtenso(fundo.educacao)}</strong> para a educação
+        em {conta.ano}. Uma parte desse dinheiro paga aposentados e pensionistas.
+      </p>
+    )}
     <p class="menor">
       A conta divide o gasto em educação pelas matrículas das escolas {ehDF ? "do Distrito Federal" : "estaduais"} no Censo Escolar
       de {conta.ano}, {ehDF ? "da creche ao ensino médio, porque no DF o governo cuida de todas as etapas" : "a maioria no ensino médio"}.{conta.superior > 0 && <> O gasto com universidades {ehDF ? "distritais" : "estaduais"} ({moedaCurta(conta.superior)}) fica de fora, porque os alunos delas não entram nessas matrículas.</>}
       {" "}Entram salários, merenda, transporte e, em alguns estados, aposentadorias de professores, o que aumenta o valor por aluno.
-      A coluna "Estados" é a mediana dos estados.
+      {!ehDF && 'A coluna "Estados" é a mediana dos estados.'}
     </p>
+    {fundo && !fundo.dentro && <p class="menor" set:html={METODO_FUNDO} />}
   </section>
 )}
 

@@ -1,44 +1,70 @@
 ---
 /**
- * Política de privacidade: o que o site guarda de quem visita (quase nada), o e-mail de quem segue uma cidade
- * (functions/api/*, site/servidor/seguir.ts), o uso dos serviços de API do YouTube para publicar os vídeos do canal,
- * que o Google pede numa página pública antes de liberar o app de publicação, e a resposta automática às mensagens
- * do Instagram, que a Meta pede no endereço de política de privacidade do app.
- * Ao mudar o que o site coleta, atualize esta página e a data abaixo.
+ * Política de privacidade do site e do aplicativo: o que o site guarda de quem visita (quase nada), o e-mail de quem
+ * segue uma cidade (functions/api/*, site/servidor/seguir.ts), o que o aplicativo usa do telefone (aplicativo/), que
+ * as lojas pedem numa página pública, o uso dos serviços de API do YouTube para publicar os vídeos do canal, que o
+ * Google pede antes de liberar o app de publicação, e a resposta automática às mensagens do Instagram, que a Meta pede
+ * no endereço de política de privacidade do app.
+ * Ao mudar o que o site ou o aplicativo coleta, ou ao usar um serviço novo, atualize esta página e a data abaixo.
+ * A contagem de visitas (Cloudflare Web Analytics) não está no código: é ligada no painel da Cloudflare.
  */
 import Base from "../layouts/Base.astro";
 
-const ATUALIZADA = "19 de dezembro de 2026";
+const ATUALIZADA = "1º de janeiro de 2027";
 const CONTATO = "contato@orcamentobrasileiro.com.br";
 ---
 
-<Base title="Privacidade · Orçamento Brasileiro" description="O que o Orçamento Brasileiro guarda sobre quem visita o site, segue uma cidade por e-mail, vê os nossos vídeos ou manda mensagem no Instagram.">
+<Base title="Política de privacidade · Orçamento Brasileiro" description="O que o Orçamento Brasileiro guarda sobre quem visita o site, usa o aplicativo, segue uma cidade por e-mail, vê os nossos vídeos ou manda mensagem no Instagram.">
   <div class="wrap">
     <section class="topo">
       <span class="sobretitulo">Atualizada em {ATUALIZADA}</span>
-      <h1>Privacidade</h1>
+      <h1>Política de privacidade</h1>
       <p>
-        O site mostra dinheiro público, não dados de quem visita. Não pedimos cadastro, não colocamos cookies, não usamos
-        ferramentas de rastreamento nem de anúncios. A única informação pessoal que guardamos é o e-mail de quem pede
-        para seguir uma cidade ou um estado.
+        O Orçamento Brasileiro mostra dinheiro público, não dados de quem usa. Esta página vale para o site e para o
+        aplicativo Orçamento Brasileiro.
+      </p>
+      <p>
+        Não pedimos cadastro, não colocamos cookies e não usamos ferramentas de rastreamento nem de anúncios. No site,
+        contamos as visitas sem saber de quem são. De quem usa o site e o aplicativo, guardamos só o e-mail de quem pede
+        para seguir uma cidade ou um estado e as mensagens de quem escreve para nós.
       </p>
     </section>
 
     <section class="bloco">
       <h2>Quando você visita o site</h2>
       <p>
-        Não guardamos nada sobre a sua visita. O site é servido pela Cloudflare, que recebe dados técnicos de cada acesso
-        (endereço IP, navegador, página pedida) para entregar as páginas e proteger o site contra ataques,
+        Não guardamos nada que diga quem você é. O site é servido pela Cloudflare, que recebe dados técnicos de cada acesso:
+        o navegador, a página pedida e o endereço IP, que é o número da sua conexão com a internet e pode mostrar mais ou
+        menos onde você está. Ela usa isso para entregar as páginas e proteger o site contra ataques,
         conforme a <a href="https://www.cloudflare.com/pt-br/privacypolicy/">política de privacidade da Cloudflare</a>.
       </p>
       <p>
-        As fontes do texto vêm do Google Fonts, então o seu navegador também pede arquivos ao Google, que recebe o
-        endereço IP conforme a <a href="https://policies.google.com/privacy?hl=pt-BR">política de privacidade do Google</a>.
+        Quando você procura nos contratos, nas emendas ou nas empresas, as palavras vão no endereço da página, e a
+        Cloudflare recebe esse endereço para entregar a página.
       </p>
       <p>
-        Algumas páginas lembram coisas só no seu navegador, como as lições do Aprenda que você já leu e se você já viu
-        o guia do mapa. Isso fica no armazenamento local do seu navegador, nunca chega até nós, e some se você limpar os
-        dados do site.
+        A Cloudflare também conta as visitas para nós. Ela anota a página aberta, o site de onde a pessoa veio, o país, o
+        tipo de aparelho, o sistema dele (como Android ou Windows), o navegador e quanto tempo a página levou para abrir. A
+        contagem não usa cookies e não recebe as palavras que você procurou. O que vemos são os totais, não quem visitou.
+      </p>
+      <p>Algumas partes vêm de outros serviços, que também recebem o seu endereço IP:</p>
+      <ul>
+        <li>
+          <b>as letras do texto</b>, do Google, conforme
+          a <a href="https://policies.google.com/privacy?hl=pt-BR">política de privacidade do Google</a>;
+        </li>
+        <li><b>o desenho das ruas</b> no mapa das obras, do <a href="https://openfreemap.org/privacy/">OpenFreeMap</a>;</li>
+        <li><b>os programas que desenham os mapas e fazem as buscas</b>, da Cloudflare, do unpkg, do jsDelivr e do DuckDB;</li>
+        <li>
+          <b>alguns arquivos</b>, como os da busca de contratos e as capas dos vídeos, que ficam guardados
+          na <a href="https://www.backblaze.com/company/policy/privacy">Backblaze</a> e chegam pela Cloudflare;
+        </li>
+        <li><b>os vídeos</b>, do YouTube, quando você toca para assistir.</li>
+      </ul>
+      <p>
+        Algumas páginas lembram coisas no seu navegador: a última cidade que você abriu pela busca, o que você procurou nos
+        contratos e nas emendas (até fechar a aba), as lições do Aprenda que você já leu e se você já viu o guia do mapa.
+        Essa memória fica no seu aparelho, não é mandada para nós, e some se você limpar os dados do site.
       </p>
     </section>
 
@@ -46,15 +72,83 @@ const CONTATO = "contato@orcamentobrasileiro.com.br";
       <h2>Quando você segue uma cidade ou um estado</h2>
       <p>
         Para receber por e-mail o que saiu de novo num lugar, você informa o seu endereço de e-mail. Guardamos o e-mail,
-        os lugares que você segue, as datas do pedido e da confirmação e um código secreto que vai nos links dos e-mails.
-        Esses dados ficam num banco de dados da Cloudflare, e os e-mails saem do nosso próprio servidor de e-mail.
+        os lugares que você segue, as datas do pedido e da confirmação, o que já mandamos e quando, e um código secreto que
+        vai nos links dos e-mails.
+      </p>
+      <p>
+        Esses dados ficam num banco de dados da Cloudflare. O programa que manda o resumo e o lembrete roda nos computadores
+        do GitHub, e os e-mails saem do nosso próprio servidor de e-mail. Por isso, o seu e-mail passa por fora do Brasil: o
+        nosso servidor fica na Alemanha, e a Cloudflare e o GitHub são empresas dos Estados Unidos.
       </p>
       <ul>
-        <li>Usamos o endereço só para mandar a confirmação e, no máximo uma vez por mês, o resumo do que mudou.</li>
-        <li>Não vendemos, não emprestamos e não passamos o seu e-mail para ninguém.</li>
-        <li>Se você não confirmar o pedido, mandamos um único lembrete depois de 3 dias, e o pedido é apagado depois de 30 dias.</li>
-        <li>Todo e-mail tem um link para sair. Ao sair, o seu endereço e os lugares que você seguia são apagados.</li>
+        <li>
+          Usamos o endereço só para mandar a confirmação, um lembrete se você não confirmar e, no máximo uma vez por mês, o
+          resumo do que mudou.
+        </li>
+        <li>Não vendemos nem emprestamos o seu e-mail, e não damos a ninguém para usar.</li>
+        <li>O lembrete vai uma vez só, depois de 3 dias. Sem a confirmação, o pedido é apagado depois de 30 dias.</li>
+        <li>
+          Todo resumo tem um link para sair. Se você sair de tudo, o seu endereço e os lugares que você seguia são apagados.
+          Se parar de seguir só um lugar, apagamos só esse.
+        </li>
+        <li>Por até 30 dias, a Cloudflare ainda consegue recuperar o que foi apagado. Depois disso, não dá mais.</li>
       </ul>
+    </section>
+
+    <section class="bloco">
+      <h2>Quando você usa o aplicativo</h2>
+      <p>O aplicativo não pede cadastro, não tem anúncio e não acompanha o que você faz.</p>
+      <p>
+        <b>O que fica só no seu telefone:</b> a cidade e os assuntos que você escolheu, os avisos ligados, a sua sugestão
+        de orçamento e os dados que já foram baixados. Não recebemos essas escolhas. Tudo some quando você apaga o
+        aplicativo. Se o telefone faz cópia de segurança, ou se você passa tudo para um telefone novo, ele pode levar as
+        escolhas junto.
+      </p>
+      <p>
+        <b>Os números:</b> o aplicativo baixa os arquivos da Cloudflare e da Backblaze, que recebem os mesmos dados
+        técnicos de uma visita ao site: o endereço IP, o tipo de telefone e o arquivo pedido, que pode ser o da sua cidade.
+        O aplicativo não diz quem você é.
+      </p>
+      <p>
+        <b>As páginas do site:</b> quando você abre uma delas no aplicativo, vale também o que esta página diz sobre o site.
+        A visita entra na contagem e, se você pedir para seguir uma cidade ou um estado, guardamos o seu e-mail.
+      </p>
+      <p>
+        <b>Os avisos:</b> quem confere se saiu algo novo é o próprio telefone. Com os avisos ligados, ele baixa o arquivo da
+        sua cidade mais ou menos uma vez por dia, mesmo com o aplicativo fechado. Não temos uma lista de quem ligou os
+        avisos.
+      </p>
+      <p>
+        <b>O lugar onde você está:</b> só é pedido quando você toca em "Usar onde estou". Para achar os postos e as escolas
+        do seu bairro, o telefone manda a sua posição para o serviço de mapas dele, da Apple ou do Google, e recebe de volta
+        o nome do bairro. Para apontar um problema, o mapa vai para onde você está e, se o telefone souber o lugar certo, já
+        marca o ponto ali. Você pode arrastar o mapa para mudar. Nós não recebemos nem guardamos a sua localização.
+      </p>
+      <p>
+        <b>O texto para a ouvidoria:</b> o texto e a foto ficam no telefone até você escolher para quem mandar. Se você
+        marcou o lugar no mapa, o texto leva um link com o ponto exato e, às vezes, o nome da rua. Quem receber vê esse
+        lugar, mesmo que seja a sua casa.
+      </p>
+      <p>
+        <b>A imagem da sua sugestão:</b> se você mandar a sua sugestão de orçamento em imagem, ela leva a cidade, o que você
+        mudou na conta e, se você escolheu, o que vem primeiro na saúde. O aplicativo não põe o seu nome nela. Ela vai só
+        para quem você escolher, e nós não recebemos.
+      </p>
+      <p>
+        <b>A câmera e as fotos:</b> a câmera só abre quando você vai tirar a foto de um problema. Se você escolher uma foto
+        que já tem, o aplicativo só vê essa. A foto que vai é uma cópia, sem o lugar nem a hora que a câmera grava dentro
+        dela.
+      </p>
+      <p>
+        <b>O mapa das ruas:</b> o desenho vem do <a href="https://openfreemap.org/privacy/">OpenFreeMap</a>. Ele recebe o
+        endereço IP e a região que está na tela, como em qualquer mapa da internet. Não recebe a foto nem o ponto que você
+        marcou.
+      </p>
+      <p>
+        <b>Se você mudar de ideia:</b> nos ajustes do telefone, procure o aplicativo (no iPhone, o nome é só Orçamento) e
+        desligue a localização ou, no iPhone, a câmera. Os avisos você desliga na parte Avisos do próprio aplicativo. O
+        resto continua funcionando.
+      </p>
     </section>
 
     <section class="bloco">
@@ -108,11 +202,27 @@ const CONTATO = "contato@orcamentobrasileiro.com.br";
     </section>
 
     <section class="bloco">
-      <h2>Seus direitos</h2>
+      <h2>Os seus direitos</h2>
+      <p>Pela Lei Geral de Proteção de Dados (Lei 13.709, de 2018), você pode pedir para:</p>
+      <ul>
+        <li>saber se temos algum dado seu e receber uma cópia;</li>
+        <li>corrigir ou apagar;</li>
+        <li>saber com quem ele foi dividido;</li>
+        <li>voltar atrás num sim que você deu.</li>
+      </ul>
       <p>
-        Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir para saber quais dados seus temos, corrigir
-        ou apagar. Escreva para <a href={`mailto:${CONTATO}`}>{CONTATO}</a>. O Orçamento Brasileiro é um projeto
-        independente, sem vínculo com o Governo Federal.
+        Escreva para <a href={`mailto:${CONTATO}`}>{CONTATO}</a>. A sua mensagem e o seu endereço ficam na nossa caixa de
+        e-mail para podermos responder, e você pode pedir para apagar. Se a resposta não resolver, você pode reclamar
+        à <a href="https://www.gov.br/anpd/pt-br">Autoridade Nacional de Proteção de Dados</a>, a ANPD.
+      </p>
+      <p>
+        No site e no aplicativo, os dados viajam protegidos (https). As empresas citadas aqui fazem os dois funcionarem, e
+        cada uma tem a sua política de privacidade. A da Apple está
+        em <a href="https://www.apple.com/br/legal/privacy/">apple.com/br/legal/privacy</a>.
+      </p>
+      <p>
+        O Orçamento Brasileiro é um projeto independente, sem vínculo com governo nem com partido. Quando esta página mudar,
+        a data no começo muda junto.
       </p>
     </section>
   </div>

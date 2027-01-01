@@ -99,7 +99,7 @@ function ligarBusca(tela, c, lugar, numeros, ja) {
   const acha = ([d, p]) => d && buscaNosAssuntos(d, lugar, p);
   let relogio, dados = null, veio = false, procurar = ja && acha(ja);
   campo.oninput = () => {
-    const texto = campo.value.trim(), html = texto ? perguntarIsto(texto) + achadosDe(texto, procurar, c, dados) : "";
+    const texto = campo.value.trim(), achou = texto && achadosDe(texto, procurar, c, dados), html = !texto ? "" : / \S+ \S/.test(texto) ? perguntarIsto(texto) + achou : achou + perguntarIsto(texto);   // um nome só: o lugar antes; uma frase: a pergunta antes
     resto.hidden = !!texto;
     achados.innerHTML = html;
     achados.classList.toggle("procurando", !!texto);

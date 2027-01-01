@@ -214,7 +214,8 @@ async function navegar() {
 }
 addEventListener("hashchange", navegar);
 if (LIGADO.ajudante) avisos.ajudante();   // o botão de perguntar, ao lado da barra
-if (import.meta.env?.VITE_MEDIR) import("../teste/ajudante/aparelho.js").then(async (m) => m.medir((await import("../teste/ajudante/ajuste.jsonl?raw")).default.trim().split("\n").map(JSON.parse).slice(...import.meta.env.VITE_MEDIR.split(",").map(Number))));   // só na cópia de medir
+const medir = import.meta.env?.VITE_MEDIR && new URLSearchParams(location.search).get("medir")?.split(",");   // só na cópia de medir, e só quando o computador abre o aplicativo com "-medir"
+if (medir) import("../teste/ajudante/aparelho.js").then(async (m) => m.medir((await (medir[0] === "reservada" ? import("../teste/ajudante/reservada.jsonl?raw") : import("../teste/ajudante/ajuste.jsonl?raw"))).default.trim().split("\n").map(JSON.parse), Number(medir[1]), Number(medir[2])));
 // No iPhone, um toque que faz algo aparecer vale como "passar por cima", e não como toque. Depois de arrastar por cima das bolinhas do palpite, ele guardava isso e
 // perdia o toque seguinte, em qualquer botão. Quando a página escuta todos os toques, a conta recomeça a cada um.
 addEventListener("touchstart", () => {}, { passive: true });

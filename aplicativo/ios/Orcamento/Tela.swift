@@ -87,6 +87,10 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
             pagina.observe(\.estimatedProgress) { [weak self] v, _ in self?.carregando.setProgress(max(0.15, Float(v.estimatedProgress)), animated: true) },
         ]
         mostrarBarra(false)
+        #if DEBUG
+        let pedidos = ProcessInfo.processInfo.arguments   // "-medir ajuste,0,60": teste/ajudante/aparelho.js
+        if let i = pedidos.firstIndex(of: "-medir"), i + 1 < pedidos.count { return abrir("\(Site.esquema)://app/?medir=\(pedidos[i + 1])") }
+        #endif
         abrir("\(Site.esquema)://app/")
     }
 

@@ -44,7 +44,7 @@ function tela(c) {
   const fazer = FAZER.filter(([, , , , para]) => para(c));
   return { nome: "Menu", titulo: "Menu", site: `${SITE}/`, html: `<main class="pagina menu">
     <h1 tabindex="-1">Menu</h1>
-    <input class="busca" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Cidade, político ou obra" aria-label="Procurar cidade, político ou obra" enterkeyhint="search">
+    <input class="busca" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Cidade, político, obra" aria-label="Procurar cidade, político ou obra" enterkeyhint="search">
     <p class="nota" role="status"></p>
     <div id="achados"></div>
     <div id="do-menu">

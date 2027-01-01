@@ -295,7 +295,7 @@ export async function areas({ lib }, porAno, enderecos = {}) {
     const h = await cidadeHistoria(c), linhas = new Map((await cidadeSimples(c)).linhas.map((l) => [l.curto, l])), { suspeitos, texto: aviso } = avisosDasContas(avisosDe, c, naoFecha(c.ibge));
     const faixa = docCidades.faixas[c.faixa], parecidas = `Parecidas são as ${nf.format(docCidades.medianas[c.ano][c.faixa].n)} cidades ${/^de /.test(faixa) ? faixa : `com ${faixa}`} que entregaram as contas de ${c.ano}. O número delas é o da cidade do meio.`;
     const emCem = (n) => (n ? {} : { texto: "menos de R$\u00a01" }), nomeDa = (cod) => AREAS[cod]?.[5] ?? h.areas.find((a) => a.cod === cod)?.nome ?? NOME_AREA[cod] ?? docCidades.funcoes[cod];
-    const doc = { ibge: c.ibge, ano: c.ano, ...(aviso ? { aviso } : {}), areas: h.areas.map((a) => ({ cod: a.cod, id: a.cod === "outras" ? "outras" : AREAS[a.cod][0], nome: AREAS[a.cod]?.[5] ?? a.nome, sub: a.cod === "02" ? "advogados da prefeitura e ações na Justiça" : a.sub, n: a.n, ...emCem(a.n) })) };
+    const doc = { ibge: c.ibge, ano: c.ano, total: Math.round(soma(Object.values(c.f).map(([v]) => v))), ...(aviso ? { aviso } : {}), areas: h.areas.map((a) => ({ cod: a.cod, id: a.cod === "outras" ? "outras" : AREAS[a.cod][0], nome: AREAS[a.cod]?.[5] ?? a.nome, sub: a.cod === "02" ? "advogados da prefeitura e ações na Justiça" : a.sub, n: a.n, ...emCem(a.n) })) };
     const total = soma(doc.areas.map((a) => a.n));
     if (total !== 100) throw new Error(`${c.nome}: as áreas somam ${total}`);
     // As que a pilha junta em "Outras": os reais dela, repartidos.

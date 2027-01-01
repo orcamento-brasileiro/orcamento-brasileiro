@@ -6,12 +6,13 @@ import { abrirCartao } from "./telas.js";
 import { escapar as x } from "./texto.js";
 
 const LARGO = 390, ALTO = 430, MAIS_ALTO = 640, ESCALA = 1080 / LARGO;
-const FORA = ".so-leitor, .ir, .dica, .botao, .contorno, .perguntas, .tudo, .alto, .passe, .fora, details";
+const FORA = ".fora-da-imagem, .so-leitor, .ir, .dica, .botao, .contorno, .perguntas, .tudo, .alto, .passe, .fora, details";
 
 /** Uma cópia do quadro só com o que cabe na imagem: a pergunta, a resposta e as figuras, enquanto houver lugar. */
 function copiar(tela, folha) {
   const de = tela.querySelector(".quadro.vez") ?? tela.querySelector("main"), copia = de.cloneNode(true), ano = de.querySelector(".ano select")?.value;
   copia.querySelectorAll(FORA).forEach((e) => e.remove());
+  copia.querySelectorAll("[data-na-imagem]").forEach((e) => { e.textContent = e.dataset.naImagem; });   // "A sua sugestão" vira "A minha"
   copia.querySelectorAll(".vai").forEach((e) => e.classList.remove("vai"));
   copia.querySelectorAll("[id]").forEach((e) => { if (!e.closest("svg")) e.removeAttribute("id"); });   // o lápis é recortado por uma forma com id
   const assunto = tela.querySelector("main").dataset.assunto, titulo = copia.querySelector("h2");
@@ -154,7 +155,7 @@ export async function mandar(tela, c, botao) {
   botao.disabled = true;
   try {
     const endereco = document.documentElement.dataset.site, { quadro, texto } = await retrato(tela, c);   // o endereço é o do quadro que estava na tela no toque
-    await mandarFigura(quadro, `${texto}\n${c.lugar === "cidade" ? c.nome : c.assina}: ${endereco}`);
+    await mandarFigura(quadro, `${c.texto ?? texto}\n${c.lugar === "cidade" ? c.nome : c.assina}: ${endereco}`);
   } catch {
     abrirCartao("Não deu para fazer a imagem", "<p>Tente de novo. Se continuar, veja se o celular tem espaço livre.</p>", botao);
   } finally { botao.disabled = false; }

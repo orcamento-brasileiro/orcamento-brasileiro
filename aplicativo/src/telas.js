@@ -91,7 +91,7 @@ function animar(jeito, desenhar) {
   document.startViewTransition(desenhar).finished.finally(() => delete document.documentElement.dataset.jeito);
 }
 /** Desenha a tela {html, titulo, nome, site, ligar}. `nome` é como o botão de voltar a chama; `site`, o endereço dela no site, para enviar; `tituloDaFonte`, o da folha do "?"; `assina`, o que
- *  muda no pé da imagem de mandar, quando a tela não é de um lugar só. */
+ *  muda no que vai em "mandar": {assina: o pé da imagem, lugar, texto: a mensagem}. */
 export function pintar(t, mostrar) {
   animar("entra", () => {
     if (mostrar(t.html, t.titulo) === false) return;   // a pessoa já foi para outra tela

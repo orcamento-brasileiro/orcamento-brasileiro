@@ -67,6 +67,9 @@ export const guardarEscolhas = (e) => gravar("avisos", e);
 /** Os assuntos que a pessoa quer ver no Início (nenhum = os mais comuns). */
 export const gosta = () => ({ assuntos: [], ...ler("gosta") });
 export const guardarGosto = (g) => gravar("gosta", g);
+/** A divisão que a pessoa fez em "Sugerir o orçamento" (sugerir.js): {ibge, ano, mais: {área: R$ a mais ou a menos}, antes: o que vem primeiro na saúde}. Não sai do aparelho. */
+export const sugestao = () => ler("sugestao");
+export const guardarSugestao = (s) => gravar("sugestao", s);
 /** Quem preferiu começar pelo Brasil inteiro não vê a pergunta da cidade de novo. */
 export const pulou = () => ler("pulou") === true;
 export const pular = () => gravar("pulou", true);

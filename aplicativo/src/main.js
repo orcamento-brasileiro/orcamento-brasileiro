@@ -15,6 +15,7 @@ import { emUf, lugarDe, oBrasil } from "./lugar.js";
 import { mandar } from "./mandar.js";
 import * as mapas from "./mapas.js";
 import * as menu from "./menu.js";
+import * as sugerir from "./sugerir.js";
 import * as perguntas from "./perguntas.js";
 import { daVez, desviar, esquecerNomes, repor, semDados, semRepetir } from "./telas.js";
 import { deCidade, escapar as x, procurar, UFS } from "./texto.js";
@@ -196,7 +197,7 @@ async function navegar() {
   const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
   // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
   const quebrou = (e) => { semDados(lugar, mostrarSe, "Não deu para abrir esta página"); throw e; };
-  const doMenu = { menu, mapa: mapas }[nome];
+  const doMenu = { menu, mapa: mapas, sugerir }[nome];
   if (doMenu) return doMenu.abrir([nome, ...resto], c, mostrarSe).catch(quebrou);
   if (modulo && lugar) return modulo.abrir([nome, ...resto], lugar, mostrarSe, `${SITE}${lugar.caminho}/`, c).catch(quebrou);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.

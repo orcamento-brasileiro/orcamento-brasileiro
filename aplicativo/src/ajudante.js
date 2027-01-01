@@ -72,7 +72,7 @@ export async function abrir(_, c, mostrar) {
       ocupado = true;
       falas.push(f);
       campo.value = "";
-      nomes.hidden = true;
+      nomes.hidden = ouvindo.hidden = true;
       ver(true);
       try {
         const { cidades, modelo } = (await adiantado) ?? (await abrirTudo()), politicos = (await Promise.race([arquivo("busca", "brasil"), new Promise((r) => setTimeout(r, 1500, null))]))?.politicos ?? [];

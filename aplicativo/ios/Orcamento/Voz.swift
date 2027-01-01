@@ -24,10 +24,11 @@ final class Voz: NSObject {
 
     func pedir() async -> Bool {
         guard tem else { return false }
-        let fala = await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) } }
-        guard fala else { return false }
-        return await withCheckedContinuation { c in AVAudioSession.sharedInstance().requestRecordPermission { c.resume(returning: $0) } }
+        guard await Voz.fala() else { return false }
+        return await Voz.microfone()
     }
+    private nonisolated static func fala() async -> Bool { await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) } } }
+    private nonisolated static func microfone() async -> Bool { await withCheckedContinuation { c in AVAudioSession.sharedInstance().requestRecordPermission { c.resume(returning: $0) } } }
 
     /// `sozinha`: para quando a pessoa fica um tempo sem falar. Com o dedo no botão, só quando ela solta.
     func comecar(sozinha: Bool, palavras: [String] = []) -> Bool {
@@ -42,7 +43,7 @@ final class Voz: NSObject {
             try som.setActive(true, options: .notifyOthersOnDeactivation)
             let entrada = motor.inputNode, formato = entrada.outputFormat(forBus: 0)
             guard formato.sampleRate > 0, formato.channelCount > 0 else { return false }
-            entrada.installTap(onBus: 0, bufferSize: 1024, format: formato) { b, _ in p.append(b) }
+            Voz.ligar(entrada, formato, p)
             motor.prepare()
             try motor.start()
         } catch {
@@ -68,6 +69,11 @@ final class Voz: NSObject {
             }
         }
         return true
+    }
+
+    /// O som chega em outra linha de execução: por isso fica fora da principal.
+    private nonisolated static func ligar(_ entrada: AVAudioInputNode, _ formato: AVAudioFormat, _ p: SFSpeechAudioBufferRecognitionRequest) {
+        entrada.installTap(onBus: 0, bufferSize: 1024, format: formato) { b, _ in p.append(b) }
     }
 
     private func esperar(_ segundos: TimeInterval) {

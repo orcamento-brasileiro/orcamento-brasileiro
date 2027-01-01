@@ -1,6 +1,9 @@
 """A coleta do boletim: o título curto de cada compra, o que é obra e o que é repetido no portal."""
 import datetime as dt
+import json
+from types import SimpleNamespace
 
+import duckdb
 import pytest
 
 from orcamento_pipeline import contratos, novidades_lugares as n
@@ -155,6 +158,21 @@ def test_mes_fechado():
 ])
 def test_para_que(objetos, tipo, area, para):
     assert n.para_que(objetos, tipo, area, "", "") == para
+
+
+def test_pagamento_sem_numero_nao_ganha_o_objeto_de_outro_fundo_com_o_mesmo_nome(tmp_path, monkeypatch):
+    """Sem o número da emenda, o convênio do fundo de outro estado teria a mesma chave: o nome. Com o número, o objeto continua."""
+    duckdb.execute(f"""COPY (SELECT *, 2026 ano, 12 mes, 'Governo estadual' grupo, '' ibge, 'SE' uf, 'Bancada' tipo, 'FUNDO ESTADUAL DE SAUDE' favorecido, '11222333000181' codigo
+        FROM (VALUES ('Sem informação', 'Sem Informação', '', 900.0::DOUBLE), ('202511110001', 'BANCADA DE SERGIPE', 'Saúde', 500.0::DOUBLE)) v(emenda, autor, area, valor)) TO '{tmp_path}/p.parquet' (FORMAT parquet)""")
+    duckdb.execute(f"""COPY (SELECT emenda, '' codigo, 'FUNDO ESTADUAL DE SAUDE' beneficiario, objeto, '' situacao
+        FROM (VALUES ('Sem informação', 'Reforma do hospital de Vitória'), ('202511110001', 'Compra de ambulância')) v(emenda, objeto)) TO '{tmp_path}/t.parquet' (FORMAT parquet)""")
+    (tmp_path / n.RESUMO).write_text(json.dumps({"copias": {}, "pagamentos": f"{tmp_path}/p.parquet", "textos": f"{tmp_path}/t.parquet"}), encoding="utf-8")
+    con = duckdb.connect()
+    monkeypatch.setattr(n.duckdb, "connect", lambda: SimpleNamespace(execute=lambda sql, *a: None if "httpfs" in sql else con.execute(sql, *a)))   # sem internet
+    monkeypatch.setattr(n.aplicativo, "REFERENCIA", tmp_path)
+    monkeypatch.setattr(n.aplicativo, "autores", lambda: ({}, ""))
+    d = n.emendas({"uf-SE": {"nome": "Sergipe", "esfera": "est", "uf": "SE"}}, dt.date(2027, 1, 27))["uf-SE"]
+    assert (d["total"], [(x["valor"], x["para"]) for x in d["maiores"]]) == (1400, [(900, ""), (500, "Ambulância")])
 
 
 def test_teto_repetido_conta_uma_vez():

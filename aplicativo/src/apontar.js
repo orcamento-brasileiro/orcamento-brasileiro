@@ -71,6 +71,8 @@ const campoEBotao = (rotulo, campo) => `<form>${campo.replace(" ", ` id="escreva
 function ligarCampo(t, guardar) {
   const f = t.querySelector("form"), campo = f.querySelector("#escreva"), b = f.querySelector(".botao"), ver = () => b.setAttribute("aria-disabled", String(vazio(campo.value)));
   campo.oninput = ver;
+  // A rua já vem escrita, e falta o número: quem toca no campo começa a escrever no fim.
+  campo.addEventListener("focus", () => setTimeout(() => campo.setSelectionRange(campo.value.length, campo.value.length)), { once: true });
   f.onsubmit = (e) => { e.preventDefault(); if (vazio(campo.value)) return campo.focus(); campo.blur(); guardar(numaLinha(campo.value)); };
   ver();
 }

@@ -115,6 +115,7 @@ export function naFolha({ nome, titulo = nome, voltar, html, c, ponto, icone, on
     const vv = globalThis.visualViewport, teclado = () => {
       if (!main.isConnected) return vv.removeEventListener("resize", teclado), vv.removeEventListener("scroll", teclado);
       main.style.setProperty("--teclado", `${Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))}px`);
+      main.classList.toggle("com-teclado", innerHeight - vv.height > 120);
       encaixar();
     };
     if (vv && main.querySelector("input[type=text], textarea")) { vv.addEventListener("resize", teclado); vv.addEventListener("scroll", teclado); }

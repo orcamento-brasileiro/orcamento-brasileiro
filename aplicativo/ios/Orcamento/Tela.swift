@@ -44,6 +44,8 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         ajustes.userContentController.addUserScript(Planilhas.script)
         ajustes.userContentController.add(self, name: "telas")
         ajustes.userContentController.addUserScript(Tela.script)
+        // No iOS 26, a barra do teclado flutua por cima da página sem entrar na conta do espaço livre: a folha com campo deixa lugar para ela (src/estilo.css).
+        if #available(iOS 26, *) { ajustes.userContentController.addUserScript(WKUserScript(source: "document.documentElement.classList.add('barra-solta')", injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
         ponte.tela = self
         planilhas.tela = self
 

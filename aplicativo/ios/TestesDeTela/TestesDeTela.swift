@@ -237,6 +237,7 @@ final class TestesDeTela: XCTestCase {
         campo.tap()
         campo.typeText(", 210")
         foto("33-endereco-com-teclado")
+        XCTAssertTrue((campo.value as? String ?? "").hasSuffix(", 210"), "o que se escreve entra no fim da rua")
         let segue = pagina.buttons["Continuar"]
         XCTAssertTrue(segue.isHittable, "o teclado cobriu o botão")
         segue.tap()

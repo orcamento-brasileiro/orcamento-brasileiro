@@ -12,7 +12,7 @@ baixar as fontes de novo.
 | [folha-ministerios](folha-ministerios/) | De cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço? | `uv run analise-folha-ministerios` |
 | [juro-inflacao](juro-inflacao/) | O juro alto segura a inflação? | `uv run analise-juro-inflacao` |
 | [emendas-saude](emendas-saude/) | O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe? | `uv run analise-emendas-saude` (depois de `uv run fns`) |
-| [pec-ajuste-fiscal](pec-ajuste-fiscal/) | Novo pacote fiscal: de onde sai o corte, e o que pode dar errado? (preliminar) | `uv run analise-pec-ajuste-fiscal` |
+| [pec-ajuste-fiscal](pec-ajuste-fiscal/) | Pacote fiscal aprovado: o que entrou, o que saiu e quem fica com o dinheiro? | `uv run analise-pec-ajuste-fiscal` |
 | [imposto-topo](imposto-topo/) | O sistema de impostos favorece alguma classe social? | `uv run analise-imposto-topo` |
 | [trava-beneficios](trava-beneficios/) | Com déficit nas contas, o Congresso ainda pode dar benefício de imposto? | `uv run analise-trava-beneficios` |
 | [emendas-repasses](emendas-repasses/) | As emendas chegam às cidades pobres? E o dinheiro que o governo escolhe mandar? | `uv run analise-emendas-repasses` |

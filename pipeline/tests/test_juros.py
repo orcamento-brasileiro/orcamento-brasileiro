@@ -31,6 +31,18 @@ class Selic(unittest.TestCase):
         serie = serie_de([("2025-06-01", "2025-06-18", 14.75), ("2025-06-19", "2026-03-18", 15.0), ("2026-03-19", "2026-03-31", 14.75)])
         self.assertEqual(j.mudancas(serie), [(date(2025, 6, 18), 15.0), (date(2026, 3, 18), 14.75)])
 
+    def test_reunioes_desde_a_ultima_mudanca(self):
+        def reuniao(dia, vigora, taxa):
+            return {"DataReuniaoCopom": f"{dia}T03:00:00Z", "DataInicioVigencia": f"{vigora}T03:00:00Z" if vigora else None, "MetaSelic": taxa}
+        dados = json.dumps({"conteudo": [
+            reuniao("2027-01-27", "2027-01-28", 13.5), reuniao("2026-12-09", "2026-12-10", 13.75), reuniao("2026-11-04", "2026-11-05", 13.75),
+            reuniao("2026-09-16", "2026-09-17", 13.75), reuniao("2026-08-05", "2026-08-06", 14.0), reuniao("1996-06-26", None, None),
+        ]}).encode()
+        self.assertEqual(j.ler_reunioes(dados, "2026-09-16", date(2027, 1, 1)),
+                         [["2026-09-16", 13.75], ["2026-11-04", 13.75], ["2026-12-09", 13.75]])
+        with self.assertRaises(ValueError):
+            j.ler_reunioes(dados, "2027-02-01", date(2027, 3, 1))
+
     def test_recordes_acha_o_minimo_o_pico_e_desde_quando(self):
         serie = serie_de([
             ("2006-01-02", "2006-07-19", 15.25), ("2006-07-20", "2020-08-05", 10.0), ("2020-08-06", "2021-03-17", 2.0),

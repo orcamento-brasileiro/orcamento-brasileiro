@@ -57,7 +57,7 @@ function calcular(d: DocPrevisoes) {
   const abaixoPib = crescimento.filter((l) => l.veio < l.previsto).length;
   const acimaIpca = inflacao.filter((l) => l.veio > l.previsto).length;
 
-  // A conta do "e se": o que a arrecadação perde quando cada número vem 1 ponto abaixo do previsto.
+  // A conta do "e se": o que a arrecadação perde quando cada número vem 1 ponto abaixo do previsto (ou 1%, no dólar).
   const contencao = docRegra?.contencao.at(-1);
   const seguro = contencao ? { valor: segurado(contencao) / 1000, quando: contencao.data } : null;
   const opcoes = [
@@ -75,7 +75,7 @@ function calcular(d: DocPrevisoes) {
     },
     {
       nome: "Dólar", valor: s.cambio, rotulo: `Se o dólar ficar 1% mais barato que o previsto, a arrecadação de ${s.ano} fica`,
-      nota: "O dólar pesa pouco: mexe nos impostos de importação.",
+      nota: `É a conta para uma diferença de só 1%. Com o dólar 10% mais barato, seriam perto de R$ ${nf0.format(s.cambio * 10)} bilhões. Ele mexe nos impostos de importação.`,
     },
   ];
 
@@ -326,14 +326,17 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
             <div class="q-c">
               <div class="tx">
                 <p>Se o país cresce 1 ponto a menos, a arrecadação fica <strong>{biTexto(k.s.pib)}</strong> menor. O gasto obrigatório não diminui junto, então o governo tem de segurar o resto.</p>
-                <p>Todo ano o governo publica quanto a arrecadação muda quando cada previsão erra por 1 ponto. A conta ao lado é a que ele fez para {k.s.ano}.</p>
-                <p>O crescimento e a inflação são os que mais pesam. O dólar e o juro quase não mexem na arrecadação.</p>
+                <p>Todo ano o governo publica quanto a arrecadação muda quando cada previsão erra por 1 ponto, ou por 1% no caso do dólar. A conta ao lado é a que ele fez para {k.s.ano}.</p>
+                <p>
+                  Um ponto no crescimento ou na inflação pesa mais que 1% no dólar. Mas as duas medidas não são iguais: 1% é uma diferença pequena para o dólar.
+                  Se ele ficar 10% mais barato que o previsto, a arrecadação perde perto de R$ {nf0.format(k.s.cambio * 10)} bilhões{k.s.cambio * 10 > k.s.pib && <>, mais que com 1 ponto a menos de crescimento</>}. O juro quase não mexe na arrecadação.
+                </p>
                 <p>A inflação é um caso à parte: quando ela vem mais baixa, a arrecadação cai, mas os benefícios também são reajustados por menos. Os dois efeitos quase se anulam.</p>
                 {temObrigatorios && <p class="menor">O gasto com aposentadorias e benefícios não segue o crescimento. <a href="/gastos-obrigatorios">Quanto do orçamento já vem decidido →</a></p>}
               </div>
               <div class="gr">
                 <div class="fig" id="e-se-previsao">
-                  <span class="fig-t">E se vier 1 ponto abaixo do previsto...</span>
+                  <span class="fig-t">E se vier abaixo do previsto...</span>
                   <div class="opc" role="group" aria-label="Escolha o que veio abaixo do previsto">
                     {k.opcoes.map((o, i) => <button type="button" data-ese={i} aria-pressed={i === 0 ? "true" : "false"}>{o.nome}</button>)}
                   </div>

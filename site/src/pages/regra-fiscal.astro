@@ -14,6 +14,7 @@ import {
 } from "../lib/regra-fiscal";
 import { docContas } from "../lib/contas-federal";
 import { docDivida, mesExtenso, ultimoMes } from "../lib/divida-federal";
+import { PEC } from "../lib/analise-pec";
 
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 const POR_EXTENSO = ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
@@ -37,6 +38,25 @@ function sobraQueSeguraADivida() {
   const cresce = pib / pibAntes - 1;
   const valor = dpf * 1000 * ((1 + custo / 100) / (1 + cresce) - 1);
   return { valor: Math.round(valor / 1e4) * 1e4, mes: d.meses[i], custo, cresce, peso: dpf / pib, bruta: d.dbgg_pib[i] };
+}
+
+/** O máximo menor para quando a dívida sobe: no primeiro ano em que pode valer, a dívida tinha subido? A emenda
+ * olha o ano anterior ao da elaboração do projeto (para 2027, feito em 2026: o fim de 2025 contra o de 2024). */
+function freioDaDivida(r: DocRegraFiscal) {
+  const f = r.regra.freio;
+  if (!f) return null;
+  const d = docDivida;
+  const fimDe = (ano: number) => { const i = d?.meses.indexOf(`${ano}-12`) ?? -1; return i < 0 ? null : d!.dbgg_pib[i]; };
+  const antes = fimDe(f.desde - 3), depois = fimDe(f.desde - 2);
+  const i = d ? ultimoMes(d) : -1;
+  const agora = d && i >= 0 && d.meses[i].startsWith(String(f.desde - 1)) ? d.dbgg_pib[i] : null;
+  const noAno = r.anos.find((a) => a.ano === f.desde) ?? null;
+  return {
+    ...f, subiu: antes !== null && depois !== null && depois > antes ? { antes, depois } : null,
+    agora: agora !== null ? { valor: agora, mes: d!.meses[i] } : null,
+    // o projeto de orçamento é de antes da emenda: ainda usa o máximo de antes
+    projetoAntigo: noAno?.situacao === "projeto" && noAno.crescimento > f.teto,
+  };
 }
 
 function calcular(r: DocRegraFiscal) {
@@ -106,7 +126,7 @@ function calcular(r: DocRegraFiscal) {
   return {
     exemplos, maxExemplo, contaPorAno, noTeto, pelaConta,
     doc: r, comResultado, fechados, atual, projeto, ultima, regua, zero: pos(0), maxSegurado, maxDesconto, maxFora, descontosAtual, foraAtual,
-    maiorDesconto, antes, livre, divida: sobraQueSeguraADivida(),
+    maiorDesconto, antes, livre, divida: sobraQueSeguraADivida(), freio: freioDaDivida(r),
     proj: { anos: anosProj, max: maxProj, picoAtual: pico(pj.atual.anos), picoAnterior: pico(pj.anterior.anos) },
     abaixo: abaixoDoMinimo(atual), todosCumpriram: fechados.every(cumpriu),
   };
@@ -153,7 +173,7 @@ const descricao = r && k
           <h2>A regra em três números</h2>
           <div class="tres-itens">
             <div><strong class="num">{r.regra.parcela}%</strong><span>do quanto a arrecadação cresceu acima da inflação: é a primeira conta de quanto o gasto pode crescer.</span></div>
-            <div><strong class="num">{porcento(r.regra.teto)}</strong><span>é o máximo que o gasto pode crescer acima da inflação num ano.{k.atual.crescimento === r.regra.teto && <> Foi o que valeu em {k.atual.ano}.</>}</span></div>
+            <div><strong class="num">{porcento(r.regra.teto)}</strong><span>é o máximo que o gasto pode crescer acima da inflação num ano.{k.atual.crescimento === r.regra.teto && <> Foi o que valeu em {k.atual.ano}.</>}{k.freio && <> Uma mudança de {mesDe(k.freio.data)} baixa esse máximo para <b>{porcento(k.freio.teto)}</b> quando a dívida sobe.</>}</span></div>
             <div><strong class="num">{k.atual.meta === 0 ? "zero" : curto(k.atual.meta)}</strong><span>é quanto tem de {k.atual.meta >= 0 ? "sobrar" : "faltar, no máximo,"} nas contas em {k.atual.ano}, antes dos juros. A lei aceita até {k.atual.faixa[0] === 0 ? "zero" : sobraOuFalta(k.atual.faixa[0], curto)}.</span></div>
           </div>
           <p>
@@ -209,7 +229,7 @@ const descricao = r && k
             </div>
             <div class="q-c">
               <div class="tx">
-                <p><strong>{r.regra.parcela}% do quanto a arrecadação cresceu</strong> acima da inflação. E nunca menos de {porcento(r.regra.piso)} nem mais de {porcento(r.regra.teto)} ao ano.</p>
+                <p><strong>{r.regra.parcela}% do quanto a arrecadação cresceu</strong> acima da inflação. E nunca menos de {porcento(r.regra.piso)} nem mais de {porcento(r.regra.teto)} ao ano{k.freio && <>, ou <strong>{porcento(k.freio.teto)} quando a dívida sobe</strong></>}.</p>
                 <p>A conta tem duas etapas.</p>
                 <p><strong>Primeiro</strong>, pega-se {r.regra.parcela}% do quanto a arrecadação cresceu acima da inflação. Se ela cresceu {porcento(k.exemplos[0].receita, 0)}, o gasto poderia crescer {porcento(k.exemplos[0].conta)}.</p>
                 <p><strong>Depois</strong>, o resultado tem de ficar entre {porcento(r.regra.piso)} e {porcento(r.regra.teto)}. Se a conta der mais, vale {porcento(r.regra.teto)}: é o teto. Se der menos, vale {porcento(r.regra.piso)}: é o piso, que garante algum crescimento mesmo quando a arrecadação cai.</p>
@@ -220,6 +240,19 @@ const descricao = r && k
                   </p>
                 ) : (
                   <p>Na prática, o crescimento foi de {lista.format(k.contaPorAno.map((a) => `${porcento(a.vale)} em ${a.rotulo}`))}.</p>
+                )}
+                {k.freio && (
+                  <>
+                    <p>
+                      <strong>O máximo menor é de {mesDe(k.freio.data)}.</strong> A <a href={k.freio.url}>{k.freio.emenda.split(",")[0]}</a> diz que, se a <Termo id="dbgg">dívida bruta</Termo> subiu em relação ao tamanho da economia, o gasto só pode crescer {porcento(k.freio.teto)} acima da inflação.
+                    </p>
+                    {k.freio.subiu && (
+                      <p>
+                        Para {k.freio.desde}, ele já vale. Os dados mostram que a dívida subiu: foi de {porcento(k.freio.subiu.antes)} do PIB no fim de {k.freio.desde - 3} para {porcento(k.freio.subiu.depois)} no fim de {k.freio.desde - 2}{k.freio.agora && <>, e estava em {porcento(k.freio.agora.valor)} em {mesExtenso(k.freio.agora.mes)}</>}.
+                        {k.freio.projetoAntigo && <> Pela nossa conta, o limite de {k.freio.desde} fica {PEC.limite.corte} menor que no projeto do governo. <a href="/analises/pec-ajuste-fiscal">Veja a análise →</a></>}
+                      </p>
+                    )}
+                  </>
                 )}
                 <p class="menor">A ideia é o gasto crescer mais devagar que a arrecadação: a diferença fica para melhorar as contas. Se o governo descumprir a meta de um ano, a parcela cai de {r.regra.parcela}% para {r.regra.parcela_sem_meta}% no cálculo seguinte.</p>
               </div>
@@ -253,6 +286,11 @@ const descricao = r && k
                     </tbody>
                   </table>
                 </div>
+                {k.freio?.projetoAntigo && (
+                  <p class="menor">
+                    O projeto de {k.freio.desde} é de antes da mudança.{k.freio.orcamento && <> O orçamento que o <a href={k.freio.orcamento.url}>Congresso aprovou em {mesDe(k.freio.orcamento.data)}</a> também foi feito com {porcento(k.freio.orcamento.crescimento)} e ainda espera a sanção. O <a href={k.freio.orcamento.relatorio}>relatório do orçamento</a> diz que o que passar de {porcento(k.freio.teto)} terá de ser bloqueado durante o ano.</>}
+                  </p>
+                )}
                 {k.contaPorAno.some((a) => a.receita === null) && (
                   <p class="menor">Onde há um traço, os documentos do governo dizem só o crescimento que valeu, sem o da arrecadação.</p>
                 )}
@@ -491,7 +529,7 @@ const descricao = r && k
                 <p>No cálculo seguinte, o gasto pode crescer menos: <strong>{r.regra.parcela_sem_meta}%</strong> do quanto a arrecadação cresceu, em vez de {r.regra.parcela}%.</p>
                 <p>A punição está na própria regra: quem descumpre a meta ganha um limite de gasto mais apertado depois.</p>
                 {k.todosCumpriram && <p>Até agora isso não aconteceu. Em {lista.format(k.fechados.map((a) => String(a.ano)))}, o resultado ficou dentro da tolerância, e o cálculo seguiu com {r.regra.parcela}%.</p>}
-                <p class="menor">O piso de {porcento(r.regra.piso)} e o teto de {porcento(r.regra.teto)} continuam valendo.</p>
+                <p class="menor">O piso de {porcento(r.regra.piso)} e o teto de {porcento(r.regra.teto)}{k.freio && <>, ou de {porcento(k.freio.teto)} quando a dívida sobe,</>} continuam valendo.</p>
               </div>
               <div class="gr">
                 <div class="comp" aria-label="Parcela do crescimento da arrecadação que o gasto pode acompanhar">
@@ -626,7 +664,7 @@ const descricao = r && k
           <div class="cols">
             <div>
               <h3>O que ela faz</h3>
-              <p>Põe um teto no crescimento do gasto: {porcento(r.regra.teto)} acima da inflação por ano, no máximo. E obriga o governo a dizer, a cada dois meses, se vai cumprir a meta, e a segurar gasto quando não vai.</p>
+              <p>Põe um teto no crescimento do gasto: no máximo {porcento(r.regra.teto)} acima da inflação por ano{k.freio && <>, ou {porcento(k.freio.teto)} quando a dívida sobe</>}. E obriga o governo a dizer, a cada dois meses, se vai cumprir a meta, e a segurar gasto quando não vai.</p>
             </div>
             <div>
               <h3>O que ela não faz</h3>
@@ -644,6 +682,7 @@ const descricao = r && k
           <h2>De onde vêm os números</h2>
           <ul>
             <li>As leis: o arcabouço fiscal (<a href={r.regra.url}>{r.regra.lei}</a>), a <a href="https://www.planalto.gov.br/ccivil_03/projetos/ato_2023_2026/2023/plp/Exm/Exm-52-2023-MF_MPO.htm">exposição de motivos</a> que acompanhou o projeto e as leis de diretrizes orçamentárias de cada ano, com a meta.</li>
+            {k.freio && <li>O máximo menor para quando a dívida sobe: <a href={k.freio.url}>{k.freio.emenda}</a>, artigo 2º. Quanto ele tira do limite de {k.freio.desde} é conta nossa, na <a href="/analises/pec-ajuste-fiscal">análise do pacote fiscal</a>.</li>}
             <li>Ministério do Planejamento e Tesouro Nacional, <a href={r.relatorio.url}>{r.relatorio.titulo}</a>, de {diaDe(r.relatorio.data)}, e os anteriores: o limite, a previsão do ano, os descontos e o gasto segurado.</li>
             <li>Tesouro Nacional, <a href={r.fontes.metas}>Relatório de Avaliação do Cumprimento das Metas Fiscais</a>: os descontos dos anos fechados.</li>
             <li>Banco Central: o resultado das contas de cada ano (série 4639). O gasto obrigatório e livre vem do Resultado do Tesouro Nacional, como na página <a href="/contas">As contas fecham?</a></li>

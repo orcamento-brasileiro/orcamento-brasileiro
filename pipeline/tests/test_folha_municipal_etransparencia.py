@@ -8,6 +8,8 @@ from __future__ import annotations
 import html
 import json
 import unittest
+from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import etransparencia
@@ -35,6 +37,14 @@ FOLHA = {
 MESES = {2026: list(range(1, 12)), 2025: list(range(1, 13))}
 
 
+def _hoje(ano, mes, dia):
+    class Hoje(date):
+        @classmethod
+        def today(cls):
+            return cls(ano, mes, dia)
+    return mock.patch.object(etransparencia, "date", Hoje)
+
+
 def _parm(info, alias):
     return next(p for p in info["Parms"] if p["aliasFilter"] == alias)["values"]
 
@@ -44,7 +54,7 @@ def _filtro_html(ano):
         kind = "MULTI" if multi else "COMBO"
         o = "".join(f'<option value="{v}">{t}</option>' for v, t in ops)
         return f'<select id="FILTER{kind}_F1_{alias}">{o}</select>'
-    return (sel("exe", [("2025", "2025"), ("2026", "2026")]) + sel("mes", [(str(m), str(m)) for m in MESES[ano]])
+    return (sel("exe", [("2025", "2025"), ("2026", "2026")]) + sel("mes", [(str(m), str(m)) for m in MESES.get(ano, [])])
             + sel("car", CARGOS, True) + '<select id="FILTERMULTI_F1_car_to"><option value="ALL">Todos</option></select>'
             + sel("tpr", [("ALL", "(Todos)"), ("A", "Ativo"), ("I", "Inativo")]))
 
@@ -88,6 +98,11 @@ class SessaoFalsa:
 
 
 class TestEtransparencia(unittest.TestCase):
+    def setUp(self):
+        p = _hoje(2026, 12, 5)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_base_do_link(self):
         self.assertEqual(etransparencia.base_do_link(LINK),
                          "https://leideacesso.etransparencia.com.br/cajuru.camara.sp/")
@@ -121,6 +136,14 @@ class TestEtransparencia(unittest.TestCase):
         self.assertEqual(artur.ibge, 3509403)
         # nenhum pedido manda CPF nem guarda: a grade não tem a coluna
         self.assertNotIn("cpf", json.dumps([f for _, f in s.pedidos if f]).lower())
+
+    def test_em_janeiro_o_ano_novo_ainda_nao_esta_na_lista(self):
+        # a lista de anos não depende do ano pedido; os meses de 2027 vêm vazios e a coleta segue em 2026
+        s = SessaoFalsa()
+        with _hoje(2027, 1, 10):
+            linhas, resumo = etransparencia.coletar(ORGAO, 3, etransparencia.Portal(LINK, s))
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-10", 3))
+        self.assertEqual({l.competencia for l in linhas}, {"2026-10", "2026-09", "2025-12"})
 
     def test_sem_codigo_do_orgao(self):
         with self.assertRaises(SemConsulta):

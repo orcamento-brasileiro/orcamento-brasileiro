@@ -1,15 +1,17 @@
 # Pacote fiscal aprovado: o que entrou, o que saiu e quem fica com o dinheiro?
 
-**Atualizada em 11/12/2026 com o texto aprovado.** Página: https://orcamento.com.br/analises/pec-ajuste-fiscal
+**Atualizada em 11/12/2026 com o texto aprovado; conferida em 01/01/2027 com o texto promulgado.** Página: https://orcamento.com.br/analises/pec-ajuste-fiscal
 
 Em 07/12/2026 o governo anunciou uma PEC (limite de 1,8% para o gasto quando a dívida sobe, com cortes em emendas,
 custeio, fundos, INSS e BPC, precatórios e FUNDEB) e um projeto de lei de receitas. A primeira versão desta análise
 (08/12) conferia o anúncio, porque os textos não estavam publicados. Em 10 e 11/12 o Congresso aprovou os dois:
 
-- **PEC 26/2026:** Senado 68 a 7 e 66 a 8 (10/12); Câmara 356 a 116 e 362 a 121 (10 e 11/12). Vai à promulgação.
-- **PL 6.155/2026 (impostos):** enviado à sanção em 11/12.
+- **PEC 26/2026:** Senado 68 a 7 e 66 a 8 (10/12); Câmara 356 a 116 e 362 a 121 (10 e 11/12). Promulgada em 11/12:
+  [Emenda Constitucional 143](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc143.htm).
+- **PL 6.155/2026 (impostos):** sancionado sem veto em 15/12:
+  [Lei 15.588](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15588.htm).
 
-A redação final da Câmara ainda não estava publicada. O texto usado é o que o Senado enviou à Câmara
+Em 11/12 a redação final da Câmara ainda não estava publicada. O texto usado foi o que o Senado enviou à Câmara
 ([Ofício 1.840/2026](https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3214544)), menos os três
 trechos que a Câmara tirou, conforme a [tramitação](https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2664325):
 
@@ -18,6 +20,15 @@ trechos que a Câmara tirou, conforme a [tramitação](https://www.camara.leg.br
 | DTQ 14 (União, PP, PSD, Republicanos, MDB, PSDB-Cidadania e Podemos) | O teto das doações de empresas (30% do fundo eleitoral de 2026) e a regra que só as permitia com o freio ligado (art. 17, § 10) | 212 a 174 |
 | DTQ 10 (PSB) | O art. 5º: até 2030, repasses de FPE, FPM e complementação do Fundeb limitados ao orçamento | 10 a 446 |
 | DTQ 23 (PT), 2º turno | O inciso VIII do § 5º-E do art. 100 (precatórios) | 14 a 418 |
+
+**Conferência com o texto promulgado (01/01/2027).** Comparamos os dois textos palavra por palavra. Fora os três trechos
+acima, só mudaram a redação e a numeração (por exemplo, o § 17 do art. 37 virou § 19, e, sem o antigo
+art. 5º, os artigos seguintes da emenda têm um número a menos). Nenhuma regra usada nas contas mudou.
+
+**O orçamento de 2027 ainda é projeto.** O Congresso aprovou o PLN 24/2026 em 17/12 e o mandou à sanção em 22/12; em
+01/01/2027 a sanção não tinha saído ([tramitação](https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027)).
+As contas continuam com o projeto. O orçamento aprovado também usa 2,5% de crescimento real (limite de R$ 2.566,2 bi, fora
+R$ 14,6 bi condicionados à inflação do fim do ano), e o relatório geral, item 1.3, manda bloquear em 2027 o que passar de 1,8%.
 
 Todos os números da página saem de `uv run analise-pec-ajuste-fiscal` e estão em [resultados.json](resultados.json).
 A página não refaz conta nenhuma.
@@ -56,7 +67,7 @@ Roda em menos de um segundo e não usa a rede. Lê:
 
 ## As contas
 
-- **Limite com 1,8%**: limite de 2027 do projeto × 1,018 / 1,025. O projeto já usa o máximo de hoje (2,5%).
+- **Limite com 1,8%**: limite de 2027 do projeto × 1,018 / 1,025. O projeto é de antes da emenda e usa o máximo que valia (2,5%).
 - **Gasto livre**: despesas discricionárias do Executivo (R$ 222,1 bi) + emendas obrigatórias (R$ 44,8 bi). O
   Informativo diz que as discricionárias são 8,3% do gasto primário.
 - **Emendas**: individuais (R$ 28,5 bi) + de bancada (R$ 16,3 bi) + o teto das de comissão (R$ 12,7 bi) = R$ 57,5 bi.
@@ -74,24 +85,25 @@ Roda em menos de um segundo e não usa a rede. Lê:
   Poderes e órgãos passam, somando R$ 2,23 bilhões, antes de descontar a reposição e o que lei anterior mandava pagar.
 - **Benefícios de imposto** (art. 166, § 21, III): a conta está na análise
   [trava-beneficios](../trava-beneficios/) (R$ 59,2 bilhões, pela nossa lista dos benefícios da Constituição).
-- **Custeio administrativo**: não é linha do orçamento, e a lei de diretrizes de 2026 não o define. O número oficial
-  mais perto é o do boletim do Ministério do Planejamento: R$ 60,7 bilhões liquidados em 2025 pelo Executivo, contando
-  saúde e educação. Por isso não há conta.
+- **Custeio administrativo**: não é linha do orçamento. A lei de diretrizes de 2027 (Lei 15.623, de 31/12/2026, art. 74)
+  diz que é a manutenção da estrutura administrativa e as atividades de apoio, e cada Poder diz, por ato próprio, o que entra.
+  O número oficial mais perto é o do boletim do Ministério do Planejamento: R$ 60,7 bilhões liquidados em 2025 pelo
+  Executivo, contando saúde e educação. Por isso não há conta.
 
 ## O que não dá para dizer
 
 - **Quanto rende cada corte.** Custeio, benefícios de imposto, pessoal, INSS e BPC, Justiça e precatórios: o governo
   não publicou a conta.
-- **O que é "custeio administrativo".** Fica para a lei de diretrizes orçamentárias.
+- **O que entra no "custeio administrativo".** A lei de diretrizes deixa a lista para um ato de cada Poder.
 - **Como vão ser as doações de empresas.** O texto diz "nos termos da lei".
 - **Os números de saúde e educação de 2025** vêm do RREO em Foco e do relatório do Ministério da Saúde, porque os
   anexos 8 e 12 do RREO da União não estão na API do SICONFI.
 
 ## O que conferir daqui para a frente
 
-1. O texto promulgado é igual ao usado aqui (texto do Senado menos os três destaques)?
-2. O que o presidente vetou no PL 6.155/2026?
-3. O orçamento de 2027 traz o demonstrativo da redução de despesa (art. 2º)? Quanto vem de cada corte?
+1. O orçamento de 2027 é sancionado com quais números? Aí, refazer as contas (limite, emendas, saúde, pessoal).
+2. O que cada Poder põe na lista do custeio administrativo?
+3. O governo publica o demonstrativo da redução de despesa de 2027 (art. 2º da emenda)? Quanto vem de cada corte?
 4. O relatório bimestral (a partir de março) mostra a redução acontecendo?
 5. A lei das doações de empresas põe algum limite?
 6. As metas do programa de revisão de benefícios (art. 164-C) aparecem no orçamento, e em reais?

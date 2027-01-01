@@ -14,8 +14,8 @@ Duas fontes:
     · "previdencia": o Boletim Estatístico da Previdência Social (mensal). Total e série de dezembro: tabela 13
       (evolução dos benefícios emitidos por clientela). Faixas de valor em pisos, o valor de cada faixa e os
       benefícios rurais: tabelas 16 e 17. "mais_de_tres" é a soma das faixas acima de três pisos.
-    · "minimo": o salário mínimo de cada ano (decretos), o valor previsto no projeto de orçamento e o custo de
-      cada real de aumento (Anexo de Riscos Fiscais do projeto de lei de diretrizes orçamentárias, tabela
+    · "minimo": o salário mínimo de cada ano (decretos), o valor previsto no projeto de orçamento (a página só o usa
+      enquanto o decreto daquele ano não sai) e o custo de cada real de aumento (Anexo de Riscos Fiscais do projeto de lei de diretrizes orçamentárias, tabela
       "Efeito do INPC e do Salário-Mínimo", em R$ milhões).
     · "regras": as leis citadas na página.
 
@@ -159,6 +159,11 @@ def conferir(doc: dict) -> list[str]:
         erros.append("previdência: os benefícios de um piso por tipo passam do total da faixa")
     if p["serie"][-1][:2] != [p["mes"], p["beneficios"]]:
         erros.append("previdência: o último ponto da série não é o mês do boletim")
+    anos_minimo = [ano for ano, _ in doc["minimo"]["valores"]]
+    if anos_minimo != sorted(set(anos_minimo)):
+        erros.append("salário mínimo: os anos não estão em ordem ou se repetem")
+    if int(p["mes"][:4]) not in anos_minimo:
+        erros.append(f"salário mínimo: falta o valor de {p['mes'][:4]}, o ano do boletim da Previdência")
     cr = doc["minimo"]["custo_por_real"]
     partes = cr["inss"] + cr["bpc"] + cr["rmv"] + cr["abono"] + cr["seguro"]
     if abs(partes - cr["despesa"]) > 0.2:
@@ -174,12 +179,14 @@ def montar(rtn: dict, manual: dict, origem: dict) -> dict:
 def resumo(doc: dict) -> str:
     ano = doc["anos"][-1]
     p, m = doc["previdencia"], doc["minimo"]
+    previsto = m.get("previsto")
+    falta_decreto = previsto and previsto["ano"] > m["valores"][-1][0]
     return (f"{ano}: gasto de R$ {doc['bi']['total'][-1]} bi; obrigatório R$ {obrigatorio(doc)} bi "
             f"({100 - de_cada_cem(doc, 'escolha'):.1f} de cada R$ 100); INSS R$ {doc['bi']['inss'][-1]} bi "
             f"({de_cada_cem(doc, 'inss')}); o governo escolhe R$ {doc['bi']['escolha'][-1]} bi ({de_cada_cem(doc, 'escolha')})\n"
             f"  {p['mes']}: {p['beneficios'] / 1e6:.1f} milhões de benefícios, {100 * p['faixas']['um'] / p['beneficios']:.1f}% de um salário mínimo\n"
-            f"  salário mínimo: R$ {m['valores'][-1][1]} em {m['valores'][-1][0]}, R$ {m['previsto']['valor']} previsto para "
-            f"{m['previsto']['ano']}; cada real custa R$ {m['custo_por_real']['despesa']} milhões")
+            f"  salário mínimo: R$ {m['valores'][-1][1]} em {m['valores'][-1][0]}"
+            f"{f', R$ {previsto['valor']} previsto para {previsto['ano']}' if falta_decreto else ''}; cada real custa R$ {m['custo_por_real']['despesa']} milhões")
 
 
 def copiar_referencia() -> None:

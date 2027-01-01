@@ -29,6 +29,15 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
           <p>{analise.resposta}</p>
         </div>
 
+        <div class="aviso">
+          <p class="rotulo">Corrigida em {d.atualizado}</p>
+          <p>
+            A primeira versão, de {dataPorExtenso(analise.data)}, contava só as {d.leisNTexto} leis da lista do governo, que vai
+            até {d.leisAte}. Agora procuramos nas {d.lidas.total} leis federais do ano e achamos mais {d.contagem.nossas}. Dois dos três
+            projetos que estavam no Congresso também viraram lei.
+          </p>
+        </div>
+
         <p class="texto abre">
           Benefício de imposto é quando uma lei deixa uma empresa, um setor ou uma pessoa pagar menos do que os outros. Se
           uma empresa pagaria R$ 100 de imposto e uma lei nova a deixa pagar R$ 80, são R$ 20 que o governo deixa de receber.
@@ -49,15 +58,15 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
             <p class="rotulo">Os órgãos dizem</p>
             <p>
               As consultorias de orçamento da Câmara e do Senado dizem que a trava se aplica ao orçamento de 2027. A lista
-              oficial de benefícios novos de 2026 traz {d.leisNTexto} leis e não fala da trava.
+              oficial de benefícios novos de 2026 vai até abril, traz {d.leisNTexto} leis e não fala da trava.
             </p>
             <a href={d.consultorias.url}>Informativo do orçamento de 2027</a>
           </div>
           <div class="voz-curta dados">
             <p class="rotulo">Os dados mostram</p>
             <p>
-              O Banco Central apurou déficit de {d.deficit2025} em 2025 e divulgou em {d.bc.quando}. As {d.leisNTexto} leis de
-              2026 saíram depois disso. E {d.projetosN} projetos de benefício já passaram pela Câmara.
+              O Banco Central apurou déficit de {d.deficit2025} em 2025 e divulgou em {d.bc.quando}. Depois disso, ainda em
+              2026, {d.contagem.total} leis deram, aumentaram ou esticaram benefício de imposto.
             </p>
             <a href="#refaca">Como refazer as contas</a>
           </div>
@@ -72,17 +81,17 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
             </dl>
           </div>
           <div class="cartao">
-            <h2>Quantas leis com benefício novo saíram em 2026?</h2>
+            <h2>Quantas leis de 2026 deram, aumentaram ou esticaram benefício?</h2>
             <dl>
-              <dt class="num">{d.leisN}</dt>
-              <dd>até {d.leisAte}, pela lista do governo: <strong>{d.leisTotal}</strong> a menos de imposto</dd>
+              <dt class="num">{d.contagem.total}</dt>
+              <dd>depois do déficit divulgado: <strong>{d.contagem.governo}</strong> na lista do governo, até abril, e <strong>{d.contagem.nossas}</strong> que nós achamos</dd>
             </dl>
           </div>
           <div class="cartao">
-            <h2>Quantos projetos de benefício já passaram pela Câmara?</h2>
+            <h2>Quantas dessas leis falam da trava?</h2>
             <dl>
-              <dt class="num">{d.projetosN}</dt>
-              <dd><strong>{d.projetosTotal}</strong> em 2027 nos que têm estimativa; um não tem</dd>
+              <dt class="num">{d.falam.length}</dt>
+              <dd>as <strong>{d.falamTexto}</strong> dizem que a trava não vale para elas</dd>
             </dl>
           </div>
           <div class="cartao">
@@ -149,6 +158,12 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
             Nas duas leituras, a trava está ligada em 2027. O governo prevê déficit de {d.previsao2026} em 2026, então ela não
             deve desligar antes de 2028.
           </p>
+          <p class="texto">
+            <strong>As leis do orçamento ajudam a saber?</strong> Só para 2027. A <a href={d.diretrizes.de2027.url}>lei de
+            diretrizes de 2027</a> já trata a trava como ligada: por causa dela, limita quanto o gasto com servidores pode crescer
+            no ano. A <a href={d.diretrizes.de2026.url}>de 2026</a> não fala da trava. Mas ela é de {d.diretrizes.de2026.quando},
+            antes de o Banco Central divulgar o déficit.
+          </p>
         </section>
 
         <section class="parte">
@@ -156,7 +171,7 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
           <p class="texto">
             <strong>O governo lista quais benefícios novos criou?</strong> Sim. Todo ano o projeto de lei de diretrizes do
             orçamento traz essa lista. A de 2026 vai até {d.leisAte} e tem {d.leisNTexto} leis, as duas promulgadas depois que o
-            Banco Central divulgou o déficit de 2025.
+            Banco Central divulgou o déficit de 2025. Juntas, são {d.leisTotal} a menos de imposto, somando todos os anos.
           </p>
           <div class="rolar">
             <table class="esq">
@@ -179,55 +194,93 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
             o PIS e a Cofins cheios seriam R$ {d.reiq.cheio}. Com o regime especial do setor, eram R$ {d.reiq.antes}. Com a
             Lei Complementar 228, ficaram R$ {d.reiq.depois}, de março a dezembro de 2026.
           </p>
-          <p class="texto">
-            <strong>As leis falam da trava?</strong> Não. A Lei Complementar 228 diz que não se aplicam a ela duas outras
-            regras, uma da Lei de Responsabilidade Fiscal e duas da lei de diretrizes de 2026. Do art. 6º-A, nenhuma das duas
-            leis fala.
-          </p>
-          <p class="texto">
-            <strong>Nossa leitura</strong> (não é fato): pela leitura 1, as duas leis saíram com a trava ligada. Pela leitura 2,
-            não. Uma lei complementar, como a 228, pode mudar outra lei complementar; a dúvida é se ela pode fazer isso sem dizer.
-            Isso quem decide é a Justiça, se alguém levar o caso.
-          </p>
           <p class="nota">{d.decretos}</p>
-        </section>
-
-        <section class="parte">
-          <h2>Os projetos que vêm aí</h2>
           <p class="texto">
-            Três projetos que dão, aumentam ou esticam benefício de imposto já passaram pela Câmara; um deles também pelo
-            Senado. Se virarem lei em 2027, pegam a trava nas duas leituras. Se virarem lei ainda em 2026, só na leitura 1.
+            <strong>E o resto do ano?</strong> A próxima lista oficial só sai com o projeto de diretrizes de 2028. Por
+            isso fizemos a nossa: procuramos palavras de imposto no texto das {d.lidas.total} leis federais de 2026 e lemos as que
+            tinham. Achamos mais {d.contagem.nossas}. <strong>É leitura nossa</strong>, não lista oficial.
           </p>
           <div class="rolar">
-            <table class="esq">
+            <table class="esq nossas">
               <thead>
-                <tr><th scope="col">Projeto</th><th scope="col">O que faz</th><th scope="col">Imposto a menos em 2027</th></tr>
+                <tr><th scope="col">Lei</th><th scope="col">O que faz</th><th scope="col">Fala da trava?</th></tr>
               </thead>
               <tbody>
-                {d.projetos.map((x) => (
+                {d.nossas.map((l) => (
                   <tr>
-                    <th scope="row"><a href={x.pr}>{x.nome}</a><small>{x.situacao}</small></th>
-                    <td>{x.o_que[0].toUpperCase() + x.o_que.slice(1)}.<small class="bloco">Quem estima: {x.quem_diz}.</small></td>
-                    <td class:list={["forte", x.renuncia_2027 === null && "meio"]}>{x.valor}</td>
+                    <th scope="row"><a href={l.url}>{l.norma}</a><small>{l.quando}</small></th>
+                    <td>
+                      {l.o_que}.
+                      {l.data_nota && <small class="bloco">{l.data_nota}</small>}
+                      {l.valor && <small class="bloco">Imposto a menos em 2027: {l.valor}. Quem estima, para o projeto: {l.quem_diz}.</small>}
+                    </td>
+                    <td class:list={[l.cita_6a ? "forte" : "meio"]}>{l.cita_6a ? "Sim: diz que não vale para ela" : "Não"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section class="parte">
+          <h2>As leis que dizem que a trava não vale para elas</h2>
+          <blockquote class="lei">
+            "{d.falam[1].texto}"
+            <cite><a href={d.falam[1].url}>{d.falam[1].norma}, art. 3º</a></cite>
+          </blockquote>
           <p class="texto">
-            Nenhum dos três pareceres trata do art. 6º-A. E há um projeto que vai no sentido contrário: o {d.aoContrario.nome}{" "}
-            {d.aoContrario.o_que}. O governo diz que ele tira {d.aoContrario.valor} de benefícios em 2027. Esse a trava não pega.
+            <strong>Quais são?</strong> As leis complementares 240 e 243, as duas de dezembro. Nenhuma das outras{" "}
+            {d.contagem.total - d.falam.length} fala da trava.
+          </p>
+          <p class="texto">
+            <strong>O que o governo diz?</strong> Na Lei Complementar 240, o presidente em exercício vetou o benefício e, junto, a
+            frase sobre a trava. A <a href={d.falam[0].veto}>explicação do veto</a> diz que o benefício não cumpria outras regras do
+            orçamento; não fala da trava. O Congresso derrubou o veto, e os dois trechos foram promulgados em {d.falam[0].quando}.
+            Dois dias depois, o presidente sancionou a Lei Complementar 243, com uma frase parecida, sem veto.
+          </p>
+          <p class="texto">
+            <strong>Nossa leitura</strong> (não é fato): se foi preciso escrever isso, é sinal de que a trava podia pegar essas
+            leis. Mas não prova que ela já valia em 2026, porque a frase também protege atos do governo nos anos seguintes.
+          </p>
+          <p class="texto">
+            <strong>E as outras?</strong> Pela leitura 1, as {d.contagem.com_trava_leitura_1} leis saíram com a trava ligada. Pela leitura 2,
+            nenhuma. A trava está numa lei complementar, e outra lei complementar pode mudar essa regra. A dúvida é o que acontece
+            com a lei que não diz nada. Isso quem decide é a Justiça, se alguém levar o caso.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>O projeto que espera a sanção</h2>
+          <p class="texto">
+            <strong>O que é?</strong> O <a href={d.projeto.url}>{d.projeto.nome}</a> {d.projeto.o_que}. O Senado aprovou em 15 de
+            dezembro, e o presidente recebeu o texto em {d.projeto.recebido}. Em {d.projeto.conferido}, a sanção ainda não tinha
+            saído. Ele tem 15 dias úteis para decidir, e o prazo acaba em janeiro.
+          </p>
+          <p class="texto">
+            <strong>A trava pega?</strong> Se virar lei em 2027, sim, nas duas leituras. O texto aprovado e os pareceres do Senado
+            não falam dela.
+          </p>
+          <p class="texto">
+            <strong>Quanto custa?</strong> Nenhum órgão publicou estimativa. O relator na Câmara diz que empresas e pessoas
+            puseram R$ 63 milhões em 2025, com o limite menor.
+          </p>
+          <p class="texto">
+            <strong>Alguma lei foi no sentido contrário?</strong> Sim, a <a href={d.aoContrario.url}>{d.aoContrario.nome}</a>, de
+            dezembro, {d.aoContrario.o_que}. O governo diz que ela tira {d.aoContrario.valor} de benefícios em 2027. Essa a trava
+            não pega.
           </p>
           <p class="nota">
-            Cada projeto tem as contas escritas e conferidas por computador, com exemplos em reais, no repositório público de
-            leis do Orçamento Brasileiro. Os links estão no nome de cada um.
+            As contas do <a href={d.projeto.pr}>projeto da reciclagem</a>
+            {d.nossas.filter((l) => l.pr).map((l) => <> e da <a href={l.pr}>{l.norma}</a></>)} estão escritas e conferidas por
+            computador, com exemplos em reais, no repositório público de leis do Orçamento Brasileiro. Foram feitas com o texto dos
+            projetos.
           </p>
         </section>
 
         <section class="parte">
           <h2>E o freio do pacote fiscal?</h2>
           <p class="texto">
-            <strong>O que muda?</strong> A PEC 26/2026, aprovada pelo Congresso em dezembro e à espera de promulgação, cria
+            <strong>O que mudou?</strong> A <a href={d.freio.url}>{d.freio.emenda}</a>, de 11 de dezembro de 2026, criou
             outra trava: nos anos em que a dívida cresce, os benefícios de imposto ficam em no máximo 80% do total previsto,
             "excetuadas as hipóteses previstas nesta Constituição". De cada R$ 100 de benefício fora da Constituição, ficam R$ 80.
           </p>
@@ -240,7 +293,7 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
           </ul>
           <p class="texto">
             Somam {d.freio.daConstituicao}. O corte de 20% cai sobre os outros {d.freio.resto}: <strong>{d.freio.corte}</strong>.
-            Se nada ficasse de fora, seriam {d.freio.corteSem}. A PEC deixa para o governo escolher, por ato próprio, quais
+            Se nada ficasse de fora, seriam {d.freio.corteSem}. O texto deixa para o governo escolher, por ato próprio, quais
             benefícios cortar; o governo não publicou quanto espera disso.
           </p>
         </section>
@@ -249,7 +302,8 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
           <h2>O que ainda não dá para dizer</h2>
           <ul class="limites">
             <li><strong>Qual leitura vale.</strong> A lei não diz se a trava começa no ano seguinte ao do resultado ou ao da divulgação.</li>
-            <li><strong>Se houve outras leis depois de abril.</strong> A lista do governo vai só até abril de 2026; a próxima sai com o projeto de diretrizes de 2028.</li>
+            <li><strong>Se o governo concorda com a nossa lista.</strong> A dele vai só até abril de 2026; a próxima sai com o projeto de diretrizes de 2028. Em alguns casos é discutível o que é benefício; as leis que deixamos de fora, e por quê, estão no GitHub.</li>
+            <li><strong>Quanto custam as {d.contagem.nossas} leis juntas.</strong> Não achamos uma estimativa oficial que some todas.</li>
             <li><strong>Quanto custa o incentivo à reciclagem.</strong> Nenhum órgão publicou estimativa.</li>
             <li><strong>Quais benefícios a Constituição prevê.</strong> A lista acima é leitura nossa; o governo não publicou a dele.</li>
           </ul>
@@ -258,9 +312,9 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
         <section class="caixa clara">
           <h2>O que conferir a partir de agora</h2>
           <ol class="limites">
-            <li>O presidente sanciona o projeto da reciclagem ainda em 2026 ou em 2027?</li>
-            <li>O Senado vota os projetos da Copa e dos catadores? Os pareceres tratam da trava?</li>
-            <li>A lista de benefícios novos do projeto de diretrizes de 2028 traz leis de maio a dezembro de 2026?</li>
+            <li>O presidente sanciona o projeto da reciclagem? Diz alguma coisa sobre a trava?</li>
+            <li>As próximas leis de benefício também vão dizer que a trava não vale para elas?</li>
+            <li>A lista de benefícios novos do projeto de diretrizes de 2028 traz as leis que nós achamos?</li>
             <li>O resultado de 2026, que o Banco Central divulga no começo de 2027, é déficit?</li>
           </ol>
         </section>
@@ -287,7 +341,8 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
             <li><a href={d.consultorias.url}>Informativo das consultorias de orçamento</a> sobre o orçamento de 2027.</li>
             <li><a href={d.leisFonte}>Ministério do Planejamento</a>: benefícios novos de 2026 (projeto de diretrizes de 2027, Anexo IV.16).</li>
             <li><a href={d.beneficios.url}>Ministério do Planejamento</a>: benefícios previstos para 2027 (Anexo IV.15.1).</li>
-            <li>Textos das leis no Planalto e dos projetos na Câmara e no Senado.</li>
+            <li><a href={d.lidas.indice}>Leis de 2026</a>, no Planalto: {d.lidas.comuns} leis comuns e {d.lidas.complementares} leis complementares.</li>
+            <li>Andamento dos projetos, na Câmara e no Senado.</li>
             <li>Dados até {d.atualizado}.</li>
           </ul>
         </div>
@@ -400,6 +455,8 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
   /* a barra mais longa ocupa a largura toda; o valor dela fica no espaço da direita */
   .partes.anos .barra { padding-right: 52px; }
   table.medidas tbody th small, table.esq tbody th small { margin-top: 2px; }
+  table.nossas th[scope="row"] { width: 27%; }
+  table.nossas th:last-child, table.nossas td:last-child { width: 20%; }
   table.medidas th[scope="row"] { width: 36%; }
   table.medidas td:nth-child(2) { width: 22%; }
   table.medidas td:nth-child(4) { width: 4.5em; text-align: right; }
@@ -437,6 +494,7 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
     table { min-width: 0; font-size: 14px; }
     thead th { font-size: 11px; }
     thead th:not(:first-child), tbody td { padding-left: 6px; }
+    table.nossas th[scope="row"] { width: 31%; padding-right: 4px; font-size: 13px; }
     .partes .barra { margin-bottom: 8px; }
     .partes.anos { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 8px; }
     .partes.anos .barra { margin-bottom: 0; }

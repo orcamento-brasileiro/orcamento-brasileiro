@@ -42,6 +42,10 @@ def conferir(doc: dict) -> list[str]:
     """Os erros de conta do arquivo, um por linha. Lista vazia quer dizer que tudo fecha."""
     erros: list[str] = []
     regra = doc["regra"]
+    # O máximo menor da Emenda Constitucional 143 (art. 2º, § 2º), que vale nos anos em que a dívida bruta subiu.
+    freio = regra.get("freio")
+    if freio and not regra["piso"] <= freio["teto"] < regra["teto"]:
+        erros.append(f"o máximo com a dívida subindo ({freio['teto']}%) não fica entre o piso e o teto da lei")
     for ano in doc["anos"]:
         a = ano["ano"]
         minimo, maximo = ano["faixa"]
@@ -54,8 +58,9 @@ def conferir(doc: dict) -> list[str]:
         # "receita" é quanto a arrecadação cresceu acima da inflação (falta nos anos em que o governo não publicou):
         # o crescimento do limite tem de ser a parcela dela (70%, ou 50% depois de meta descumprida), entre piso e teto.
         if "receita" in ano:
-            possiveis = {round(min(max(ano["receita"] * regra[c] / 100, regra["piso"]), regra["teto"]), 1)
-                         for c in ("parcela", "parcela_sem_meta")}
+            tetos = [regra["teto"]] + ([freio["teto"]] if freio and a >= freio["desde"] else [])
+            possiveis = {round(min(max(ano["receita"] * regra[c] / 100, regra["piso"]), teto), 1)
+                         for c in ("parcela", "parcela_sem_meta") for teto in tetos}
             if ano["crescimento"] not in possiveis:
                 erros.append(f"{a}: crescimento de {ano['crescimento']}% não sai da receita de {ano['receita']}%")
         if "resultado" not in ano:

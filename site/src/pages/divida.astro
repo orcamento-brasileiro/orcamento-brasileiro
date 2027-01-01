@@ -165,6 +165,8 @@ function calcular(d: DocDividaFederal) {
   const anosJuros = Object.keys(d.juros).map(Number).sort((a, b) => a - b);
   const anoComp = [...anosJuros].reverse().find((a) => gastoNoOrcamento(a)) ?? null;
   const orc = anoComp ? gastoNoOrcamento(anoComp) : null;
+  // De cada R$ 100 devolvidos a quem emprestou, quantos vieram de títulos novos.
+  const trocaEm100 = orc && orc.devolvido > 0 ? Math.round((100 * orc.troca) / orc.devolvido) : null;
   const jurosComp = anoComp ? bi(d.juros[String(anoComp)][0]) : 0;
   const jurosAnos = anosJuros.map((a) => ({ ano: a, valor: bi(d.juros[String(a)][0]), pib: d.juros[String(a)][1] }));
   const maxJurosPib = Math.max(d.juros_12m.pib ?? 0, ...jurosAnos.map((j) => j.pib ?? 0));
@@ -224,7 +226,7 @@ function calcular(d: DocDividaFederal) {
     dbggPib: d.dbgg_pib[iU], dbgg: bi(d.dbgg[iU]), liquida, reservas, paises,
     pts, det, ind, detU, indU, ind0, mudancas, maiorDet, totalDet: bi(d.detentores.total[iU]),
     vence, venceParte, prazo, vencimentos, maxParte, calendario, caixaValor, caixaMeses,
-    custo, anoComp, orc, jurosComp, jurosAnos, maxJurosPib, menorJuros, selic, ipca, juroReal, pontoSelic, custoNovo, custoInterna,
+    custo, anoComp, orc, trocaEm100, jurosComp, jurosAnos, maxJurosPib, menorJuros, selic, ipca, juroReal, pontoSelic, custoNovo, custoInterna,
     fatores, somaF, maxF, anosVendeuMais, corrida, primario, faltaReais, epocaDeSobra,
     sim, simSerie, simTeto, simPrecisa, pandemia, brutas, maxBruta, estados: compararEstados(d),
   };
@@ -269,7 +271,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
               <div><strong class="num">R$ {nf2.format(Math.abs(k.primario))}</strong><span>é quanto {k.primario < 0 ? "faltou" : "sobrou"} nas contas do governo antes mesmo de pagar os juros.</span></div>
             </div>
             {k.primario < 0
-              ? <p>Como não sobra dinheiro para pagar os juros, quase todos eles viram dívida nova. É por isso que a dívida cresce.</p>
+              ? <p>Como não sobra dinheiro para pagar os juros, todos eles viram dívida nova. E o governo ainda pega emprestado para cobrir o que faltou. É por isso que a dívida cresce.</p>
               : <p>A sobra paga só uma parte pequena dos juros. O resto vira dívida nova, e por isso a dívida cresce.</p>}
           </section>
         )}
@@ -1019,12 +1021,21 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             </div>
             <div class="q-c">
               <div class="tx">
-                <p>Não. Vende títulos novos para pagar os que vencem. Essa troca é a <strong>maior linha do orçamento federal</strong>, e não é um gasto novo.</p>
+                {k.trocaEm100 !== null && k.anoComp
+                  ? <p>{k.trocaEm100 >= 75 ? "Quase sempre, não." : "Uma parte, não."} De cada R$ 100 que devolveu a quem emprestou em {k.anoComp}, <strong>R$ {k.trocaEm100} vieram de títulos novos</strong>, vendidos para pagar os que venciam.</p>
+                  : <p>Quase sempre, não. O governo vende títulos novos para pagar os que vencem.</p>}
+                <p>Essa troca é a <strong>maior linha do orçamento federal</strong>, e não é um gasto novo.</p>
                 <p>Pela lei, todo pagamento precisa estar no orçamento, inclusive a devolução dos títulos que vencem. Por isso a troca, o <Termo id="refinanciamento">refinanciamento</Termo>, entra como despesa, e o dinheiro dos títulos novos entra como receita.</p>
                 {k.orc && k.anoComp && (
                   <>
                     <p>Em {k.anoComp}, a troca foi de <strong>{moedaExtenso(k.orc.troca)}</strong>: {pct0(k.orc.troca / k.orc.total)} de tudo o que o orçamento federal pagou. Quem lê que "a dívida consome quase metade do orçamento" está somando essa troca.</p>
-                    <p class="menor">Contando os títulos pagos com outras fontes de dinheiro, o governo devolveu {moedaExtenso(k.orc.devolvido)} no ano. <a href={explorerTroca}>Veja no Explorer →</a></p>
+                    {k.trocaEm100 !== null && <p>Os outros R$ {100 - k.trocaEm100} vieram de outras fontes de dinheiro. Ao todo, o governo devolveu {moedaExtenso(k.orc.devolvido)} no ano.</p>}
+                    <p class="menor">
+                      {k.orc.bancoCentral > 0 && k.orc.bancoCentral > k.orc.amortizacaoFora / 2 && (
+                        <>No orçamento, a linha da amortização é maior: tem mais {moedaExtenso(k.orc.amortizacaoFora)} que não são devolução a quem emprestou. Quase tudo, {moedaExtenso(k.orc.bancoCentral)}, é o <a href="/tesouro-e-banco-central#destino">prejuízo do Banco Central que o Tesouro cobriu</a>. </>
+                      )}
+                      <a href={explorerTroca}>Veja no Explorer →</a>
+                    </p>
                   </>
                 )}
               </div>
@@ -1115,7 +1126,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
         <div class="wrap">
           <h2>Então dívida é ruim?</h2>
           <div class="cols">
-            <div><h3>Depende de para onde ela vai</h3><p>Uma dívida grande e parada é administrável: o país paga os juros e segue. Uma dívida que pesa mais a cada ano acaba em crise, porque um dia quem empresta para de emprestar.{k.corrida && k.corrida.divida > k.corrida.economia && <> Hoje a dívida do Brasil está subindo.</>}</p></div>
+            <div><h3>Depende de para onde ela vai</h3><p>Uma dívida grande que não pesa mais a cada ano é mais fácil de levar: o país paga os juros e segue. Quando ela pesa cada vez mais, os juros também pesam mais, e quem empresta pode passar a cobrar mais caro.{k.corrida && k.corrida.divida > k.corrida.economia && <> Hoje a dívida do Brasil está subindo.</>}</p></div>
             <div><h3>Depende do que ela pagou</h3><p>Quem se endivida para fazer um curso que dobra o salário fica melhor. Quem se endivida para pagar as contas do mês, todo mês, fica pior. Com o governo é igual: importa o que o dinheiro emprestado comprou.</p></div>
           </div>
         </div>

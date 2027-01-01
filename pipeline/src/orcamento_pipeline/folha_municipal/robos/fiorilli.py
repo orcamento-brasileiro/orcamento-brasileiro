@@ -13,7 +13,8 @@ o mesmo que o navegador, sem captcha nem login:
 O ano: a consulta mostra o exercício guardado na sessão. Para ver outro ano, o robô faz o que a página inicial faz:
 envia a janela `TrocarEntidadeExercicio.aspx` com o ano e chama o método `Default.aspx/RecuperarDados` (o clique em
 "Servidores"). Assim os 12 meses atravessam a virada do ano (dezembro do ano anterior), e os portais que abrem no
-exercício do ano seguinte (sem folha ainda) voltam para o ano corrente.
+exercício do ano seguinte (sem folha ainda) voltam para o ano corrente. Em janeiro o exercício novo pode já abrir, vazio:
+a busca começa no mês de hoje, nunca num mês que ainda não chegou, e segue para dezembro do ano anterior.
 
 Cada pessoa pode ter mais de uma linha no mês ("Folha Mensal", "13º Salário", "Rescisão"...); a referência vai na
 coluna `situacao`. O CPF fica escondido na tabela e o robô nunca o lê.
@@ -454,26 +455,32 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
 
 
 def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tuple[list[Linha], dict]:
+    dia = date.today()
     p = f.abrir()
 
-    def escolher_mes():  # abre "à Pesquisar...": escolher o mês corrente
+    def escolher_mes():  # abre "à Pesquisar...": escolher o mês corrente, ou dezembro se o ano é um que já acabou
         if not mes_da_pagina(f.pagina) and "cmbMes_VI" in f.estado:
-            f.trocar_mes(date.today().month)
+            f.trocar_mes(dia.month)
+            aberto = mes_da_pagina(f.pagina)
+            if aberto and aberto[0] < dia.year and aberto[1] < 12:
+                f.trocar_mes(12)
         return f.pagina, mes_da_pagina(f.pagina)
 
     p, atual = escolher_mes()
     vazio = not re.search(r'id="gridPessoal_DXDataRow\d+"', p)
-    if atual and (atual[0] > date.today().year or entidade or vazio):
+    if atual and (atual[0] > dia.year or entidade or vazio):
         # o ano que vem (portal aberto no exercício seguinte), a entidade escolhida pelo nome, ou a
         # tabela vazia: há portais de Câmara (Bofete/SP, Alcinópolis/MS) que mostram todos os meses
         # do ano vazios até alguém escolher o exercício na página inicial
-        f.trocar_exercicio(min(atual[0], date.today().year), entidade)
+        f.trocar_exercicio(min(atual[0], dia.year), entidade)
         p, atual = escolher_mes()
     cc = campo_cargo(p)
     cols = colunas(p)
     ver_colunas(cols, completo=True)   # as colunas visíveis da tabela
     if not atual:
         raise SemConsulta("a consulta de servidores não tem a escolha do mês (versão antiga do portal)")
+    if atual[0] == dia.year:  # o ano novo, vazio, pode abrir em dezembro: os meses que não chegaram gastariam a busca
+        atual = min(atual, (dia.year, dia.month))
     pelo_nome: dict[str, str] = {}  # nome sem acento -> cargo do TSE, quando a tabela não mostra o cargo
     if not cc:
         idx_nome = {n: i for i, n in _nomes(p).items()}.get("NOME")
@@ -487,7 +494,7 @@ def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tupl
         cc = (idx_nome, "NOME")
     cargo, campo = cc
     ano, mes = atual
-    hoje = date.today().isoformat()
+    hoje = dia.isoformat()
     out: list[Linha] = []
     publicados, cargos = [], set()
     termos = sorted(pelo_nome) if pelo_nome else list(TERMOS)
@@ -497,6 +504,7 @@ def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tupl
         if mes == 0:  # janeiro feito: o ano anterior, pela troca de exercício
             ano, mes = ano - 1, 12
             f.trocar_exercicio(ano, f.entidade)
+            escolher_mes()
             if (mes_da_pagina(f.pagina) or (0, 0))[0] != ano:
                 break  # o portal não deixa ver o ano anterior
         if mes_da_pagina(f.pagina) != (ano, mes):

@@ -18,7 +18,7 @@ RAIZ = "https://cmteste-transparencia.gpecloud.com.br"
 
 
 def _pessoa(ident, nome, cargo, admissao, mes, ano=2026, calc="Vencimento", liquido=1000.0):
-    return {"id": ident, "nome": nome, "cpf": "***.000.000-**", "matricula": "1-0", "mes": mes, "ano": ano,
+    return {"id": ident, "nome": nome, "cpf": "***.000.000-**", "matricula": "77413-9", "mes": mes, "ano": ano,
             "tipo_calc": calc, "situacao": "Ativo", "cargo": cargo, "lotacao": "GABINETE",
             "tipo_admissao": admissao, "valor_liquido": liquido}
 
@@ -107,7 +107,7 @@ class TestGpecloud(unittest.TestCase):
         linhas, _ = gpecloud.coletar(ORG_CAMARA, 1, gpecloud.Portal(RAIZ, f), HOJE)
         texto = json.dumps([x.__dict__ for x in linhas])
         self.assertNotIn("***.000", texto)
-        self.assertNotIn("1-0", texto)
+        self.assertNotIn("77413", texto)
         self.assertNotIn("GABINETE", texto)
 
     def test_prefeitura_busca_so_os_cargos(self):

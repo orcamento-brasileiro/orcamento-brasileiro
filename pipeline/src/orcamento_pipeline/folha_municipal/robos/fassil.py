@@ -22,7 +22,7 @@ O que muda aqui:
 - na Câmara, o endereço precisa ter a entidade da Câmara: se só houver a prefeitura (Câmara de Xangri-lá, cujo
   link leva à Prefeitura de Xangri-lá), vira `sem-consulta`, em vez de gravar o prefeito como se fosse da Câmara;
 - portal aberto num exercício antigo com o ano corrente publicado (Câmara de Machados abre em 2025): troca para
-  o ano corrente;
+  o ano corrente ou, se ele ainda não existe (janeiro), para o anterior;
 - as linhas saem com `empresa="fassil"`.
 """
 
@@ -108,8 +108,12 @@ class FiorilliFassil(fiorilli.Fiorilli):
             raise SemConsulta(f"sem a consulta de servidores do SCPI ({st}) em {self.url}")
         self._guardar(p)
         atual = fiorilli.mes_da_pagina(p)
-        if atual and atual[0] < date.today().year:  # aberto num ano antigo: o ano corrente, se tiver folha
-            self.trocar_exercicio(date.today().year, self.tipo)
+        este = date.today().year
+        if atual and atual[0] < este:  # aberto num ano antigo: o ano corrente ou, se o portal não o tem, o anterior
+            for ano in range(este, max(atual[0], este - 2), -1):
+                self.trocar_exercicio(ano, self.tipo)
+                if (fiorilli.mes_da_pagina(self.pagina) or (0, 0))[0] == ano:
+                    break
             if not fiorilli.mes_da_pagina(self.pagina):
                 self.trocar_exercicio(atual[0], self.tipo)
         return self.pagina

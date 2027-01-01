@@ -50,13 +50,27 @@ export interface Contencao {
   contingenciamento: number;
 }
 
+/** O máximo menor que vale nos anos em que a dívida sobe (Emenda Constitucional 143, art. 2º, § 2º). */
+export interface Freio {
+  emenda: string;
+  url: string;
+  /** dia da promulgação */
+  data: string;
+  /** o primeiro ano em que pode valer */
+  desde: number;
+  /** quanto o gasto pode crescer acima da inflação, no máximo, em % */
+  teto: number;
+  /** o orçamento de `desde` aprovado pelo Congresso: quanto ele deixou o gasto crescer, em %, e o relatório que diz isso */
+  orcamento?: { data: string; url: string; crescimento: number; relatorio: string };
+}
+
 export interface ProjecaoDivida { feita_em: number; documento: string; url: string; anos: Record<string, number> }
 
 export interface DocRegraFiscal {
   fonte: string;
   atualizado_em: string;
   relatorio: { titulo: string; data: string; url: string };
-  regra: { lei: string; url: string; parcela: number; parcela_sem_meta: number; piso: number; teto: number; tolerancia_pib: number };
+  regra: { lei: string; url: string; parcela: number; parcela_sem_meta: number; piso: number; teto: number; tolerancia_pib: number; freio?: Freio };
   anos: AnoRegra[];
   contencao: Contencao[];
   historico: { ano: number; marco: boolean; texto: string }[];

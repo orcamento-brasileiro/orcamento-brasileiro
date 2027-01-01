@@ -42,6 +42,7 @@ export interface DocGastoObrigatorio {
     valores: [number, number][];
     nota_2023?: string;
     decreto: string; decreto_url: string;
+    /** o valor do projeto de orçamento: só vale enquanto o decreto daquele ano não está em `valores` */
     previsto?: { ano: number; valor: number; documento: string; url: string };
     /** quanto cada R$ 1 de aumento custa por ano, em R$ milhões */
     custo_por_real: {
@@ -53,6 +54,8 @@ export interface DocGastoObrigatorio {
   regras: {
     constituicao_url: string; reforma: string; reforma_url: string; bpc: string; bpc_url: string;
     idade_homem: number; idade_mulher: number; bpc_idade: number; saude_minimo: number; educacao_minimo: number;
+    /** o decreto que aumentou o Bolsa Família: `por_familia` é o mínimo por família, [antes, depois], em reais */
+    bolsa_familia?: { lei: string; lei_url: string; decreto: string; decreto_url: string; data: string; por_familia: [number, number] };
   };
 }
 

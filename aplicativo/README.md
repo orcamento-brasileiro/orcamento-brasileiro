@@ -2,8 +2,8 @@
 
 O dinheiro da cidade, do estado e do governo federal em telas feitas para o celular, com o resto do site dentro do aplicativo e um aviso quando chega algo novo. Para Android (`android/`) e iPhone (`ios/`).
 
-- **Os políticos, o mapa, as buscas em listas do país inteiro e as outras páginas** são os do próprio site, abertos na hora em `orcamento.com.br` (`Paginas.java`): o que muda no site muda aqui, sem versão nova do aplicativo. Link para fora abre no navegador.
-- **A barra de baixo** (Início, Cidade, Menu, Avisos, Enviar) é do aplicativo (`MainActivity.java`). "Menu" abre o ☰ do próprio site.
+- **As páginas dos políticos, as buscas em listas do país inteiro e as outras páginas** são as do próprio site, abertos na hora em `orcamento.com.br` (`Paginas.java`): o que muda no site muda aqui, sem versão nova do aplicativo. Link para fora abre no navegador.
+- **A barra de baixo** (Início, Cidade, Menu, Avisos, Enviar) é do aplicativo (`MainActivity.java`). O Menu é uma tela do aplicativo; "Mais no site", no fim dele, abre o resto.
 - **As telas do aplicativo** (`src/`): as boas-vindas, com a escolha da cidade e dos avisos, o Início e "não deu para abrir". São páginas simples, sem framework, dentro do [Capacitor](https://capacitorjs.com), e funcionam sem internet. A cidade, o estado e o governo federal também abrem sem internet depois da primeira vez, porque o último arquivo de cada tipo fica no aparelho (`src/dados.js`). As páginas do site precisam de internet.
 - **O Início** (`src/inicio.js`) pergunta primeiro o assunto, e não o lugar. Tocar num assunto abre uma folha com a cidade, o estado e o país juntos, e dali se entra em cada um (`src/assuntos.js` diz onde). Em cima vem quanto custou para todos os moradores, juntos; embaixo, de onde saem R$ 100 desse dinheiro. Nada aparece por morador, porque pareceria a conta de cada um, e não o dinheiro de todos. Nas dívidas, cada governo vem com a dele inteira; nas emendas e nas obras, uma parte está dentro da outra. A folha tem endereço (`#/inicio/saude`): quem entra num lugar e volta a encontra aberta. Embaixo ficam os lugares inteiros. As escolhas ficam só no aparelho (`src/dados.js`), sem conta; todo mundo começa com os quatro assuntos mais comuns, e "Mudar" troca os assuntos e a cidade.
 - **Os números do Início** são feitos por `node --max-old-space-size=6000 scripts/juntos.mjs <pasta> [código IBGE…]`, em meio minuto: `juntos/<ibge>.json`, um por cidade. Um assunto não se soma com outro: o salário do médico já está na Saúde.
@@ -23,6 +23,14 @@ O dinheiro da cidade, do estado e do governo federal em telas feitas para o celu
   - As perguntas vêm das páginas do site que já são feitas de perguntas (`PAGINAS`, em `scripts/federal/assuntos.mjs`), convertidas por `paginas.mjs`. Os assuntos que no site são uma tabela ou uma busca (emendas, obras, salários) têm um arquivo cada em `scripts/federal/`, com as contas de `site/src/lib`.
   - `assuntos.mjs` diz em que assunto cada pergunta fica, quais abrem dentro de cada área e os nomes que mudam. `ajustes.mjs` tem o que só uma pergunta precisa: um aviso que tem de ficar à vista, a parte de cada cor de uma barra. Nenhum número é escrito nele nem tirado do tamanho de uma barra. Uma pergunta nova no site sem lugar, uma figura que o aplicativo não desenha ou uma ligação para uma tela que não existe param o script.
   - Nenhum número daqui se soma com os da cidade e do estado: o que o governo federal repassa já está no gasto deles. Quem junta os três é o Início.
+- **O Menu** (`src/menu.js`) procura uma cidade, um político ou uma obra parada, e leva ao que dá para fazer: ver o mapa do dinheiro, sugerir o orçamento, apontar um problema. Outra cidade abre em `#/de/<código IBGE>/…`, com as mesmas telas, sem trocar a cidade escolhida. A busca é feita no aparelho: o que a pessoa escreve não sai dele.
+- **Os mapas** (`src/mapas.js`) são cinco: de onde vem o dinheiro das prefeituras, a saúde, a educação, quem mandou mais emendas e as obras paradas. Tocar num estado mostra o número dele, e dali se vai às cidades. O desenho do país e das cidades vai dentro do aplicativo (`src/malha.json`, feito por `scripts/contornos.mjs`) e abre sem internet.
+  - Os números são feitos por `node --max-old-space-size=4000 scripts/mapas.mjs <pasta>`, **depois** das cidades, dos estados e de Brasília, na mesma pasta: `mapa/brasil.json`, `rostos/brasil.json` (as fotos) e `busca/brasil.json` (o que o Menu procura).
+  - A saúde e a educação de cada cidade são as da tela dela, para o mapa não dizer outra coisa.
+- **Sugerir o orçamento** (`src/sugerir.js`): a pessoa divide os R$ 100 da prefeitura do jeito dela. Para pôr num assunto, tira de outro, e a conta fecha sempre em R$ 100. As dívidas não podem diminuir. Nada sai do aparelho: o resultado é uma imagem, que ela manda para quem quiser. Quanto vale cada R$ 1 vem de `total`, no arquivo da cidade (`areas.mjs`).
+- **Apontar um problema** (`src/apontar.js`, `src/problemas.js`): o que a pessoa viu, onde é, e o texto pronto para ela mandar à ouvidoria da prefeitura, com a foto e o prazo da lei. O aplicativo não manda nada sozinho e não guarda o que foi escrito; a foto é redesenhada antes de sair, sem o lugar e a hora que a câmera grava nela.
+  - O mapa das ruas (`src/ruas.js`) é do OpenStreetMap, entregue pelo OpenFreeMap. Precisa de internet, e quem entrega o desenho recebe o pedido da região que está na tela. Sem internet, dá para continuar e escrever o endereço.
+  - O lugar do aparelho só é pedido quando a pessoa toca em "Usar onde estou" (`AvisosPlugin.java`, `Ponte.swift`), e fica no aparelho.
 - **Os contratos** são feitos antes, por `scripts/contratos.py`, do mesmo arquivo do explorador do site (`contratos-<ano>.parquet`). Os valores que não podem estar certos ficam fora da soma pela regra da página da cidade. A página da cidade também mostra os maiores contratos, com o texto como foi publicado: `contratos.py` escreve os mesmos textos já limpos em `do-site.json`, e `dados.mjs` os põe no lugar (sem esse arquivo, ele para).
 - **Nenhuma pessoa atendida aparece.** O portal nacional publica textos de compra com o nome de quem está doente, foi acolhido ou recebe ajuda. Em `contratos.py`, o texto que fala de alguém assim é trocado inteiro por um neutro, como "Remédio ou tratamento para uma pessoa" (na dúvida, troca). Dos outros saem CPF, identidade, telefone, e-mail, conta de banco e número de processo na Justiça, e o nome de quem foi contratado como pessoa. A regra é a do site, em `pipeline/src/orcamento_pipeline/` (`textos_contratos.py`, `pessoas.py` e `cpf.py`): não há cópia dela aqui. O script para se sobrar algum, e escreve no fim quantos trocou. O CPF das outras listas sai em `cpf.mjs`, que segue a mesma regra de `cpf.py`: mudou um, muda o outro.
 - **Telefone e e-mail de pessoas também não.** Alguns textos de emendas e de contratos trazem o celular de quem pediu ou assinou. A regra é uma só, `contatos.py`, no pipeline: ela limpa os arquivos do site, de onde saem os textos das emendas, e os contratos daqui. `semContato` (`cpf.mjs`) é uma segunda conferência, mais simples, e `dados.mjs` para se sobrar algum. O e-mail de um órgão público fica.
@@ -31,6 +39,23 @@ O dinheiro da cidade, do estado e do governo federal em telas feitas para o celu
 - **Planilha e PDF** (`Planilhas.java`): o Android não salva sozinho um arquivo feito na página. O site entrega o arquivo, que vai para Downloads, ou a folha, que vai para a impressão. É só isso que o site pode pedir ao aparelho; nada do Capacitor fica ao alcance dele.
 - **O aviso** é feito pelo próprio aparelho: uma vez por dia ele baixa o arquivo da cidade e compara com o que já foi visto (`Conferir.java`, `Novidade.java`). Não há conta nem cadastro, e nenhum servidor nosso guarda quem usa ou que cidade escolheu. No máximo um aviso por semana. Por enquanto só há aviso da cidade; os do estado e do governo federal ainda não existem. Tocar nele abre a tela da cidade de que ele fala.
 - **Os dados do aviso** são um arquivo pequeno por cidade, feito por `uv run aplicativo` ([aplicativo.py](../pipeline/src/orcamento_pipeline/aplicativo.py)), em `explorador/aplicativo/v1/<código IBGE>.json` no bucket.
+
+## O que está desligado
+
+Está escrito e testado, mas não aparece para ninguém (`src/ligado.js`): nem botão, nem pedido de microfone, nem conversa com servidor. Ligar é decisão do dono do projeto. Para experimentar numa cópia de teste, monte com `VITE_LIGAR=conversa,vizinhos` e os endereços de um servidor de teste (`VITE_CONVERSA`, `VITE_CONVERSA_EMPRESA`, `VITE_VIZINHOS`). `teste/ligado.test.js` confere que tudo continua desligado.
+
+- **Perguntar do seu jeito** (`src/conversa.js`): a pessoa escreve a pergunta e uma inteligência artificial responde com os nossos dados. O que o servidor recebe e devolve está no alto do arquivo. A resposta com um número que não veio dos dados não aparece. Falta:
+  - o servidor, com a chave da empresa escolhida só nele, e a conferência dos números também lá;
+  - decidir a empresa, quem paga e quantas perguntas por dia (`POR_DIA`);
+  - escrever na página de privacidade quem recebe a pergunta e por quanto tempo guarda;
+  - a voz: o pedido de microfone tem de vir escrito no aplicativo, e as lojas o mostram mesmo com a conversa desligada. Por isso ela ainda não foi feita.
+- **O mapa dos vizinhos** (`src/vizinhos.js`): o que os moradores apontaram, num mapa, e a pergunta "ainda está assim?". Falta:
+  - o servidor que guarda os pontos e as fotos;
+  - quem confere cada foto antes de ela aparecer, e em quanto tempo;
+  - o texto das regras e a página de privacidade;
+  - escolher em que cidades começa.
+
+## As diferenças do iPhone
 
 No iPhone é tudo igual, com as mesmas telas de `src/`, menos isto:
 
@@ -51,7 +76,7 @@ npm install
 npm run dev
 ```
 
-Para ver a cidade e o estado, faça os arquivos em `public/din` (fora do git) e rode com `VITE_CIDADES=./din`. Por exemplo, para Uberlândia e Minas Gerais: `node scripts/dados.mjs public/din 3170206` e `node --max-old-space-size=6000 scripts/estados.mjs public/din MG`. Para Brasília, só o segundo, com `DF`. O Início precisa também de `node --max-old-space-size=6000 scripts/juntos.mjs public/din 3170206`.
+Para ver a cidade e o estado, faça os arquivos em `public/din` (fora do git) e rode com `VITE_CIDADES=./din`. Por exemplo, para Uberlândia e Minas Gerais: `node scripts/dados.mjs public/din 3170206` e `node --max-old-space-size=6000 scripts/estados.mjs public/din MG`. Para Brasília, só o segundo, com `DF`. O Início precisa também de `node --max-old-space-size=6000 scripts/juntos.mjs public/din 3170206`. Os mapas e a busca do Menu precisam dos arquivos do país inteiro: faça-os na pasta completa e copie `mapa/`, `rostos/` e `busca/`.
 
 No computador aparecem só as telas do aplicativo; o site dentro dele e a barra só existem no aparelho.
 

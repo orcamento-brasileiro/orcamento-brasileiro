@@ -12,7 +12,7 @@ export const milhar = (n) => new Intl.NumberFormat("pt-BR", Number.isInteger(n) 
 // O caminho que a pessoa fez, com o nome de cada tela: "voltar" volta de verdade, em vez de abrir a tela de antes por cima. Cada endereço do histórico
 // guarda a posição dele, e assim a lista daqui nunca se separa do histórico do aparelho, mesmo quando uma tela dá lugar a outra (desviar).
 const trilha = [], lembrar = [];
-let aqui = globalThis.history?.state?.i ?? 0, trocando = false, voltou = false, nomes = { "#/inicio": "Início" };
+let aqui = globalThis.history?.state?.i ?? 0, trocando = false, voltou = false, depois = "", nomes = { "#/inicio": "Início" };
 trilha[aqui] = location.hash;
 if (globalThis.history) { history.replaceState({ ...history.state, i: aqui }, ""); history.scrollRestoration = "manual"; }
 addEventListener("hashchange", () => {
@@ -23,6 +23,8 @@ addEventListener("hashchange", () => {
   if (i !== undefined) aqui = i;
   else { if (!trocando) { aqui++; trilha.length = lembrar.length = aqui; } history.replaceState({ i: aqui }, ""); }
   trocando = false;
+  if (depois && voltou) history.replaceState({ i: aqui }, "", depois);   // voltarPara
+  depois = "";
   trilha[aqui] = location.hash;
 });
 const anterior = () => (aqui > 0 ? trilha[aqui - 1] : undefined);
@@ -32,6 +34,12 @@ export function desviar(tela) {
   if (tela === anterior()) return history.back();
   trocando = tela.startsWith("#");
   location.replace(tela);
+}
+/** Volta à tela de antes com outra escolha nela: o estado tocado na lista aparece no mesmo mapa. Se a de antes não começa com `comeco`, vai para `rota` no lugar desta. */
+export function voltarPara(comeco, rota) {
+  if (!anterior()?.startsWith(comeco)) return desviar(rota);
+  depois = rota;
+  history.back();
 }
 /** Os nomes das telas são os da cidade de antes. */
 export const esquecerNomes = () => { nomes = { "#/inicio": "Início" }; };
@@ -62,6 +70,8 @@ export function botaoVoltar(tela, nome) {
   const antes = anterior(), deAntes = antes?.startsWith("#/inicio/") ? "Início" : nomes[antes];
   return deAntes ? `<button type="button" class="voltar" data-voltar>${VOLTA}<span>${x(deAntes)}</span></button>` : `<button type="button" class="voltar" data-voltar="${tela}">${VOLTA}<span>${x(nome)}</span></button>`;
 }
+/** A escolha feita na própria tela (um estado no mapa) entra no endereço, e continua lá quando a pessoa volta. */
+export const emLugar = (rota) => renomear(rota, nomes[location.hash], [location.hash]);
 /** O endereço muda sem trocar de tela: é o que acontece quando a pessoa passa de um quadro para o outro. */
 function renomear(rota, nome, daqui) {
   if (rota === location.hash || !daqui.includes(location.hash)) return;   // a pessoa pode já ter tocado em outra tela, que ainda está abrindo
@@ -80,7 +90,8 @@ function animar(jeito, desenhar) {
   document.documentElement.dataset.jeito = jeito;
   document.startViewTransition(desenhar).finished.finally(() => delete document.documentElement.dataset.jeito);
 }
-/** Desenha a tela {html, titulo, nome, site, ligar}. `nome` é como o botão de voltar a chama; `site`, o endereço dela no site, para enviar. */
+/** Desenha a tela {html, titulo, nome, site, ligar}. `nome` é como o botão de voltar a chama; `site`, o endereço dela no site, para enviar; `tituloDaFonte`, o da folha do "?"; `assina`, o que
+ *  muda no pé da imagem de mandar, quando a tela não é de um lugar só. */
 export function pintar(t, mostrar) {
   animar("entra", () => {
     if (mostrar(t.html, t.titulo) === false) return;   // a pessoa já foi para outra tela
@@ -90,7 +101,7 @@ export function pintar(t, mostrar) {
     quadroDaVez = t;
     const tela = document.getElementById("tela");
     tela.querySelectorAll("[data-voltar]").forEach((b) => { b.onclick = () => (b.dataset.voltar ? desviar(b.dataset.voltar) : history.back()); });
-    tela.querySelectorAll("[data-fonte]").forEach((b) => { b.onclick = async () => abrirCartao("De onde vem este número", (await daVez()?.fonte?.()) || "<p>Não deu para abrir. Confira a internet e tente de novo.</p>", b); });
+    tela.querySelectorAll("[data-fonte]").forEach((b) => { b.onclick = async () => abrirCartao(daVez()?.tituloDaFonte ?? "De onde vem este número", (await daVez()?.fonte?.()) || "<p>Não deu para abrir. Confira a internet e tente de novo.</p>", b); });
     acertarTiras(tela);
     ligarColunas(tela);
     t.ligar?.(tela);

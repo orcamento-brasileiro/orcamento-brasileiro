@@ -5,6 +5,9 @@
 // Lê os mapas do site (site/public/data/mapa, da malha do IBGE) e grava src/contornos.json: {br: [largura, altura, {uf: desenho}], uf: {uf: [largura, altura,
 // desenho]}, mun: {ibge: [largura, altura, desenho, x e y da cidade dentro do estado]}}. O desenho é um caminho de SVG com números inteiros, até 120 de lado:
 // não serve para medir nada, só para a pessoa reconhecer o lugar.
+//
+// Grava também src/malha.json, dos mapas que se tocam (src/malha.js): {uf: {uf: [anéis]}, mun: {ibge: [x e y do meio dela, anéis]}}, com cada anel num texto de
+// passos ("20642 7084 28 22-16 42…") em milésimos de grau, a partir de 75° oeste e 6° norte. São os mesmos pontos dos dois lados de uma divisa: não sobra fresta.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const ler = (nome) => JSON.parse(readFileSync(new URL(`../../site/public/data/mapa/${nome}.geojson`, import.meta.url), "utf8")).features;
@@ -46,3 +49,25 @@ const uf = Object.fromEntries(Object.entries(estados).map(([k, a]) => [k, [moldu
 const tudo = JSON.stringify({ br: [pais.largura, pais.altura, Object.fromEntries(Object.entries(estados).map(([k, a]) => [k, caminho(a, pais.ponto)]))], uf, mun });
 writeFileSync(new URL("../src/contornos.json", import.meta.url), tudo);
 console.log(`${Object.keys(mun).length} cidades, ${Object.keys(uf).length} estados, ${(tudo.length / 1e3).toFixed(0)} KB`);
+
+// ---- Os mapas que se tocam ----
+const passos = (anel) => {
+  let x = 0, y = 0, s = "";
+  for (const [lon, lat] of anel.slice(0, -1)) {
+    const a = Math.round((lon + 75) * 1000), b = Math.round((6 - lat) * 1000);
+    if (s && a === x && b === y) continue;
+    s += `${s && a - x >= 0 ? " " : ""}${a - x}${b - y < 0 ? "" : " "}${b - y}`;
+    [x, y] = [a, b];
+  }
+  return s;
+};
+/** O meio do pedaço maior, onde fica o nome ou o ponto da cidade. */
+function meioDe(todos) {
+  const anel = todos.reduce((x, y) => (area(y) > area(x) ? y : x));
+  let a = 0, x = 0, y = 0;
+  anel.forEach(([x1, y1], i) => { const [x0, y0] = anel[(i || anel.length) - 1], c = x0 * y1 - x1 * y0; a += c; x += (x0 + x1) * c; y += (y0 + y1) * c; });
+  return [Math.round((x / (3 * a) + 75) * 1000), Math.round((6 - y / (3 * a)) * 1000)];
+}
+const malha = JSON.stringify({ uf: Object.fromEntries(Object.entries(estados).map(([k, a]) => [k, a.map(passos)])), mun: Object.fromEntries(CIDADES.filter(([, , ibge]) => municipios[ibge]).map(([, , ibge]) => [ibge, [...meioDe(municipios[ibge]), ...municipios[ibge].map(passos)]])) });
+writeFileSync(new URL("../src/malha.json", import.meta.url), malha);
+console.log(`malha: ${(malha.length / 1e3).toFixed(0)} KB`);

@@ -582,6 +582,57 @@ a.fora { align-self: flex-start; }
 .metodo[open] summary::after { content: "–"; }
 .metodo p { margin: 0 0 12px; overflow-wrap: break-word; }
 
+/* ---- os mapas ---- */
+.com-mapa h1 { font-size: clamp(25px, 7.4vw, 29px); }
+.outra-coisa { display: inline-flex; align-items: center; min-height: 48px; font-size: 18px; font-weight: 600; text-decoration-color: var(--borda); text-underline-offset: 4px; }
+.sub-do-mapa { margin-top: 4px; font-size: 17px; line-height: 1.3; color: var(--cinza); }
+.quadro-do-mapa { position: relative; margin-top: 6px; }
+.sub-do-mapa + .quadro-do-mapa, h1 + .quadro-do-mapa { margin-top: 12px; }
+.mapa { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.mapa path { stroke: #fff; stroke-width: 3.2; stroke-linejoin: round; cursor: pointer; }
+.muitas .mapa path { stroke-width: 1.4; }
+.mapa .aqui { fill: none; stroke: var(--tinta); stroke-width: 8; pointer-events: none; }
+.muitas .mapa .aqui { stroke-width: 7; }
+.mapa .bolhas { fill: var(--cor); stroke: none; pointer-events: none; }
+.mapa text { fill: var(--tinta); stroke: #fff; stroke-width: 12; stroke-linejoin: round; font-family: var(--letra); pointer-events: none; }
+.de-perto { border-radius: 14px; overflow: hidden; }
+.legenda-do-mapa { margin-top: 12px; }
+.legenda-do-mapa p { font-size: 16px; line-height: 1.3; color: var(--cinza); }
+.legenda-do-mapa ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.legenda-do-mapa li { font-size: 15px; line-height: 1.2; }
+.legenda-do-mapa i { display: block; height: 12px; margin-bottom: 5px; border-radius: 3px; }
+.cartao-do-mapa { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--risco); }
+.cartao-do-mapa h2 { font-size: 22px; line-height: 1.15; }
+.cartao-do-mapa .grande { margin-top: 6px; }
+#do-lugar > .fala { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--risco); }
+.miolo > .perguntas, #do-lugar > .perguntas { padding: 0; margin-top: 10px; }
+.menores a { min-height: 60px; padding: 8px 0; }
+.menores b { font-size: 19px; line-height: 1.18; }
+.menores em { flex: none; font-size: 19px; font-weight: 700; }
+.menores [aria-current] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.miolo > .busca { margin-top: 18px; }
+.miolo > .grande, .miolo > .fala { margin-top: 16px; }
+.em-partes { display: flex; gap: 2px; height: 16px; margin-top: 14px; border-radius: 8px; overflow: hidden; }
+.partes-do-mapa { margin-top: 10px; }
+.partes-do-mapa li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 18px; line-height: 1.2; }
+.partes-do-mapa i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+.partes-do-mapa span { flex: 1; min-width: 0; }
+/* os rostos de quem mandou mais emendas */
+.rosto { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--claro); font-weight: 700; }
+.rosto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.no-mapa { position: absolute; translate: -50% -50%; cursor: pointer; }
+.no-mapa .rosto { width: clamp(22px, 8.3cqi, 28px); height: clamp(22px, 8.3cqi, 28px); font-size: 14px; box-shadow: 0 0 0 1.5px #fff; }
+.quem-mandou li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 7px 0; border-bottom: 1px solid var(--risco); font-size: 19px; line-height: 1.15; font-weight: 600; }
+.quem-mandou li:last-child { border-bottom: 0; }
+.quem-mandou span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.quem-mandou b { flex: none; font-weight: 700; }
+.estados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.estados button { width: 100%; height: 100%; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 12px; background: var(--suave); font-size: 17px; line-height: 1.15; font-weight: 600; text-align: left; }
+.estados button:active { background: var(--risco); }
+.estados [aria-current] { box-shadow: inset 0 0 0 2px var(--tinta); }
+.estados li:first-child { grid-column: 1 / -1; }
+@container (max-width: 15.5em) { .legenda-do-mapa ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .estados button { padding: 6px 8px; font-size: 16px; } }
+
 /* a imagem de "Mandar para alguém" é desenhada a partir desta folha, fora da tela (mandar.js) */
 .retrato { position: fixed; left: -9999px; top: 0; display: flex; flex-direction: column; background: #fff; font-variant-numeric: normal; }
 .retrato *, .retrato { view-transition-name: none !important; font-variant-numeric: normal !important; }

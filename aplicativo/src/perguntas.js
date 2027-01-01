@@ -149,7 +149,7 @@ const comAsPartes = (a, [nome, resposta, resto]) => [nome, [resposta, ...a.parte
 function telaTudo(d, c, pilha, depois) {
   const nome = c.tudo;
   return { nome, titulo: nome, fonte: () => fonteDa(c, []), html: `<main class="cheia assunto cor-geral">
-    ${barraDoAlto(c.lugar === "cidade" ? botaoVoltar("#/inicio", "Início") : botaoVoltar(`${c.raiz}dinheiro`, c.nome))}
+    ${barraDoAlto(c.lugar === "cidade" && !c.outra ? botaoVoltar("#/inicio", "Início") : botaoVoltar(`${c.raiz}dinheiro`, c.nome))}
     <div class="cabeca">
       <h1 tabindex="-1">${x(nome)}</h1>
       ${c.lugar === "brasil" ? "" : `<p class="no-ano">${c.lugar === "estado" ? `${x(c.nome)}, ` : ""}${milhar(d.pop)} moradores</p>`}

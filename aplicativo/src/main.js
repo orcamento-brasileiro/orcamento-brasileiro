@@ -11,10 +11,11 @@ import { arquivo, caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolh
 import * as dinheiro from "./dinheiro.js";
 import { bandeira, CIDADEZINHA, desenhoDoAssunto } from "./desenhos.js";
 import { abrirFolha, telaDoInicio, tirarFolha } from "./inicio.js";
-import { emUf, lugarDe } from "./lugar.js";
+import { emUf, lugarDe, oBrasil } from "./lugar.js";
 import { mandar } from "./mandar.js";
+import * as mapas from "./mapas.js";
 import * as perguntas from "./perguntas.js";
-import { desviar, esquecerNomes, repor, semDados, semRepetir } from "./telas.js";
+import { daVez, desviar, esquecerNomes, repor, semDados, semRepetir } from "./telas.js";
 import { deCidade, escapar as x, procurar, UFS } from "./texto.js";
 
 const tela = document.getElementById("tela");
@@ -177,11 +178,13 @@ function telaSemRede() {
   document.getElementById("de-novo").onclick = () => avisos.abrirSite({ deNovo: true });
 }
 
+/** A cidade de um código do IBGE, com o endereço dela no site, para abrir outra além da escolhida. */
+const achar = (ibge) => { const k = CIDADES.find((o) => String(o[2]) === ibge); return k && { nome: k[0], uf: k[1], ibge: k[2], caminho: caminho(k) }; };
 let vez = 0;
 async function navegar() {
   // Uma tela que demora não aparece por cima da que a pessoa abriu depois.
   const minha = ++vez, aindaAqui = () => minha === vez, mostrarSe = (html, titulo) => (aindaAqui() ? mostrar(html, titulo) : false);
-  const c = cidade(), novo = !c && !pulou(), [lugar, [nome, ...resto]] = lugarDe(location.hash, c);
+  const c = cidade(), novo = !c && !pulou(), [lugar, [nome, ...resto]] = lugarDe(location.hash, c, achar);
   if (nome === "sem-rede") return telaSemRede();
   if (nome === "cidade") return telaCidade();
   if (novo) return comeco() || nome === "boas-vindas" ? telaBoasVindas() : location.replace("#/boas-vindas?comeco");
@@ -192,6 +195,7 @@ async function navegar() {
   const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
   // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
   const quebrou = (e) => { semDados(lugar, mostrarSe, "Não deu para abrir esta página"); throw e; };
+  if (nome === "mapa") return mapas.abrir([nome, ...resto], c, mostrarSe).catch(quebrou);
   if (modulo && lugar) return modulo.abrir([nome, ...resto], lugar, mostrarSe, `${SITE}${lugar.caminho}/`, c).catch(quebrou);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.
   if (c) {
@@ -212,7 +216,7 @@ addEventListener("hashchange", navegar);
 // perdia o toque seguinte, em qualquer botão. Quando a página escuta todos os toques, a conta recomeça a cada um.
 addEventListener("touchstart", () => {}, { passive: true });
 addEventListener("tentar", navegar);   // "Tentar de novo" (telas.js)
-tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, lugarDe(location.hash, cidade())[0], b); });
+tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, { ...(lugarDe(location.hash, cidade(), achar)[0] ?? oBrasil), ...daVez()?.assina }, b); });
 // A palavra explicada, na tela ou dentro de uma folha.
 addEventListener("click", (e) => { const b = e.target.closest?.(".termo"); if (b) perguntas.explicar(b); });
 addEventListener("keydown", (e) => { const b = e.target.closest?.(".termo"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); b.click(); } });

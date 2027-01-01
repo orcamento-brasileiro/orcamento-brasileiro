@@ -27,19 +27,19 @@ const pedir = async (modo, fazer) => { try { const b = await banco(), p = fazer(
 /** Espera no máximo `ms`; depois disso, segue sem a resposta. */
 const ate = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
 const HORA = 36e5, naMao = new Map(), vindo = new Map();
+/** Os arquivos da cidade escolhida, do estado dela e do país ficam no aparelho. Os de outra cidade, só enquanto o aplicativo está aberto, e só os da última. */
+const fica = (tipo, qual) => tipo === "geral" || qual === "brasil" || [cidade()?.ibge, codigoDoEstado(cidade()?.ibge)].includes(qual);
 /** Onde o arquivo fica guardado: o estado e o governo federal têm o lugar deles, ao lado do da cidade. */
-const gaveta = (tipo, qual) => (qual === "brasil" ? `brasil/${tipo}` : qual < 100 ? `estado/${tipo}` : tipo);
+const gaveta = (tipo, qual) => (!fica(tipo, qual) ? `outra/${tipo}` : qual === "brasil" ? `brasil/${tipo}` : qual < 100 ? `estado/${tipo}` : tipo);
 async function baixar(tipo, qual) {
   const parar = new AbortController(), relogio = setTimeout(() => parar.abort(), 12000);
   try {
     const r = await fetch(`${CIDADES}/${tipo && `${tipo}/`}${qual}.${APERTADO ? "z" : "json"}`, { signal: parar.signal });
     if (!r.ok) throw new Error(r.status);
     const dado = APERTADO ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json();
-    // Quem trocou de cidade no meio do caminho não fica com o arquivo da cidade de antes.
-    if (tipo === "geral" || qual === "brasil" || [cidade()?.ibge, codigoDoEstado(cidade()?.ibge)].includes(qual)) {
-      if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, gaveta(tipo, qual)));
-      naMao.set(gaveta(tipo, qual), { qual, dado });
-    }
+    // Quem trocou de cidade no meio do caminho não guarda o arquivo da cidade de antes.
+    if (!APERTADO && fica(tipo, qual)) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, gaveta(tipo, qual)));
+    naMao.set(gaveta(tipo, qual), { qual, dado });
     return dado;
   } catch { return null; } finally { clearTimeout(relogio); }
 }
@@ -49,7 +49,7 @@ export async function arquivo(tipo, qual) {
   const guarda = gaveta(tipo, qual), chave = `${tipo}/${qual}`;
   if (naMao.get(guarda)?.qual === qual) return naMao.get(guarda).dado;
   if (!vindo.has(chave)) vindo.set(chave, (async () => {
-    const guardado = APERTADO ? null : await ate(pedir("readonly", (a) => a.get(guarda)), 1000);
+    const guardado = APERTADO || !fica(tipo, qual) ? null : await ate(pedir("readonly", (a) => a.get(guarda)), 1000);
     if (guardado?.qual !== qual) return baixar(tipo, qual);
     naMao.set(guarda, { qual, dado: guardado.dado });
     if (Date.now() - guardado.quando > HORA) baixar(tipo, qual);

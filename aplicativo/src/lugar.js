@@ -21,9 +21,12 @@ export const daCidade = (c) => ({ ...c, lugar: "cidade", raiz: "#/", fala: c.uf 
 export const doEstado = (c) => ({ nome: UFS[c.uf], uf: c.uf, ibge: codigoDoEstado(c.ibge), caminho: `/estados/${c.uf.toLowerCase()}`, lugar: "estado", raiz: "#/estado/", fala: FALAS.estado, de: `do estado ${deUf(c.uf)}`, em: `no estado ${deUf(c.uf)}`, tudo: "Tudo sobre o estado", assina: `Estado ${deUf(c.uf)}` });
 /** As telas do governo federal (scripts/federal.mjs): não dependem da cidade. */
 export const oBrasil = { nome: "Governo federal", ibge: "brasil", caminho: "", lugar: "brasil", raiz: "#/brasil/", fala: FALAS.brasil, de: "do governo federal", em: "no governo federal", tudo: "Tudo sobre o governo federal", assina: "Governo federal" };
-/** O lugar de um endereço daqui e o resto dele: "#/estado/area/saude" → [o estado, ["area", "saude"]]. */
-export function lugarDe(endereco, c) {
+/** As telas de outra cidade, aberta no mapa ou na busca do Menu: a escolhida continua a mesma. */
+export const deOutra = (c) => ({ ...daCidade(c), raiz: `#/de/${c.ibge}/`, outra: true });
+/** O lugar de um endereço daqui e o resto dele: "#/estado/area/saude" → [o estado, ["area", "saude"]]. `achar` dá a cidade de um código do IBGE. */
+export function lugarDe(endereco, c, achar) {
   const [, ...partes] = endereco.split(/[/?]/), estado = partes[0] === "estado";
   if (partes[0] === "brasil") return [oBrasil, partes.slice(1)];
+  if (partes[0] === "de") { const o = achar?.(partes[1]); return o ? [deOutra(o), partes.slice(2)] : [null, [""]]; }
   return [c && (estado && c.uf !== "DF" ? doEstado(c) : daCidade(c)), estado ? partes.slice(1) : partes];
 }

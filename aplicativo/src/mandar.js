@@ -45,6 +45,17 @@ async function pintar(g, e, base) {
   const c = getComputedStyle(e), r = e.getBoundingClientRect(), [l, t, w, h] = [r.left - base.left, r.top - base.top, r.width, r.height];
   if (c.display === "none" || c.visibility === "hidden" || !w) return;
   if (e.localName === "svg") { const i = await imagemDe(e, r); if (i) g.drawImage(i, l, t, w, h); return; }
+  if (e.localName === "img") {   // só as que vêm dentro dos dados: uma imagem de outro endereço impediria de guardar o quadro
+    if (!e.src.startsWith("data:")) return;
+    await e.decode().catch(() => {});
+    if (!e.naturalWidth) return;
+    g.save();
+    g.beginPath();
+    g.roundRect(l, t, w, h, c.borderTopLeftRadius.endsWith("%") ? w / 2 : parseFloat(c.borderTopLeftRadius) || 0);
+    g.clip();
+    g.drawImage(e, l, t, w, h);
+    return g.restore();
+  }
   const raio = c.borderRadius.split(" ").map((v) => (v.endsWith("%") ? (parseFloat(v) * Math.min(w, h)) / 100 : Math.min(parseFloat(v), w / 2, h / 2)));
   const forma = (d = 0) => { g.beginPath(); g.roundRect(l + d, t + d, w - 2 * d, h - 2 * d, raio.map((v) => Math.max(0, v - d))); };
   g.save();

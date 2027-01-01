@@ -3,15 +3,17 @@
 // O servidor, quando existir, responde a (VITE_VIZINHOS). O `codigo` é sorteado pelo aplicativo (dados.js), vai só no corpo do pedido e nunca volta para ninguém:
 //   GET  /pontos/<ibge>.json    {pontos: [{id, tipo, caso, lng, lat, dia: "2027-01-12", viram, foto: endereço ou null}]}, só o que já foi conferido. `viram`: quantas pessoas
 //                               confirmaram, sem contar quem apontou
-//   POST /pontos                {codigo, ibge, tipo, caso, lng, lat, foto: a imagem em texto, ou "", troca: o ponto que esta foto substitui, ou ""} → {id}. Sem nome, e-mail nem telefone.
-//                               403: este código mandou coisa proibida mais de uma vez
+//   POST /pontos                {codigo, envio, ibge, tipo, caso, lng, lat, foto: a imagem em texto, ou "", troca: o ponto que esta foto substitui, ou ""} → {id}. Sem nome, e-mail nem telefone.
+//                               403: este código mandou coisa proibida mais de uma vez. `envio` é sorteado para cada problema: o mesmo código com o mesmo envio é o mesmo ponto, com o que
+//                               chegou por último, e não outro. Com a internet lenta, o pedido chega e a resposta se perde, e a pessoa toca de novo
 //   POST /pontos/<id>           {codigo, resposta: "ainda" ou "consertou"}: vale a última de cada código. Com três "consertou", ou seis meses sem "ainda", o ponto sai do mapa
 //   POST /pontos/<id>/errado    {codigo, motivo}: "pessoa" esconde a foto na hora, e ela é conferida de novo
 //   POST /pontos/<id>/tirar     {codigo}: só quem mandou; a foto é apagada em até 30 dias
 //   POST /pontos/<id>/conferir  {codigo}: quem mandou não concorda; uma vez por foto
+//   Os quatro acima respondem só que deu certo (2xx), sem mais nada.
 //   POST /meus                  {codigo} → {pontos: [{id, tipo, caso, lng, lat, ibge, dia, viram, situacao, motivo, conferido}]}, com as situações e os motivos de meus.js
 import { figura, quem, tela } from "./apontar.js";
-import { apontei, codigo, combinar, combinou, guardarApontei, respondi, responder } from "./dados.js";
+import { apontei, codigo, combinar, combinou, guardarApontei, respondi, responder, sortear } from "./dados.js";
 import { abrirMeus, chamada, deMim, guardarFoto, meusPontos } from "./meus.js";
 import { nomeDoCaso, TIPOS } from "./problemas.js";
 import { REGRAS, regrasNaTela } from "./regras.js";
@@ -19,23 +21,29 @@ import { abrirCartao, botaoVoltar, desviar, esperar, milhar, pintar, semDados, S
 import { deCidade, emCidade, escapar as x } from "./texto.js";
 
 const SERVIDOR = import.meta.env?.VITE_VIZINHOS || "";
-export async function pedir(onde, corpo) {
+export async function pedir(onde, corpo, espera = 20000) {
   if (!SERVIDOR) throw new Error("desligado");
-  const r = await fetch(`${SERVIDOR}${onde}`, { signal: AbortSignal.timeout(20000), ...(corpo ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) } : {}) });
+  const r = await fetch(`${SERVIDOR}${onde}`, { signal: AbortSignal.timeout(espera), ...(corpo ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) } : {}) });
   if (!r.ok) throw new Error(r.status);
-  return r.json();
+  const t = await r.text();
+  return t ? JSON.parse(t) : {};
 }
 /** O servidor é de fora: o que não tem a forma certa não entra. */
-export const inteiros = (pontos) => (Array.isArray(pontos) ? pontos : []).filter((p) => p && TIPOS[p.tipo] && Number.isFinite(p.lng) && Number.isFinite(p.lat) && /^[\w-]{1,40}$/.test(p.id) && /^\d{4}-\d\d-\d\d$/.test(p.dia)).map((p) => ({ ...p, viram: Math.max(0, Math.floor(Number(p.viram) || 0)) }));
-/** Os pontos de uma cidade, só enquanto o aplicativo está aberto. */
+export const inteiros = (pontos) => (Array.isArray(pontos) ? pontos : []).filter((p) => p && TIPOS[p.tipo] && Number.isFinite(p.lng) && Number.isFinite(p.lat) && Math.abs(p.lng) <= 180 && Math.abs(p.lat) <= 90 && typeof p.id === "string" && /^[\w-]{1,40}$/.test(p.id) && /^\d{4}-\d\d-\d\d$/.test(p.dia) && !Number.isNaN(Date.parse(p.dia))).map((p) => ({ ...p, viram: Math.max(0, Math.floor(Number(p.viram) || 0)) }));
+/** Os pontos de uma cidade. O mapa pede de novo cada vez que abre; quem toca num ponto vê os que já vieram. */
 let daqui = null;
 export const esquecerPontos = () => { daqui = null; };
-async function pontosDe(c) {
-  if (daqui?.ibge !== c.ibge) daqui = { ibge: c.ibge, pontos: inteiros((await pedir(`/pontos/${c.ibge}.json`)).pontos) };
+async function pontosDe(c, deNovo) {
+  const tenho = daqui?.ibge === c.ibge;
+  if (tenho && !deNovo) return daqui.pontos;
+  try { daqui = { ibge: c.ibge, pontos: inteiros((await pedir(`/pontos/${c.ibge}.json`)).pontos) }; } catch (e) {
+    if (e.message === "404") daqui = { ibge: c.ibge, pontos: [] };   // ninguém apontou nada nesta cidade
+    else if (!tenho) throw e;
+  }
   return daqui.pontos;
 }
 export const viram = (n) => (n === 0 ? "ninguém confirmou ainda" : n === 1 ? "1 pessoa viu" : `${milhar(n)} pessoas viram`);
-export const haDias = (dia, hoje = new Date()) => { const n = Math.max(0, Math.floor((hoje - new Date(`${dia}T12:00:00-03:00`)) / 864e5)); return n === 0 ? "hoje" : n === 1 ? "há 1 dia" : `há ${milhar(n)} dias`; };
+export const haDias = (dia, hoje = new Date()) => { const n = Math.max(0, Math.round((hoje - new Date(`${dia}T12:00:00`)) / 864e5)); return n === 0 ? "hoje" : n === 1 ? "há 1 dia" : `há ${milhar(n)} dias`; };
 export const frase = (t) => `${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
 export const SEM_REDE = "Não deu para mandar. Confira a internet e tente de novo.";
 /** Com o ponto de outra pessoa na tela, a foto só abre se veio do nosso servidor. */
@@ -44,14 +52,16 @@ const nossa = (foto) => (SERVIDOR && typeof foto === "string" && foto.startsWith
 export const aceitou = () => combinou() >= REGRAS.sim;
 
 // ---- O mapa ----
+/** Sem internet, `pontos` é null: os dos vizinhos não aparecem, e apontar continua funcionando. */
 function telaDoMapa(c, pontos, meus) {
-  const mais = [...pontos].sort((a, b) => b.viram - a.viram).slice(0, 5);
+  const mais = [...(pontos ?? [])].sort((a, b) => b.viram - a.viram).slice(0, 5);
   return tela("Mapa", "O que precisa de conserto", botaoVoltar("#/menu", "Menu"), `
       <h1 tabindex="-1">O que precisa de conserto ${x(emCidade(c.nome))}</h1>
-      <div class="ruas"><div id="ruas"></div><small>© OpenStreetMap</small></div>
+      ${pontos ? `<div class="ruas"><div id="ruas"></div><small>© OpenStreetMap</small></div>` : `<p class="texto">Não deu para abrir o que os vizinhos apontaram. Você pode apontar mesmo assim.</p>`}
       <a class="botao" href="#/apontar/${aceitou() ? "tipo" : "combinado"}">Apontar um problema</a>
       ${meus.length ? `<ul class="perguntas menores"><li><a href="#/apontar/meus"><span><b>O que você apontou</b><small>${chamada(meus)}</small></span>${SETA}</a></li></ul>` : ""}
-      ${mais.length ? `<h2>O que mais gente viu</h2><ul class="perguntas menores">${mais.map((p) => `<li><a href="#/apontar/ponto/${p.id}"><span><b>${x(nomeDoCaso(p))}</b><small>${viram(p.viram)}</small></span>${SETA}</a></li>`).join("")}</ul>` : `<p class="nota">Ninguém apontou nada aqui ainda.</p>`}`, async (onde) => {
+      ${mais.length ? `<h2>O que mais gente viu</h2><ul class="perguntas menores">${mais.map((p) => `<li><a href="#/apontar/ponto/${p.id}"><span><b>${x(nomeDoCaso(p))}</b><small>${viram(p.viram)}</small></span>${SETA}</a></li>`).join("")}</ul>` : pontos ? `<p class="nota">Ninguém apontou nada aqui ainda.</p>` : ""}`, async (onde) => {
+    if (!pontos) return;
     const quadro = onde.querySelector(".ruas");
     let ruas = null;
     addEventListener("hashchange", () => { ruas?.mapa.remove(); ruas = null; }, { once: true });
@@ -67,7 +77,7 @@ const COMBINADOS = [["Só o que é de todos", "Rua, praça, escola, posto. Nada 
 const telaDoCombinado = () => tela("Combinados", "Quatro combinados", botaoVoltar("#/apontar", "Mapa"), `
       <h1 tabindex="-1">Quatro combinados antes de apontar</h1>
       <ul class="perguntas menores inteiras">${COMBINADOS.map(([t, s]) => `<li><div><b>${t}</b><small>${s}</small></div></li>`).join("")}</ul>
-      <div class="par"><a class="contorno" href="#/apontar/regras">Ler as regras</a><button type="button" class="botao">Combinado</button></div>
+      <div class="lado-a-lado"><a class="contorno" href="#/apontar/regras">Ler as regras</a><button type="button" class="botao">Combinado</button></div>
       <p class="nota">${combinou() ? "As regras mudaram. Por isso, o aplicativo pede o seu sim de novo." : "Aparece só na primeira vez."}</p>`, (onde) => { onde.querySelector("button.botao").onclick = () => { combinar(REGRAS.sim); desviar("#/apontar/tipo"); }; });
 const telaDasRegras = () => tela("Regras", "Regras para apontar um problema", aceitou() ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/apontar/combinado", "Combinados"), `
       <h1 tabindex="-1">Regras para apontar um problema</h1>
@@ -139,18 +149,21 @@ export async function abrir([parte, qual], c, mostrar) {
   if (parte === "ponto" && deMim(qual)) return desviar(`#/apontar/meu/${qual}`);
   const rota = location.hash;
   let pontos, meus = [];
-  try { [pontos, meus] = await esperar(Promise.all([pontosDe(c), parte ? [] : meusPontos().catch(() => apontei())]), mostrar); } catch { if (location.hash === rota) semDados({ de: deCidade(c.nome) }, mostrar, "Não deu para abrir o mapa dos vizinhos"); return; }
+  try { [pontos, meus] = await esperar(Promise.all([parte ? pontosDe(c) : pontosDe(c, true).catch(() => null), parte ? [] : meusPontos().catch(() => apontei())]), mostrar); } catch { if (location.hash === rota) semDados({ de: deCidade(c.nome) }, mostrar, "Não deu para abrir o mapa dos vizinhos"); return; }
   if (location.hash !== rota) return;
   if (!parte) return pintar(telaDoMapa(c, pontos, meus), mostrar);
   const p = pontos.find((k) => k.id === qual);
   return p ? pintar(parte === "ponto" ? telaDoPonto(p) : telaDoErrado(p), mostrar) : desviar("#/apontar");
 }
-/** Manda o ponto para o mapa: o tipo, o lugar e a foto. Nada sobre a pessoa. Devolve o código do ponto, ou null se não deu. */
-export async function mandarPonto(c, { tipo, caso, obra, daLista, rua, ponto, foto, troca = "" }, botao) {
+/** Manda o ponto para o mapa: o tipo, o lugar e a foto. Nada sobre a pessoa. Devolve o código do ponto, ou null se não deu; `botao` diz onde está o botão
+ *  na hora da resposta, que pode ser outro: a pessoa saiu da tela e voltou. */
+export async function mandarPonto(c, problema, botao) {
+  const { tipo, caso, obra, daLista, rua, ponto, foto, troca = "" } = problema;
+  problema.envio ??= sortear();
   if (!aceitou()) { desviar("#/apontar/combinado"); return null; }
   try {
     const imagem = foto ? await new Promise((certo, erro) => { const l = new FileReader(); l.onload = () => certo(l.result.split(",")[1]); l.onerror = () => erro(l.error); l.readAsDataURL(foto.arquivo); }) : "";
-    const { id } = await pedir("/pontos", { codigo: codigo(true), ibge: c.ibge, tipo, caso, lng: ponto[0], lat: ponto[1], foto: imagem, troca });
+    const { id } = await pedir("/pontos", { codigo: codigo(true), envio: problema.envio, ibge: c.ibge, tipo, caso, lng: ponto[0], lat: ponto[1], foto: imagem, troca }, 120000);   // a foto demora na internet fraca
     if (!/^[\w-]{1,40}$/.test(id)) throw new Error("resposta");
     // O nome da rua, o da obra e o da cidade não vão para o servidor: ficam aqui, para o texto da ouvidoria.
     guardarApontei([{ id, tipo, caso, obra, daLista, rua, lng: ponto[0], lat: ponto[1], ibge: c.ibge, cidade: { nome: c.nome, uf: c.uf, ibge: c.ibge }, dia: new Date().toLocaleDateString("sv-SE"), viram: 0, situacao: "esperando", comFoto: !!foto }, ...apontei().filter((p) => p.id !== troca && p.id !== id)]);
@@ -159,8 +172,8 @@ export async function mandarPonto(c, { tipo, caso, obra, daLista, rua, ponto, fo
     esquecerPontos();
     return id;
   } catch (e) {
-    if (e.message === "403") abrirCartao("Este telefone não pode mandar", "<p>Fotos mandadas daqui desrespeitaram as regras mais de uma vez. Se você não concorda, escreva para contato@orcamentobrasileiro.com.br.</p>", botao);
-    else abrirCartao("Não deu para mandar", "<p>Confira a internet e tente de novo.</p>", botao);
+    if (e.message === "403") abrirCartao("Este telefone não pode mandar", "<p>Fotos mandadas daqui desrespeitaram as regras mais de uma vez. Se você não concorda, escreva para contato@orcamentobrasileiro.com.br.</p>", botao());
+    else abrirCartao("Não deu para mandar", "<p>Confira a internet e tente de novo.</p>", botao());
     return null;
   }
 }

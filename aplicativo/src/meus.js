@@ -14,7 +14,7 @@ const SITUACOES = {
   esperando: { fala: (p) => `esperando a conferência${p.comFoto === false ? "" : " da foto"}`, abre: "meu" },
   recusada: { fala: () => "a foto não entrou no mapa", abre: "motivo" },
   tirada: { fala: () => "saiu do mapa", abre: "motivo" },
-  denovo: { fala: () => "vai ser conferido de novo" },
+  denovo: { fala: () => "vai ser conferido de novo", abre: "meu" },   // as regras prometem: dá para tirar a qualquer hora
   consertado: { fala: () => "3 pessoas disseram que consertaram" },
   parado: { fala: () => "saiu do mapa: 6 meses sem ninguém confirmar" },
 };
@@ -47,9 +47,12 @@ export function juntar(deles, daqui) {
 export async function meusPontos() {
   const c = codigo(), antes = apontei();
   if (!c) return [];
-  const agora = juntar((await pedir("/meus", { codigo: c })).pontos, antes), ficou = new Set(agora.map((p) => p.id));
+  const { pontos } = await pedir("/meus", { codigo: c });
+  if (!Array.isArray(pontos)) throw new Error("resposta");
+  // A foto e a rua só existem aqui: some o que o servidor não tem mais, e não o que veio de um jeito que esta versão do aplicativo não entende.
+  const la = new Set(pontos.map((p) => p?.id)), lidos = juntar(pontos, antes), sei = new Set(lidos.map((p) => p.id)), agora = [...lidos, ...antes.filter((p) => la.has(p.id) && !sei.has(p.id))];
   guardarApontei(agora);
-  for (const p of antes) if (!ficou.has(p.id)) guardarFoto(p.id, null);
+  for (const p of antes) if (!la.has(p.id)) guardarFoto(p.id, null);
   return agora;
 }
 /** A frase pequena da linha "O que você apontou": o que precisa de atenção ou, sem nada assim, quantos são. */
@@ -90,13 +93,13 @@ async function tirarDoMapa(p, aviso) {
   return true;
 }
 function telaDoMeu(p, c, foto) {
-  const nome = nomeDoCaso(p), espera = p.situacao === "esperando", q = quem(p.cidade ?? c);
+  const nome = nomeDoCaso(p), deNovo = p.situacao === "denovo", espera = deNovo || p.situacao === "esperando", q = quem(p.cidade ?? c);
   return tela(nome, nome, botaoVoltar("#/apontar/meus", "O que você apontou"), `
       <h1 tabindex="-1">${x(nome)}</h1>
-      <p class="texto">${espera ? `Você mandou ${haDias(p.dia)}. ${p.comFoto === false ? "O ponto aparece para os outros depois de conferido." : "A foto aparece para os outros depois de conferida."}` : `Você apontou ${haDias(p.dia)}. ${frase(viram(p.viram))}`}</p>
+      <p class="texto">${deNovo ? `Você apontou ${haDias(p.dia)}. O ponto vai ser conferido de novo.` : espera ? `Você mandou ${haDias(p.dia)}. ${p.comFoto === false ? "O ponto aparece para os outros depois de conferido." : "A foto aparece para os outros depois de conferida."}` : `Você apontou ${haDias(p.dia)}. ${frase(viram(p.viram))}`}</p>
       ${espera ? "" : `${comFoto(foto, "A foto que você mandou")}${ESTADO(p.id, "Como está lá?")}`}
       <ul class="perguntas menores inteiras"><li><a href="#/apontar/${p.tipo}/texto" id="do-texto"><span><b>Já mandou para a ouvidoria?</b><small>Lá, ${q.para} é ${q.para === "o governo" ? "obrigado" : "obrigada"} a responder. O texto está pronto.</small></span>${SETA}</a></li>${espera ? "" : `<li><div><b>Quando sai do mapa?</b><small>Quando 3 pessoas disserem que já consertaram, ou quando você tirar.</small></div></li>`}</ul>
-      ${espera ? `<button type="button" class="contorno" id="desistir">Desistir de mandar</button><p class="nota" role="status"></p>` : `<a class="contorno" href="#/apontar/tirar/${p.id}">Tirar do mapa</a>`}`, (onde) => {
+      ${espera ? `<button type="button" class="contorno" id="desistir">${deNovo ? "Tirar do mapa" : "Desistir de mandar"}</button><p class="nota" role="status"></p>` : `<a class="contorno" href="#/apontar/tirar/${p.id}">Tirar do mapa</a>`}`, (onde) => {
     if (!espera) ligarEstado(onde, p.id);
     onde.querySelector("#do-texto").onclick = () => naMao(p, c, { mandado: p.id, volta: [`#/apontar/meu/${p.id}`, nome], foto: foto && { arquivo: foto, url: URL.createObjectURL(foto) } });
     const desistir = onde.querySelector("#desistir");

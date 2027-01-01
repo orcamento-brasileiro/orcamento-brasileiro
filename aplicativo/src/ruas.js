@@ -10,6 +10,9 @@ const ESTILO = import.meta.env?.VITE_RUAS || "https://tiles.openfreemap.org/styl
 /** De milésimos de grau (malha.js) para longitude e latitude. */
 const grau = (x, y) => [x / 1000 - 75, 6 - y / 1000], milesimos = ([lng, lat]) => [(lng + 75) * 1000, (6 - lat) * 1000];
 
+/** Bairros em ilhas que o desenho do mapa, mais simples, deixou de fora: um ponto no meio de cada uma, na medida da malha. Paquetá, no Rio de Janeiro. */
+const ILHAS = { 3304557: [[31893, 28762]] };
+
 /** Abre o mapa dentro de `onde`, com a cidade no meio. Devolve {mapa, marcar, ir, meio, fora, rua}; `mexeu` é chamada quando a pessoa arrasta ou aproxima, e `parou`, depois. */
 export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }) {
   const aneis = (malha.mun[cidade.ibge]?.slice(2) ?? malha.uf[cidade.uf]).map(pontos), [x0, y0, x1, y1] = caixa(aneis);
@@ -36,7 +39,7 @@ export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }
   mapa.on("movestart", (e) => { if (e.originalEvent) mexeu(); });
   mapa.on("moveend", parou);
   return {
-    mapa, marcar: (p, html) => new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { innerHTML: html }), anchor: "bottom" }).setLngLat(p).addTo(mapa), ir: (p, zoom = 17) => mapa.jumpTo({ center: p, zoom }), fora: () => foraDe(aneis, milesimos(mapa.getCenter().toArray())), meio: () => mapa.getCenter().toArray(),
+    mapa, marcar: (p, html) => new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { innerHTML: html }), anchor: "bottom" }).setLngLat(p).addTo(mapa), ir: (p, zoom = 17) => mapa.jumpTo({ center: p, zoom }), fora: () => foraDe([...aneis, ...(ILHAS[cidade.ibge] ?? [])], milesimos(mapa.getCenter().toArray())), meio: () => mapa.getCenter().toArray(),
     rua: () => ruaPerto(mapa.getZoom() < 14 ? [] : mapa.querySourceFeatures("openmaptiles", { sourceLayer: "transportation_name" }).flatMap(({ geometry: g, properties: p }) => (g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : []).map((l) => ({ nome: p.name, l }))), mapa.getCenter().toArray()),
   };
 }

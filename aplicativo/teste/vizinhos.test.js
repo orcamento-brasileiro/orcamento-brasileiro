@@ -13,7 +13,7 @@ const { codigo } = await import("../src/dados.js");
 const ponto = { id: "a1", tipo: "rua", caso: 0, lng: -48.27, lat: -18.91, dia: "2026-12-20", viram: 7, ibge: 3170206, situacao: "mapa" };
 
 test("só entra o ponto que tem a forma certa", () => {
-  assert.equal(inteiros([ponto, { ...ponto, id: "<b>" }, { ...ponto, tipo: "lua" }, { ...ponto, lat: "1" }, { ...ponto, dia: "ontem" }, null]).length, 1);
+  assert.equal(inteiros([ponto, { ...ponto, id: "<b>" }, { ...ponto, tipo: "lua" }, { ...ponto, lat: "1" }, { ...ponto, dia: "ontem" }, { ...ponto, dia: "2026-99-99" }, { ...ponto, lat: 200 }, { ...ponto, id: 7 }, null]).length, 1);
   assert.deepEqual(inteiros({ pontos: 1 }), []);
   assert.equal(inteiros([{ ...ponto, viram: "<i>" }])[0].viram, 0);
 });
@@ -22,6 +22,9 @@ test("quantas pessoas viram e há quantos dias", () => {
   assert.equal(frase(viram(0)), "Ninguém confirmou ainda.");
   const hoje = new Date("2027-01-01T15:00:00Z");
   assert.deepEqual(["2027-01-01", "2026-12-31", "2026-12-20"].map((d) => haDias(d, hoje)), ["hoje", "há 1 dia", "há 12 dias"]);
+  // De manhã cedo também: a conta é de dia para dia, e não de 24 em 24 horas.
+  assert.deepEqual(["2027-01-01", "2026-12-31", "2026-12-24"].map((d) => haDias(d, new Date(2027, 0, 1, 9))), ["hoje", "há 1 dia", "há 8 dias"]);
+  assert.deepEqual(["2027-01-01", "2026-12-31"].map((d) => haDias(d, new Date(2027, 0, 1, 23, 59))), ["hoje", "há 1 dia"]);
 });
 test("a lista junta o que o servidor diz com o que só o aparelho sabe", () => {
   const [p] = juntar([{ ...ponto, rua: "de fora", obra: "de fora" }], [{ id: "a1", rua: "Avenida Brasil", obra: "", comFoto: true }]);

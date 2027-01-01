@@ -76,7 +76,8 @@ export const combinar = (versao) => gravar("combinado", versao);
 export const apontei = () => ler("apontei") ?? [];
 export const guardarApontei = (l) => gravar("apontei", l);
 /** O código sorteado deste aparelho, que só o nosso servidor recebe: conta cada pessoa uma vez e diz quais pontos são dela. Não vem do telefone nem diz quem a pessoa é. */
-export const codigo = (sortear = false) => { let c = ler("codigo"); if (!c && sortear) { c = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join(""); gravar("codigo", c); } return c; };
+export const codigo = (novo = false) => { let c = ler("codigo"); if (!c && novo) { c = sortear(); gravar("codigo", c); } return c; };
+export const sortear = () => [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join("");
 export const respondi = (id) => (ler("respostas") ?? {})[id];
 export const responder = (id, r) => gravar("respostas", { ...ler("respostas"), [id]: r });
 /** A conversa (conversa.js, desligada): se a pessoa deixou mandar as perguntas e quantas fez hoje. As perguntas não ficam guardadas. */

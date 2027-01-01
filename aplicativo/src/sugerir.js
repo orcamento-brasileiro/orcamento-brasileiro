@@ -22,10 +22,15 @@ export function linhasDaConta({ areas, outras = [] }) {
   const resto = 100 - [...l, ...presas].reduce((s, a) => s + a.n, 0);
   return [...l, ...(resto ? [{ cod: RESTO, nome: "Todo o resto", n: resto, pelo: dividas?.n ?? 0, sub: dividas?.n ? `${reais(dividas.n)} ${dividas.n === 1 ? "é" : "são"} de dívidas e repasses` : "" }] : []), ...presas];
 }
-/** "R$ 46 milhões", "R$ 1,2 bilhão", "R$ 350 mil". Com `vezes`, quanto são tantos desses, na mesma medida e a partir do número já arredondado: as pessoas somam o que leem. */
+/** "R$ 46 milhões", "R$ 1,2 bilhão", "R$ 350 mil". Com `vezes`, quanto são tantos desses, a partir do número já arredondado e sem arredondar de novo: as pessoas somam o que leem.
+ *  Três vezes R$ 450 milhões são R$ 1,35 bilhão. */
 export function porExtenso(v, vezes = 1) {
-  const [n, um, varios] = v >= 999.5e6 ? [v / 1e9, "bilhão", "bilhões"] : v >= 999.5e3 ? [v / 1e6, "milhão", "milhões"] : v >= 1e3 ? [v / 1e3, "mil", "mil"] : [v, "", ""], casas = um && um !== "mil" && n < 9.95 ? 1 : 0, total = (Math.round(n * 10 ** casas) * vezes) / 10 ** casas;
-  return reais(`${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(total)}${um ? `\u00a0${total < 2 ? um : varios}` : ""}`);
+  const NOMES = [["", ""], ["mil", "mil"], ["milhão", "milhões"], ["bilhão", "bilhões"]];
+  let qual = v >= 999.5e6 ? 3 : v >= 999.5e3 ? 2 : v >= 1e3 ? 1 : 0;
+  const n = v / 1000 ** qual, casas = qual > 1 && n < 9.95 ? 1 : 0;
+  let total = (Math.round(n * 10 ** casas) * vezes) / 10 ** casas;
+  if (qual && qual < 3 && total >= 1000) { total /= 1000; qual++; }
+  return reais(`${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 }).format(total)}${qual ? `\u00a0${NOMES[qual][total < 2 ? 0 : 1]}` : ""}`);
 }
 
 /** A divisão da pessoa: o que já tinha feito, se é desta cidade e destas contas. */

@@ -93,7 +93,7 @@ const mapa = { ano: ANO, cidades, duvida, emendas: ANO_DAS_EMENDAS, obras: { em:
 // Quem mudou de cargo tem uma página para cada um: fica a de agora. Quem deixou o governo do estado aparece como eleito, e não como governador.
 const politicos = docPoliticos.politicos.filter((p) => p.atual !== false).map((p) => [p.nome, `${cargoTopo(p)}, ${p.uf}`, `${p.uf.toLowerCase()}/${p.slug}`]).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
 const obras = CIDADES.filter(([, , ibge]) => paradas.mun[ibge]?.[0]).map(([, , ibge]) => {
-  const q = daPasta(`tudo/${ibge}`).perguntas["obras-paradas"], lista = q?.b.findLast((b) => b.t === "lista")?.l.map((l) => l.n) ?? [];   // a última: em Brasília, a primeira é de quem paga
+  const q = daPasta(`tudo/${ibge}`).perguntas["obras-paradas"], lista = q?.b.findLast((b) => b.t === "lista")?.l.filter((l) => !/^[A-Z]{2} · /.test(l.s ?? "")).map((l) => l.n) ?? [];   // a última: em Brasília, a primeira é de quem paga, e nesta há obra de outro lugar, sem cidade
   return [ibge, [...new Set(lista)]];
 }).filter(([, l]) => l.length);
 const busca = { politicos, obras };

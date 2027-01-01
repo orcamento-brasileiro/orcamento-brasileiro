@@ -22,22 +22,24 @@ const FECHAR = icone("M6.500 6.500l11 11M17.500 6.500l-11 11"), ENVIAR = icone("
 // ---- A resposta ----
 /** Número escrito pela inteligência artificial, com algarismo ou por extenso: "30%", "dois bilhões", "a metade", "três em cada dez". Com um que seja, a resposta não aparece. Só o
  *  programa escreve número, no lugar de {0}, {1}…: assim nenhum valor chega trocado, nem com "milhão" no lugar de "bilhão". */
-const SOLTO = /[\d%‰½¼¾]|(?<!\p{L})(?:por cento|metade|dobro|triplo|qu[áa]druplo|ter[çc]os?|quartos?|quintos?|d[ée]cimos?|dezenas?|centenas?|cem|cento|mil|milhar(?:es)?|(?:mi|bi|tri)lh(?:[ãa]o|[õo]es)|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|cat?orze|quinze|dezess?[eé]is|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|(?:duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)ent[oa]s|quinhent[oa]s)(?!\p{L})/iu;
+const SOLTO = /[\d%‰½¼¾]|(?<!\p{L})(?:por cento|metade|dobro|triplo|qu[áa]druplo|ter[çc]os?|quartos?|quintos?|d[ée]cimos?|dezenas?|centenas?|cem|cento|mil|milhar(?:es)?|(?:mi|bi|tri)lh(?:[ãa]o|[õo]es)|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|cat?orze|quinze|dezess?[eé]is|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|zero|dobr(?:a|ou|aram|ar|ando|ado)|(?:du|tri|quadru)plic(?:a|ou|aram|ar|ando|ado)|sextos?|s[ée]timos?|oitavos?|nonos?|cent[ée]simos?|mil[ée]simos?|d[úu]zias?|(?:duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)ent[oa]s|quinhent[oa]s)(?!\p{L})/iu;
 export const temNumeroSolto = (t) => SOLTO.test(t);
 /** O texto com os números no lugar; null se algum não veio. */
-function preenchido(t, numeros) {
-  if (temNumeroSolto(t.replace(/\{\d{1,3}\}/g, ""))) return null;
+function preenchido(t, numeros, semNomes) {
+  if (temNumeroSolto(semNomes(t).replace(/\{\d{1,3}\}/g, ""))) return null;
   let falta = false;
   const pronto = t.replace(/\{(\d{1,3})\}/g, (_, i) => { const n = numeros[i]; if (!["string", "number"].includes(typeof n) || !/\d/.test(n) || String(n).length > 40) falta = true; return n; });
   return falta ? null : pronto;
 }
 const NAO_SEI = { texto: ["Isso eu não sei. Não achei esse número nos dados do Orçamento Brasileiro."], ver: [], mais: [], cartao: null };
-/** O que veio de fora, na forma certa: texto sem HTML, só endereços de telas do aplicativo e nenhum número sem origem. */
-export function conferida(r) {
-  const lista = (l, n) => (Array.isArray(l) ? l.slice(0, n) : []), numeros = lista(r?.numeros, 200), texto = lista(r?.texto, 4).filter((t) => typeof t === "string" && t.trim()).map((t) => preenchido(t, numeros));
+/** O que veio de fora, na forma certa: texto sem HTML, só endereços de telas do aplicativo e nenhum número sem origem. `cidades`: as que têm número
+ *  no nome, como Três Lagoas; escrito igual, ele não conta. */
+export function conferida(r, cidades = []) {
+  const semNomes = (t) => cidades.reduce((s, nome) => s.replaceAll(nome, "·"), t);
+  const lista = (l, n) => (Array.isArray(l) ? l.slice(0, n) : []), numeros = lista(r?.numeros, 200), texto = lista(r?.texto, 4).filter((t) => typeof t === "string" && t.trim()).map((t) => preenchido(t, numeros, semNomes));
   if (!texto.length || texto.includes(null)) return NAO_SEI;
   const k = r.cartao, cartao = k && ["cidade", "estado", "brasil"].includes(k.onde) && /^[a-z-]{2,30}$/.test(k.area) ? { onde: k.onde, area: k.area } : null;
-  return { texto, cartao, ver: lista(r.ver, 2).filter((v) => typeof v?.[0] === "string" && v[0].length <= 40 && !temNumeroSolto(v[0]) && /^#\/[a-z0-9/-]*$/.test(v[1])), mais: lista(r.mais, 2).filter((m) => typeof m === "string" && m.length <= 60 && !temNumeroSolto(m.replace(/(?<!\d)20\d\d(?!\d)/g, ""))) };   // "E em 2024?" pode
+  return { texto, cartao, ver: lista(r.ver, 2).filter((v) => typeof v?.[0] === "string" && v[0].length <= 40 && !temNumeroSolto(semNomes(v[0])) && /^#\/[a-z0-9/-]*$/.test(v[1])), mais: lista(r.mais, 2).filter((m) => typeof m === "string" && m.length <= 60 && !temNumeroSolto(semNomes(m).replace(/(?<!\d)20\d\d(?!\d)/g, ""))) };   // "E em 2024?" pode
 }
 /** O texto com o dinheiro em negrito, e também a frase que diz que não sabe ou que não responde. */
 export const escrita = (t) => x(t).replace(/R\$[\s\u00a0]?\d+(?:[.,]\d+)*(?:[\s\u00a0](?:mil|milhão|milhões|bilhão|bilhões|trilhão|trilhões))?/g, "<b>$&</b>").replace(/^(Isso eu não sei|Eu não digo em quem votar)\./, "<b>$1.</b>");
@@ -108,7 +110,8 @@ function telaDaConversa(c) {
       mostrar(true);
       try {
         const antes = falas.slice(0, -1).filter((k) => k.resposta).slice(-2).map((k) => [k.pergunta, k.resposta.texto.join(" ")]);
-        f.resposta = conferida(await pedir("/perguntar", { pergunta, cidade: c?.ibge ?? null, antes }));
+        const comNumero = (await import("./cidades.json")).default.map(([nome]) => nome).filter(temNumeroSolto).sort((a, b) => b.length - a.length);
+        f.resposta = conferida(await pedir("/perguntar", { pergunta, cidade: c?.ibge ?? null, antes }), comNumero);
         guardarConversa({ ...conversou(), dia: hoje(), n: feitas() + 1 });
         f.cartao = f.resposta.cartao ? await cartaoDe(f.resposta.cartao, c) : "";
       } catch (e) { f.parada = e.message === "429" ? "limite" : "rede"; } finally { esperando = false; }

@@ -64,7 +64,7 @@ function doLugar(tema, d, uf, c, fotos) {
   const t = TEMAS[tema], e = d.uf[uf], nome = nomeDaUf(uf), estados = `#/mapa/${tema}/estados`, daPessoa = c?.uf === uf;
   const escolher = linha(estados, uf === "BR" ? "Escolher o estado pelo nome" : "Escolher outro estado pelo nome");
   if (tema === "emendas") return `<p class="fala">${x(nome)} recebeu <b>${x(e.emendas)}</b></p>
-    ${e.quem.length ? `<h2 class="rotulo">Quem mandou mais, sozinho</h2><ul class="quem-mandou">${e.quem.map(([n, v]) => `<li>${rosto(fotos, n)}<span>${x(n)}</span><b>${x(v)}</b></li>`).join("")}</ul>` : `<p class="texto">${uf === "BR" ? "Toque num estado para ver quem mandou mais." : "Brasília fica fora da lista de quem mandou mais: muitos órgãos e entidades que recebem emendas têm sede lá."}</p>`}
+    ${e.quem.length ? `<h2 class="rotulo">Quem mandou mais, sozinho</h2><ul class="quem-mandou">${e.quem.map(([n, v]) => `<li>${rosto(fotos, n)}<span>${x(n)}</span><b>${x(v)}</b></li>`).join("")}</ul>` : `<p class="texto${uf === "BR" ? " fora-da-imagem" : ""}">${uf === "BR" ? "Toque num estado para ver quem mandou mais." : "Brasília fica fora da lista de quem mandou mais: muitos órgãos e entidades que recebem emendas têm sede lá."}</p>`}
     <ul class="perguntas menores">${escolher}</ul>`;
   if (tema === "obras") {
     const n = daPessoa ? d.mun[c.ibge]?.[OBRAS] ?? 0 : 0;

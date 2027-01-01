@@ -100,7 +100,7 @@ function telaCidade() {
     if (comeco()) return ir("avisos", true);
     if (!escolhas().passou) return ir("avisos");
     await avisos.renovar(cidade(), escolhas());
-    ir("inicio");
+    ir(apontar.aoProblema() || "inicio");
   });
 }
 

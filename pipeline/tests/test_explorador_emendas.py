@@ -5,7 +5,7 @@ import json
 import duckdb
 
 from orcamento_pipeline import fichas_emendas as f
-from orcamento_pipeline.explorador_emendas import NAO_LIBERADO, situacao_do_plano
+from orcamento_pipeline.explorador_emendas import NAO_LIBERADO, panorama, situacao_do_plano, ultimo_ano_fechado
 
 FARIA_LEMOS = "18114280000124"
 
@@ -42,3 +42,13 @@ def test_fichas_so_mostram_o_plano_liberado(tmp_path):
     assert objetos(le(f"entidade/{f.grupo_cnpj(FARIA_LEMOS)}.json")[FARIA_LEMOS]["textos"]) == [("Centro de eventos", "")]
     # A emenda que só tem plano não liberado mostra o plano, com a marca.
     assert objetos(le("emenda/20261405.json")["202614050009"]["textos"]) == [("Praça", NAO_LIBERADO)]
+
+
+def test_ano_so_fecha_com_pagamento_do_seguinte(tmp_path):
+    """Dezembro com algum pagamento não fecha o ano: em 1º de janeiro de 2027, faltava boa parte do mês."""
+    assert ultimo_ano_fechado({2024, 2025, 2026}) == 2025
+    assert ultimo_ano_fechado({2025, 2026, 2027}) == 2026
+    arq = tmp_path / "p.parquet"
+    duckdb.execute(f"""COPY (SELECT 'e' || ano AS emenda, ano, mes, 'FULANO' AS autor, 'Individual' AS tipo, 'Prefeitura' AS grupo, '1' AS ibge,
+        'Saúde' AS area, 2e6 AS valor FROM (VALUES (2025, 12), (2026, 11), (2026, 12)) t(ano, mes)) TO '{arq}' (FORMAT parquet)""")
+    assert [(s["ano"], s["parcial"], s["meses"]) for s in panorama(arq, 2025)["serie"]] == [(2025, False, 12), (2026, True, 12)]

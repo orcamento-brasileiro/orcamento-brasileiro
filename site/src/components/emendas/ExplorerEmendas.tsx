@@ -328,7 +328,8 @@ export default function ExplorerEmendas(props: Props) {
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: `emendas-${estado().ano}-${d}.csv` });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  const anoCorrente = new Date().getFullYear();
+  // O ano ainda aberto vem dos dados, e não do calendário: os pagamentos de dezembro continuam chegando à CGU em janeiro.
+  const anoCorrente = props.serie?.find((p) => p.parcial)?.ano ?? new Date().getFullYear();
   // Os degraus: todas as emendas do ano e cada passo da trilha, com o valor pago e a fatia no passo anterior.
   const degraus = createMemo<Degrau[]>(() => {
     const e = estado();

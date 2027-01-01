@@ -207,7 +207,7 @@ function acompanhar() {
   m.nivel = n;
   if (trocou) m.tocado = false;
   else if (m.tocado && m.sel.id !== "BR") { const o = m.sel.tipo === "mun" ? terra.cidade(m.sel.id) : terra.uf[m.sel.id], r = n === 2 ? 0 : 150 / terra.v.s; if (o && (cx < o.b[0] - r || cx > o.b[2] + r || cy < o.b[1] - r || cy > o.b[3] + r)) m.tocado = false; }
-  const novo = m.tocado ? m.sel : n === 0 ? { tipo: "uf", id: "BR" } : terra.lugarEm(cx, cy, n === 1) ?? m.sel;
+  const novo = m.tocado ? m.sel : n === 0 ? { tipo: "uf", id: "BR" } : terra.lugarEm(cx, cy, n === 1) ?? (m.sel.id === "BR" ? { tipo: "uf", id: terra.maisPerto().uf } : m.sel);   // com o meio no mar, vale o estado mais perto
   // O posto tocado que saiu da tela deixa de ser o da vez.
   const sumiu = m.ponto && !terra.aparece(m.ponto);
   if (trocou || sumiu || novo.id !== m.sel.id) escolher(novo, m.tocado);

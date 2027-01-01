@@ -26,7 +26,7 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
   function fazer(aneis, cx, cy) {
     const an = aneis.map((t) => { const p = Float64Array.from(pontos(t)); for (let i = 1; i < p.length; i += 2) p[i] = daMalha(p[i]); return p; }), d = new Path2D();
     for (const a of an) { d.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) d.lineTo(a[i], a[i + 1]); d.closePath(); }
-    return { d, b: caixa(an), m: cx === undefined ? meio(an) : [cx, daMalha(cy)] };
+    return { d, an, b: caixa(an), m: cx === undefined ? meio(an) : [cx, daMalha(cy)] };
   }
   for (const [k, v] of Object.entries(malha.uf)) uf[k] = { ...fazer(v), uf: k };
   const doUf = {};
@@ -176,7 +176,7 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
   }
 
   // ---- Os dedos ----
-  let ultimo = null, andou = 0, toque = 0, rastro = [];
+  let ultimo = null, andou = 0, toque = 0, rastro = [], roda = 0;
   const ponto = (e) => { const r = tela.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const resumo = () => { const p = [...dedos.values()], x = p.reduce((s, q) => s + q[0], 0) / p.length, y = p.reduce((s, q) => s + q[1], 0) / p.length; return { x, y, d: p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0 }; };
   const aproximar = (x, y, f) => { const [a, b] = paraMundo(x, y); v.s = Math.max(MENOS, Math.min(MAIS, v.s * f)); v.x = a - (x - L / 2) / v.s; v.y = b - (y - centroY()) / v.s; };
@@ -202,10 +202,27 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
     }
     ultimo = r;
   });
+  /** O ponto de divisa ou de costa mais perto do meio do mapa, e de que estado ele é. */
+  function maisPerto() {
+    let perto = Infinity, r = null;
+    for (const k in uf) for (const a of uf[k].an) for (let i = 0; i < a.length; i += 2) { const d = (a[i] - v.x) ** 2 + (a[i + 1] - v.y) ** 2; if (d < perto) { perto = d; r = { x: a[i], y: a[i + 1], uf: k }; } }
+    return r;
+  }
+  /** Quem arrasta ou aproxima demais acaba no mar ou num país vizinho, sem nada na tela: quando o dedo sai, o mapa volta para o pedaço do Brasil que está mais perto. */
+  function assentar() {
+    if (dedos.size) return;
+    const [x0, y0] = paraMundo(0, folga.alto), [x1, y1] = paraMundo(L, A - folga.baixo);
+    for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) if (lugarEm(x0 + ((x1 - x0) * i) / 8, y0 + ((y1 - y0) * j) / 8, true)) return;
+    const { x, y, uf: k0 } = maisPerto(), m = uf[k0].m;
+    if (x > x0 && x < x1 && y > y0 && y < y1) return;
+    // Um pouco para dentro da divisa, para o lugar do meio ser um estado.
+    const l = Math.hypot(m[0] - x, m[1] - y) || 1, k = Math.min(1, 60 / v.s / l);
+    ir({ x: x + (m[0] - x) * k, y: y + (m[1] - y) * k, s: v.s }, 450);
+  }
   const soltou = (e) => {
     if (!dedos.delete(e.pointerId)) return;
     if (dedos.size) { ultimo = resumo(); rastro = []; return; }
-    if (e.type === "pointercancel") return;
+    if (e.type === "pointercancel") return assentar();
     const [x, y] = ponto(e), agora = performance.now();
     if (andou <= 6) {
       if (agora - toque < 300) { toque = 0; const [a, b] = paraMundo(x, y); return ir({ x: a, y: b, s: Math.min(MAIS, v.s * 2.6) }, 350); }   // dois toques seguidos aproximam
@@ -214,15 +231,15 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
     }
     // O mapa ainda desliza um pouco depois que o dedo sai.
     const u = rastro.filter((p) => agora - p[0] < 90);
-    if (u.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (u.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return assentar();
     const dt = u.at(-1)[0] - u[0][0] || 16;
     let vx = ((u.at(-1)[1] - u[0][1]) / dt) * 16, vy = ((u.at(-1)[2] - u[0][2]) / dt) * 16;
-    const um = () => { vx *= 0.93; vy *= 0.93; v.x -= vx / v.s; v.y -= vy / v.s; avisar(true); anda = Math.abs(vx) + Math.abs(vy) > 0.4 ? requestAnimationFrame(um) : null; };
-    if (Math.abs(vx) + Math.abs(vy) > 2) anda = requestAnimationFrame(um);
+    const um = () => { vx *= 0.93; vy *= 0.93; v.x -= vx / v.s; v.y -= vy / v.s; avisar(true); if (Math.abs(vx) + Math.abs(vy) > 0.4) anda = requestAnimationFrame(um); else { anda = null; assentar(); } };
+    if (Math.abs(vx) + Math.abs(vy) > 2) anda = requestAnimationFrame(um); else assentar();
   };
   tela.addEventListener("pointerup", soltou);
   tela.addEventListener("pointercancel", soltou);
-  tela.addEventListener("wheel", (e) => { e.preventDefault(); parar(); aproximar(...ponto(e), Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0035))); avisar(true); }, { passive: false });
+  tela.addEventListener("wheel", (e) => { e.preventDefault(); parar(); aproximar(...ponto(e), Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0035))); avisar(true); clearTimeout(roda); roda = setTimeout(assentar, 250); }, { passive: false });
 
   const dentro = (o, x, y) => x >= o.b[0] && x <= o.b[2] && y >= o.b[1] && y <= o.b[3] && medir.isPointInPath(o.d, x, y);
   /** O estado (`porUf`) ou a cidade num ponto do mapa. Brasília vem antes de Goiás, que fica em volta. */
@@ -241,7 +258,7 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
     return lugarEm(...paraMundo(x, y), nivelDe(v.s) === 0);
   }
   return {
-    v, uf, cidade, redesenhar, ir, caber, lugarEm,
+    v, uf, cidade, maisPerto, redesenhar, ir, caber, lugarEm,
     /** O mapa está indo sozinho para um lugar que já foi dito. */
     get indo() { return indo; },
     /** A cor de tudo mudou. */

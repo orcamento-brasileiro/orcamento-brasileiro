@@ -15,6 +15,8 @@ import { deCidade, emCidade, escapar as x } from "./texto.js";
 /** O que a pessoa está apontando agora: {ibge, tipo, caso, obra, foto: {arquivo, url}, ponto: [longitude, latitude], rua, mapinha: o desenho em volta do
  *  ponto, endereco e escrito: o que ela escreveu, conserta: voltou do fim para mudar uma coisa só}. Com o mapa dos vizinhos ligado, também: `mandado`, o ponto que já foi; `troca`, o que ganha outra foto; `cidade`, a dele; `volta`, para onde o texto pronto volta; `envio`, `mandando` e `falhou`, do pedido. */
 let agora = {}, daLista = false;   // `daLista`: a pessoa passou por "Qual obra?"
+let doMapa = null;   // o lugar em que o mapa do dinheiro estava quando a pessoa tocou em "Apontar um problema" (mapas.js)
+export const noPonto = (ibge, ponto) => { doMapa = { ibge, ponto }; };
 const LADO = 1600;   // a foto menor: abre em qualquer formulário, e ainda se vê o problema
 export { figura };
 /** Quem responde pela cidade: em Brasília não há prefeitura. */
@@ -27,7 +29,7 @@ export const tela = (nome, titulo, voltar, html, ligar) => ({ nome, titulo, liga
 // ---- 1. O que você viu? ----
 const ESCOLHA = LIGADO.vizinhos ? "#/apontar/tipo" : "#/apontar";
 const PRIMEIRO = (tipo) => `#/apontar/${tipo === "obra" ? "obra" : `${tipo}/caso`}`;
-const telaDoTipo = (c) => naFolha({ nome: "O que você viu?", titulo: "Apontar um problema", c, deNovo: true, voltar: LIGADO.vizinhos ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/participar", "Participar"), html: `
+const telaDoTipo = (c, ponto) => naFolha({ nome: "O que você viu?", titulo: "Apontar um problema", c, ponto, deNovo: true, voltar: LIGADO.vizinhos ? botaoVoltar("#/apontar", "Mapa") : botaoVoltar("#/participar", "Participar"), html: `
       <h1 tabindex="-1">O que você viu?</h1>
       <div class="nove">${Object.entries(TIPOS).map(([tipo, { nome, icone }]) => `<a href="${PRIMEIRO(tipo)}"><i>${figura(icone)}</i><span>${nome}</span></a>`).join("")}</div>
       <p class="nota">Perigo agora? Ligue <a href="tel:193">193</a>, bombeiros, ou <a href="tel:190">190</a>, polícia.</p>` });
@@ -260,7 +262,7 @@ export async function abrir([, tipo, passo], c, mostrar) {
     if (vizinhos.sua(tipo)) return vizinhos.abrir([tipo, passo], c, mostrar);
     if (!vizinhos.aceitou()) return desviar("#/apontar/combinado");
   }
-  if (!tipo || tipo === "tipo") { if (agora.pronto || agora.mandado || agora.troca || agora.mandando) retomar({}); return pintar(telaDoTipo(c), mostrar); }
+  if (!tipo || tipo === "tipo") { if (agora.pronto || agora.mandado || agora.troca || agora.mandando) retomar({}); const ponto = doMapa?.ibge === c.ibge ? doMapa.ponto : undefined; doMapa = null; return pintar(telaDoTipo(c, ponto), mostrar); }
   if (!TIPOS[tipo]) return desviar("#/apontar");
   const rota = location.hash;
   if (tipo === "obra" && !passo) {

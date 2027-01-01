@@ -166,6 +166,40 @@ final class TestesDeTela: XCTestCase {
         foto("22-de-volta-ao-assunto")
     }
 
+    /// O mapa do dinheiro: as abas levam o mapa de um lugar a outro, os dedos arrastam e aproximam, e a folha de baixo sobe com a lista.
+    func testMapaDoDinheiro() throws {
+        app.launch()
+        if pagina.buttons["Começar"].waitForExistence(timeout: 30) {
+            comecar()
+            ver("Começar pelo Brasil inteiro").tap()
+        }
+        ver("Tudo sobre")
+        foto("40-inicio")
+        aba("Mapa")
+        let procurar = pagina.buttons["Procurar um lugar"].firstMatch, lista = pagina.buttons["Abrir a lista"].firstMatch
+        try XCTSkipUnless(procurar.waitForExistence(timeout: 20), "sem os números do mapa no servidor, não há mapa")
+        XCTAssertTrue(app.tabBars.firstMatch.isHittable, "no mapa, a barra de baixo continua")
+        foto("41-mapa")
+        let meio = pagina.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.4))
+        meio.tap()
+        ver("de cada R$")
+        foto("42-estado")
+        meio.press(forDuration: 0.05, thenDragTo: pagina.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        pagina.pinch(withScale: 3, velocity: 2)
+        sleep(2)
+        foto("43-aproximado")
+        lista.tap()
+        ver("As cidades de")
+        foto("44-lista")
+        pagina.buttons["Fechar a lista"].firstMatch.tap()
+        procurar.tap()
+        app.typeText("Santos")
+        pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Santos'")).firstMatch.tap()
+        ver("Santos")
+        sleep(2)
+        foto("45-santos")
+    }
+
     /// Apontar um problema pelo mapa: o que viu, onde está (com a pergunta do iPhone), o endereço escrito com o teclado aberto, e o texto pronto.
     @available(iOS 16.4, *)   // dizer ao simulador onde ele está
     func testApontarPeloMapa() {

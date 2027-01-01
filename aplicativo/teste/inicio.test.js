@@ -88,6 +88,6 @@ test("Participar: Brasília não tem prefeitura, e sem cidade a tela pede uma", 
   assert.deepEqual(links(telaDeParticipar(null)), ["#/cidade"]);
 });
 test("Ajustes: a cidade, a ordem, os avisos e o site; sem cidade não há aviso", () => {
-  assert.match(texto(telaDosAjustes(mg, { assuntos: ["emendas", "saude"] }, true)), /Uberlândia sua cidade, em Minas Gerais Trocar O que vem primeiro no Início Saúde e emendas Avisos Ligados Mais no site Política de privacidade$/);
+  assert.match(texto(telaDosAjustes(mg, { assuntos: ["emendas", "saude"] }, true)), /Uberlândia sua cidade, em Minas Gerais Trocar Mostrar as notas A nota da cidade e a de cada assunto O que vem primeiro no Início Saúde e emendas Avisos Ligados Mais no site Política de privacidade$/);
   assert.ok(!links(telaDosAjustes(null, { assuntos: [] }, false)).includes("#/avisos"));
 });

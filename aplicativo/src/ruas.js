@@ -13,21 +13,8 @@ const grau = (x, y) => [x / 1000 - 75, 6 - y / 1000], milesimos = ([lng, lat]) =
 /** Bairros em ilhas que o desenho do mapa, mais simples, deixou de fora: um ponto no meio de cada uma, na medida da malha. Paquetá, no Rio de Janeiro. */
 const ILHAS = { 3304557: [[31893, 28762]] };
 
-/** Abre o mapa dentro de `onde`, com a cidade no meio. Devolve {mapa, marcar, ir, meio, fora, rua}; `mexeu` é chamada quando a pessoa arrasta ou aproxima, e `parou`, depois. */
-export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }) {
-  const aneis = (malha.mun[cidade.ibge]?.slice(2) ?? malha.uf[cidade.uf]).map(pontos), [x0, y0, x1, y1] = caixa(aneis);
-  const mapa = new maplibregl.Map({
-    container: onde, style: ESTILO, ...(ponto ? { center: ponto, zoom: 17 } : { bounds: [grau(x0, y1), grau(x1, y0)] }), minZoom: 5, maxZoom: 19,
-    attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
-    locale: { "Map.Title": "Mapa das ruas" },
-  });
-  mapa.touchZoomRotate.disableRotation();
-  await new Promise((certo, erro) => {
-    const relogio = setTimeout(() => erro(new Error("demorou")), 15000);
-    mapa.once("load", () => { clearTimeout(relogio); certo(); });
-    mapa.once("error", (e) => { if (!mapa.isStyleLoaded()) { clearTimeout(relogio); erro(e.error); } });
-  }).catch((erro) => { mapa.remove(); throw erro; });
-  // As cores do papel do site: o chão, a água e o verde; o que é prédio, divisa e estrada de ferro sai.
+/** As cores do papel do site: o chão, a água e o verde; o que é prédio, divisa e estrada de ferro sai. */
+function pintarRuas(mapa) {
   for (const { id, type } of mapa.getStyle().layers) {
     if (/building|boundary|railway|aeroway|shield|country/.test(id)) mapa.setLayoutProperty(id, "visibility", "none");
     else if (/^label_(city|town)/.test(id)) mapa.setLayerZoomRange(id, 0, 13);   // de perto, o nome da cidade fica embaixo do ponto
@@ -41,6 +28,23 @@ export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }
     else if (/^highway_.*_inner$/.test(id)) mapa.setPaintProperty(id, "line-color", "#f8e9bf");
     else if (/^highway-name-(minor|major)$/.test(id)) { mapa.setPaintProperty(id, "text-color", "#4b473f"); mapa.setPaintProperty(id, "text-halo-color", "#fff"); mapa.setLayoutProperty(id, "text-size", 14); }
   }
+}
+const abriu = (mapa) => new Promise((certo, erro) => {
+  const relogio = setTimeout(() => erro(new Error("demorou")), 15000);
+  mapa.once("load", () => { clearTimeout(relogio); certo(); });
+  mapa.once("error", (e) => { if (!mapa.isStyleLoaded()) { clearTimeout(relogio); erro(e.error); } });
+}).catch((erro) => { mapa.remove(); throw erro; });
+/** Abre o mapa dentro de `onde`, com a cidade no meio. Devolve {mapa, marcar, ir, meio, fora, rua}; `mexeu` é chamada quando a pessoa arrasta ou aproxima, e `parou`, depois. */
+export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }) {
+  const aneis = (malha.mun[cidade.ibge]?.slice(2) ?? malha.uf[cidade.uf]).map(pontos), [x0, y0, x1, y1] = caixa(aneis);
+  const mapa = new maplibregl.Map({
+    container: onde, style: ESTILO, ...(ponto ? { center: ponto, zoom: 17 } : { bounds: [grau(x0, y1), grau(x1, y0)] }), minZoom: 5, maxZoom: 19,
+    attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+    locale: { "Map.Title": "Mapa das ruas" },
+  });
+  mapa.touchZoomRotate.disableRotation();
+  await abriu(mapa);
+  pintarRuas(mapa);
   if (!ponto) await centro(mapa, cidade);
   mapa.on("movestart", (e) => { if (e.originalEvent) mexeu(); });
   mapa.on("moveend", parou);
@@ -58,4 +62,16 @@ async function centro(mapa, { nome }) {
     const achado = achar();
     if (achado) return void mapa.jumpTo({ center: achado.geometry.coordinates, zoom: 15 });
   }
+}
+/** As ruas por baixo do mapa do dinheiro (terra.js), que é quem manda: aqui ninguém arrasta. Devolve {andar(meio, aproximação), tirar}. */
+export async function abrirFundo(onde, { center, zoom }) {
+  const mapa = new maplibregl.Map({ container: onde, style: ESTILO, center, zoom, minZoom: 0, maxZoom: 20, interactive: false, attributionControl: false, fadeDuration: 0, locale: { "Map.Title": "Mapa das ruas" } });
+  await abriu(mapa);
+  pintarRuas(mapa);
+  for (const { id } of mapa.getStyle().layers) if (/^label_(city|town)/.test(id)) mapa.setLayerZoomRange(id, 0, 24);   // aqui não há ponto no meio para o nome atrapalhar
+  return {
+    // As duas figuras mudam no mesmo instante: um quadro de atraso faria as ruas escorregarem debaixo dos pontos.
+    andar(meio, z) { mapa.jumpTo({ center: meio, zoom: z }); mapa.redraw(); },
+    medida: () => mapa.resize(), figura: () => { mapa.redraw(); return mapa.getCanvas(); }, tirar: () => mapa.remove(),
+  };
 }

@@ -123,7 +123,7 @@ function telaAssuntos() {
     </div>
   </main>`, "O que você quer ver primeiro");
   ligarVoltar(tela);
-  document.getElementById("guardar").onclick = () => { guardarGosto({ assuntos: [...tela.querySelectorAll('input[name="assunto"]:checked')].map((i) => i.value) }); ir("inicio"); };
+  document.getElementById("guardar").onclick = () => { guardarGosto({ ...gosta(), assuntos: [...tela.querySelectorAll('input[name="assunto"]:checked')].map((i) => i.value) }); ir("inicio"); };
 }
 
 // --- 2. Escolher os avisos ---------------------------------------------------------------------------------------

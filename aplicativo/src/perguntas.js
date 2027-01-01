@@ -1,6 +1,7 @@
 // "Todos os números": as mesmas perguntas da página da cidade (do estado, do governo federal) no site, um quadro por tela, feitas aqui dentro. Também a busca em todas elas (quem a mostra é o Início), as listas
 // inteiras, as emendas e os contratos um por um. Os textos e os números vêm de scripts/dados.mjs, estados.mjs e federal.mjs; o desenho de cada pedaço está em pecas.js.
-import { arquivo } from "./dados.js";
+import { arquivo, gosta } from "./dados.js";
+import { notaNaTela, verNoMapa } from "./notas.js";
 import { desenhoDaPergunta } from "./desenhos.js";
 import { frase } from "./figuras.js";
 import { linkDeComparar } from "./comparar.js";
@@ -125,6 +126,9 @@ function telaPergunta(d, c, id, minha) {
 
 // ---- Um assunto e o índice ----
 const linhaDePergunta = (d, c, cap, id) => `<li><a href="${c.raiz}p/${id}">${desenhoDaPergunta(id)}<span><b>${x(nomeNaLista(d, cap, id))}</b><small>${x(curta(d.perguntas[id]))}</small></span>${SETA}</a></li>`;
+/** Na saúde e na educação da cidade, a nota do assunto; e o caminho para ele no mapa, nos assuntos que o mapa tem. */
+const NO_MAPA = { saude: "saude", educacao: "educacao", emendas: "emendas", "de-onde": "origem", obras: "obras", "nota-da-cidade": "nota" };
+const notaEMapa = (d, c, id) => { const qual = c.lugar === "cidade" ? c.ibge : c.lugar === "estado" ? c.uf : "BR", notas = gosta().notas !== false, tema = NO_MAPA[id]; return `${notas ? notaNaTela(d, c, id) : ""}${tema && (notas || tema !== "nota") && !(c.uf === "DF" && /saude|educacao|origem/.test(tema)) ? verNoMapa(tema, qual) : ""}`; };
 function telaCapitulo(d, c, cap, minha) {
   return { nome: nomeDo(d, cap), titulo: `${nomeDo(d, cap)} ${c.assina}`, site: cap.a ?? `#${cap.id}`, html: `<main class="cheia assunto cor-${COR[cap.id] ?? "geral"}">
     ${barraDoAlto(botaoVoltar(c.indice, c.tudo), BOTAO_ENDERECO)}
@@ -134,6 +138,7 @@ function telaCapitulo(d, c, cap, minha) {
       ${avisosDe(d, c, cap)}
       ${comparacao(d, c, cap.id, minha)}
     </div>
+    ${notaEMapa(d, c, cap.id)}
     <ul class="perguntas com-desenho">${cap.q.map((id) => linhaDePergunta(d, c, cap, id)).join("")}</ul>
     ${linkDaLista(d, c, { emendas: "emendas", compras: "contratos" }[cap.id], "tudo")}
   </main>` };
@@ -167,7 +172,8 @@ export function buscaNosAssuntos(d, c, pilha) {
   const textos = [...areas, ...perguntas].map((o) => ({ ...o, t: o.t.map((_, k) => paraBusca(o.t.slice(0, k + 1).join(" "))) }));
   return (texto) => { const tem = buscador(texto), onde = textos.map(({ t }) => (tem ? t.findIndex(tem) : -1)); return [0, 1, 2].map((k) => textos.filter((_, i) => onde[i] === k)); };
 }
-export const linhaDoIndice = (onde, nome, sub, id = "") => `<li><a href="${onde}"${id ? ` class="cor-${COR[id] ?? "geral"}"` : ""}>${id ? desenhoDaPergunta(id) : ""}<span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${SETA}</a></li>`;
+/** `embaixo`: o que vem depois do nome, já em HTML (a nota do assunto, no Início). */
+export const linhaDoIndice = (onde, nome, sub, id = "", embaixo = "") => `<li><a href="${onde}"${id ? ` class="cor-${COR[id] ?? "geral"}"` : ""}>${id ? desenhoDaPergunta(id) : ""}<span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}${embaixo}</span>${SETA}</a></li>`;
 
 // ---- As listas inteiras ----
 const PASSO = 40;

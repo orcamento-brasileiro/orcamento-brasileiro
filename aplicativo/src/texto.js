@@ -123,3 +123,12 @@ export function numeroEFrase(frase) {
   for (const [re, fazer] of MOLDES) { const m = re.exec(certa); if (m) { const [n, t] = fazer(...m.slice(1)); return t.trim() ? [n, t.trim().replace(/^[,:]\s*/, "").replace(/\.$/, "")] : null; } }
   return null;
 }
+
+// ---- Os valores em dinheiro ----
+const numero = (v, casas = 0) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(v), E = "\u00a0";
+/** Com uma casa até 9,9 e sem nenhuma dali para cima: "2,3 bilhões", "43 bilhões". */
+const grande = (v, nomes) => { for (const [n, um, muitos] of nomes) if (v >= n * .9995) { const q = v / n; return `${numero(q, q < 9.95 ? 1 : 0)}${E}${q < 1.95 ? um : muitos}`; } return null; };
+/** Um valor em reais, como se fala: "R$ 2,3 bilhões", "R$ 476 milhões", "R$ 85 mil". */
+export const emReais = (v) => `R$${E}${grande(v, [[1e12, "trilhão", "trilhões"], [1e9, "bilhão", "bilhões"], [1e6, "milhão", "milhões"]]) ?? (v >= 1e4 ? `${numero(v / 1e3)}${E}mil` : numero(v))}`;
+/** O mesmo valor, que pode ir para duas linhas antes de "milhões", onde há pouco lugar. */
+export const emDuasLinhas = (v) => v.replace(/[\s\u00a0](?=(?:mil|milhão|milhões|bilhão|bilhões|trilhão|trilhões)$)/, " ");

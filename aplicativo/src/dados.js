@@ -16,7 +16,7 @@ const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 // O último de cada tipo fica no aparelho (IndexedDB): a cidade escolhida e o estado dela abrem na hora, e também sem internet. Os que têm mais de uma hora
 // aparecem do mesmo jeito, e o novo vem por trás, para a próxima tela.
 const APERTADO = import.meta.env?.VITE_APERTADO;   // na cópia de teste os arquivos vão apertados dentro do aplicativo: não há o que guardar
-const FORMATO = 2;   // sobe quando os arquivos mudam de forma: o que está guardado na forma antiga some
+const FORMATO = 3;   // sobe quando os arquivos mudam de forma: o que está guardado na forma antiga some
 const banco = () => new Promise((certo, erro) => {
   const p = indexedDB.open("arquivos", FORMATO);
   p.onupgradeneeded = () => { if (p.result.objectStoreNames.contains("a")) p.result.deleteObjectStore("a"); p.result.createObjectStore("a"); };
@@ -64,7 +64,7 @@ export const guardarCidade = (c) => gravar("cidade", c);
 /** Que avisos a pessoa quer e se já passou por essa tela. */
 export const escolhas = () => ({ emendas: true, contas: true, passou: false, ...ler("avisos") });
 export const guardarEscolhas = (e) => gravar("avisos", e);
-/** Os assuntos que a pessoa quer ver no Início (nenhum = os mais comuns). */
+/** O que a pessoa quer ver: os assuntos que vêm primeiro no Início (nenhum = os mais comuns) e se as notas aparecem (`notas: false`, quem as desligou). */
 export const gosta = () => ({ assuntos: [], ...ler("gosta") });
 export const guardarGosto = (g) => gravar("gosta", g);
 /** A divisão que a pessoa fez em "Sugerir o orçamento" (sugerir.js): {ibge, ano, mais: {área: R$ a mais ou a menos}, antes: o que vem primeiro na saúde}. Não sai do aparelho. */

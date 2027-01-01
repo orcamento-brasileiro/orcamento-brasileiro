@@ -9,7 +9,8 @@ import { arquivo, gosta } from "./dados.js";
 import { bandeira, desenho, MARCA } from "./desenhos.js";
 import { guardadas } from "./guardar.js";
 import { LIGADO } from "./ligado.js";
-import { daCidade, doEstado, FALAS, oBrasil } from "./lugar.js";
+import { daCidade, doEstado, emUf, FALAS, oBrasil } from "./lugar.js";
+import { abrirNota, mostrador, naGrade, notaDe, notaDoMeio } from "./notas.js";
 import { assuntosDe, avisosDoLugar, buscaNosAssuntos, fonteDa, linhaDoIndice } from "./perguntas.js";
 import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, continuar, desviar, FORA, GUARDA, milhar, pintar, reais, SETA } from "./telas.js";
 import { escapar as x, UFS } from "./texto.js";
@@ -48,29 +49,33 @@ export function abas(c, lugar) {
   const onde = lugares(c, UFS), mesmo = c?.nome === UFS[c?.uf];
   return onde.length < 2 ? "" : `<nav class="abas" aria-label="Lugares">${onde.map((l) => { const nome = !mesmo || l.lugar === "uniao" ? l.nome : l.lugar === "cidade" ? "Cidade" : "Estado"; return `<a href="${l.endereco}"${l.endereco === lugar.indice ? ' aria-current="page"' : ""}>${bandeira(l.lugar, c)}<span>${x(nome)}</span></a>`; }).join("")}</nav>`;
 }
-/** O que entra embaixo da busca. `d`: as perguntas; `p`: a pilha; um dos dois pode não ter vindo. */
-export function miolo(d, p, lugar, escolhidos = []) {
+/** As notas aparecem, a não ser que a pessoa as tenha desligado nos Ajustes. */
+const comNotas = () => gosta().notas !== false;
+/** O que entra embaixo da busca. `d`: as perguntas; `p`: a pilha; um dos dois pode não ter vindo. `notas`: as da cidade aparecem na grade; `mapa`: os números do mapa, com a nota da cidade do meio
+ *  do estado e do país. */
+export function miolo(d, p, lugar, escolhidos = [], notas = false, mapa = null) {
   const faixa = p?.areas ? faixaDosCem(p, lugar) : "";
   if (!d) return `${faixa}<div class="sem-numeros"><p class="texto">Não deu para abrir os números ${x(lugar.de)}. Confira a internet e tente de novo.</p><button type="button" class="contorno" data-de-novo>Tentar de novo</button></div>`;
   const assuntos = emOrdem(d, lugar, escolhidos, !!faixa), onome = lugar.tudo.replace("Tudo sobre ", ""), impar = assuntos.length % 2, VIDEO = "Ver em vídeo", COMO = "Como lemos as contas";
   // Um assunto sozinho na última linha ganha a companhia do que viria embaixo.
   const par = !impar ? "" : d.video ? `<li><a href="${x(d.video)}">${desenho("video", "cor-geral")}<span><b>${VIDEO}</b></span></a></li>` : `<li><button type="button" data-como>${desenho("balanca", "cor-geral")}<span><b>${COMO}</b></span></button></li>`;
-  const n = lugar.outra ? 0 : guardadas().length;
+  const n = lugar.outra ? 0 : guardadas().length, nota = notas && lugar.lugar === "cidade" ? notaDe(d) : null;
   return `${avisosDoLugar(d, lugar)}${faixa}
     ${n ? `<a class="o-que-guardou" href="#/guardadas">${GUARDA}<span>O que você guardou</span><b>${n}</b>${SETA}</a>` : ""}
-    <ul class="perguntas com-desenho grade">${assuntos.map((a) => linhaDoIndice(a.onde, a.nome, "", a.id)).join("")}${par}</ul>
+    ${notas && lugar.lugar !== "cidade" ? notaDoMeio(mapa, lugar.lugar === "brasil" ? "BR" : lugar.uf, lugar.lugar === "brasil" ? "no Brasil" : emUf(lugar.uf)) : ""}
+    <ul class="perguntas com-desenho grade">${assuntos.map((a) => linhaDoIndice(a.onde, a.nome, "", a.id, nota ? naGrade(d, nota, a.id) : "")).join("")}${par}</ul>
     ${d.video && !impar ? `<a class="tudo" href="${x(d.video)}">Ver ${x(onome)} em vídeo${FORA}</a>` : ""}
     ${!impar || d.video ? `<button type="button" class="tudo" data-como>${COMO}${SETA}</button>` : ""}
     ${lugar.outra ? "" : `<button type="button" class="tudo" data-mandar="endereco">Mandar para alguém${SETA}</button>`}`;
 }
 /** `c`: a cidade escolhida, se há uma; `lugar`: de quem é a tela (lugar.js); `pop`, os moradores (sem ele, os números ainda não chegaram, e a linha guarda o lugar). */
-export function telaDoLugar(lugar, c, dentro, pop) {
+export function telaDoLugar(lugar, c, dentro, pop, nota = null) {
   const [diz, largo] = dica();
   return `<main class="cheia assunto inicio cor-geral">
     ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="alto-do-inicio"><p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p><a class="mudar" href="#/ajustes">${CONTROLES}Ajustes</a></div>${abas(c, lugar)}`}
     <div class="cabeca">
-      ${lugar.outra ? `<div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>` : `<h1 tabindex="-1">${x(lugar.tudo)}</h1>`}
-      <p class="no-ano" id="moradores">${moradores(lugar, pop)}</p>
+      <div class="cabeca-com-nota"><div>${lugar.outra ? `<div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>` : `<h1 tabindex="-1">${x(lugar.tudo)}</h1>`}
+      <p class="no-ano" id="moradores">${moradores(lugar, pop)}</p></div><span id="a-nota">${nota ? mostrador(nota) : ""}</span></div>
       <input class="busca lupa" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${diz}" style="--largo: ${largo}" aria-label="Procurar um assunto, uma cidade ou um político" enterkeyhint="search">
       <p class="nota" role="status"></p>
       <p class="so-leitor" role="status" id="quantos"></p>
@@ -129,7 +134,8 @@ function adiantar(c) {
   }, 1200);
 }
 async function abrirLugar(lugar, c, mostrar) {
-  const aqui = location.hash, numeros = Promise.all([arquivo("tudo", lugar.ibge), arquivo("", lugar.ibge)]), escolhidos = gosta().assuntos;
+  const aqui = location.hash, daCidadeDele = lugar.lugar === "cidade", notas = comNotas(), numeros = Promise.all([arquivo("tudo", lugar.ibge), arquivo("", lugar.ibge), notas && !daCidadeDele ? esperar(arquivo("mapa", "brasil"), 2500) : null]), escolhidos = gosta().assuntos;
+  const dentroDe = ([d, p, mapa]) => miolo(d, p, lugar, escolhidos, notas, mapa), notaDaqui = (d) => (notas && daCidadeDele ? notaDe(d) : null);
   const ja = await esperar(numeros, 250);   // quase sempre já estão no aparelho
   if (location.hash !== aqui) return;
   const ligarMiolo = (tela) => {
@@ -139,23 +145,29 @@ async function abrirLugar(lugar, c, mostrar) {
   };
   adiantar(c);
   let onde = null;
-  await pintar({ nome: lugar.tudo, titulo: lugar.tudo, site: `${SITE}${lugar.caminho}/`, html: telaDoLugar(lugar, c, ja ? miolo(...ja, lugar, escolhidos) : `<p class="texto abrindo" role="status">Abrindo…</p>`, ja && (ja[0]?.pop ?? 0)), ligar(tela) {
+  await pintar({ nome: lugar.tudo, titulo: lugar.tudo, site: `${SITE}${lugar.caminho}/`, html: telaDoLugar(lugar, c, ja ? dentroDe(ja) : `<p class="texto abrindo" role="status">Abrindo…</p>`, ja && (ja[0]?.pop ?? 0), ja && notaDaqui(ja[0])), ligar(tela) {
     onde = tela.querySelector("#do-lugar-inteiro");
     // A aba, ou o mesmo lugar achado na busca, abre do começo e sem deixar um passo.
     tela.firstElementChild.onclick = (e) => { const para = e.target.closest('.abas a, #achados a[href^="#/inicio"]')?.getAttribute("href"); if (para && para !== location.hash) { e.preventDefault(); desviar(para, true); } };
     ligarBusca(tela, c, lugar, numeros, ja);
+    tela.querySelector("#a-nota").onclick = async (e) => { const b = e.target.closest("[data-nota]"); if (b) abrirNota((await numeros)[0], lugar, b); };
     ligarMiolo(tela);
   } }, mostrar);
   if (ja) return;
-  const [d, p] = await numeros;
+  const vieram = await numeros, [d] = vieram, nota = notaDaqui(d);
   if (!onde?.isConnected) return;   // a pessoa já foi para outra tela, que pode ter este mesmo endereço: a de outra cidade escolhida
-  onde.innerHTML = miolo(d, p, lugar, escolhidos);
+  onde.innerHTML = dentroDe(vieram);
+  if (nota) document.querySelector("#a-nota").innerHTML = mostrador(nota);
   document.querySelector("#moradores").textContent = moradores(lugar, d?.pop ?? 0);
   ligarMiolo(onde);
   continuar();
 }
+/** A aba em que a pessoa esteve por último: é por ela que o mapa começa. */
+let aba = "";
+export const abaDoInicio = () => aba;
 /** Abre o Início: #/inicio (a cidade escolhida ou, sem ela, o país), #/inicio/estado ou #/inicio/brasil. */
 export async function abrir([, qual], c, mostrar) {
+  aba = (qual === "brasil" || qual === "estado") && c ? qual.replace("brasil", "uniao") : c ? "cidade" : "uniao";
   if (!qual) return abrirLugar(c ? daCidade(c) : oBrasil, c, mostrar);
   if (qual === "brasil" && c) return abrirLugar(oBrasil, c, mostrar);
   if (qual === "estado" && c && c.uf !== "DF") return abrirLugar(doEstado(c), c, mostrar);

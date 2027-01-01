@@ -5,11 +5,13 @@
 //   <pasta>/mapa/brasil.json = {
 //     ano, cidades: {origem, saude, educacao}, duvida: [ibge], emendas, obras: {em, total, semCidade}     o ano das contas; quantas cidades entraram em cada mapa; as que
 //         ficaram de fora porque a conta entregue pode ter erro; o ano das emendas; o mês da lista do TCU
-//     uf: {uf: {n, origem, saude, educacao, meio: {origem, saude, educacao}, emendas, quem: [[nome, R$]], obras}}     e "BR", o país; `n`, quantas cidades tem;
+//     uf: {uf: {n, origem, saude, educacao, meio: {origem, saude, educacao}, emendas, quem: [[nome, R$]], obras, mi, nota}}     e "BR", o país; `n`, quantas cidades tem;
 //         `meio`, o da cidade do meio: metade tem isso ou mais. Brasília não tem prefeitura, e só tem as emendas e as obras
-//     mun: {ibge: [do estado, de Brasília, do fundo das escolas, da própria cidade, empréstimos, saúde, educação, obras paradas]}
+//     mun: {ibge: [do estado, de Brasília, do fundo das escolas, da própria cidade, empréstimos, saúde, educação, obras paradas, emendas, nota, posição]}
 //   }
 //   Os cinco primeiros são de cada R$ 100 que a prefeitura recebeu e somam 100; a saúde e a educação, de cada R$ 100 que ela gastou. Sem conta que sirva, null.
+//   As emendas da cidade vêm em reais (o mesmo total do Início) e, no estado, `mi` é o de `emendas`, em milhões, para a cor. A nota é a do IBDM, o índice da vida na cidade, vezes
+//   cem, com o lugar dela entre todas; `nota`, no estado, é a da cidade do meio.
 //   <pasta>/rostos/brasil.json = {nome: a foto de quem mandou mais emendas, para abrir sem internet}
 //   <pasta>/busca/brasil.json = {politicos: [[nome, cargo, "mg/fulano"]], obras: [[ibge, [nomes]]]}
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,7 +27,8 @@ if (!pastaDita) throw new Error("diga a pasta: node --max-old-space-size=4000 sc
 const pasta = resolve(pastaDita), ler = (caminho) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../${caminho}`, import.meta.url)), "utf8")), daPasta = (caminho) => JSON.parse(readFileSync(`${pasta}/${caminho}.json`, "utf8"));
 const CIDADES = JSON.parse(readFileSync(new URL("../src/cidades.json", import.meta.url), "utf8")), TEMAS = ["origem", "saude", "educacao"];
 
-const site = await abrirSite(), { lib } = site, { docEstados } = await lib("cidades"), { avisosDe } = await lib("avisos"), { emendasDe } = await lib("indicadores"), { docObrasParadas, mesAno } = await lib("obras-paradas"), { cargoTopo, docPoliticos } = await lib("politicos");
+const site = await abrirSite(), { lib } = site, { docCidades, docEstados } = await lib("cidades"), { avisosDe } = await lib("avisos"), { emendasDe } = await lib("indicadores"), { docObrasParadas, mesAno } = await lib("obras-paradas"), { cargoTopo, docPoliticos } = await lib("politicos");
+const indice = ler("site/public/data/indice-cidades/cidades.json").cidades, notas = new Map(indice.map((c) => [String(c[0]), [Math.round(c[4] * 1000), c[5]]]));   // [ibge, nome, uf, moradores, índice, posição…]
 const ANO = Math.min(...docEstados.cidades.map((e) => e.ano)), contas = ler(`site/public/data/mapa/anos/${ANO}.json`).mun, paradas = await docObrasParadas();
 /** Onde está cada coisa na linha de uma cidade (site/public/data/mapa/anos). */
 const GASTOU = 1, SAUDE = 2, EDUCACAO = 3, RECEBEU = 6, PROPRIA = 7, UNIAO = 8, ESTADO = 9, FUNDEB = 10, EMPRESTIMOS = 11, DE_ONDE = [ESTADO, UNIAO, FUNDEB, PROPRIA, EMPRESTIMOS];
@@ -36,9 +39,10 @@ function problema(ibge) {
   const motivos = avisosDe(Number(ibge), "mun").find((a) => a.tipo === "dado")?.anos.find((a) => a.ano === ANO)?.motivos ?? [];
   return !motivos.length ? "" : motivos.every((m) => m.tipo === "falta") ? "repasse" : "duvida";
 }
+const emendas = Object.fromEntries(docEstados.cidades.map((e) => [e.uf, emendasDe(e, "uf")])), cidadeDe = new Map(docCidades.cidades.map((c) => [c.ibge, c]));
 const deFora = (p) => p[0] + p[1] + p[2], fora = { repasse: 0, duvida: 0, semConta: 0 }, mun = {}, somas = {}, doMeio = {}, duvida = [];
 for (const [, uf, codigo] of CIDADES) {
-  const ibge = String(codigo), v = contas[ibge], obras = paradas.mun[ibge]?.[0] ?? 0;
+  const ibge = String(codigo), v = contas[ibge], obras = paradas.mun[ibge]?.[0] ?? 0, [nota, posicao] = notas.get(ibge) ?? [null, null], emenda = Math.round((uf === "DF" ? emendas.DF : emendasDe(cidadeDe.get(codigo), "mun"))?.total ?? 0);
   const inteira = uf !== "DF" && v?.length >= 21 && v[GASTOU] > 0 && v[RECEBEU] > 0 && [SAUDE, EDUCACAO, ...DE_ONDE].every((i) => v[i] !== null), defeito = problema(ibge), ruim = inteira ? defeito : "semConta";
   if (ruim && uf !== "DF") fora[ruim]++;
   if (defeito === "duvida" && uf !== "DF") duvida.push(codigo);
@@ -47,7 +51,7 @@ for (const [, uf, codigo] of CIDADES) {
   if (origem && Math.abs(soma(partes) / v[RECEBEU] - 1) > 0.005) throw new Error(`as partes da receita de ${ibge} não somam o total`);
   const tela = uf !== "DF" && v?.[GASTOU] > 0 && v[SAUDE] !== null && v[EDUCACAO] !== null && defeito !== "duvida" ? daPasta(ibge) : null,   // só falta a receita? O gasto serve
      parte = (cod) => (tela?.ano === ANO ? tela.areas.find((a) => a.cod === cod) ?? tela.outras?.find((a) => a.cod === cod) : undefined), vale = (a) => (!a ? null : a.texto ? 0 : a.n);
-  const linha = [...(origem ?? Array(5).fill(null)), vale(parte("10")), vale(parte("12")), obras];
+  const linha = [...(origem ?? Array(5).fill(null)), vale(parte("10")), vale(parte("12")), obras, emenda, nota, posicao];
   if (linha.some((n) => n)) mun[ibge] = linha;
   for (const onde of [uf, "BR"]) {
     const s = (somas[onde] ??= { n: 0, origem: DE_ONDE.map(() => 0), gastou: 0, saude: 0, educacao: 0 }), m = (doMeio[onde] ??= { origem: [], saude: [], educacao: [] });
@@ -62,7 +66,7 @@ const doMeioDe = (l) => l.sort((a, b) => a - b)[l.length >> 1], cidades = Object
 // Os nomes e as fotos são os do mapa das emendas do site, da versão que está no ar; o total é o do Início e o das telas do estado.
 const publicado = ler("site/public/data/emendas-mapa/resumo.json"), baixar = async (caminho) => { const r = await fetch(`${publicado.base}/${caminho}`); if (!r.ok) throw new Error(`${caminho}: ${r.status}`); return r; };
 const rostos = await (await baixar("rostos-uf.json")).json(), autores = await (await baixar("autores.json")).json(), porAutor = new Map(docPoliticos.politicos.filter((p) => p.autor).map((p) => [p.autor, p.nome]));
-const emendas = Object.fromEntries(docEstados.cidades.map((e) => [e.uf, emendasDe(e, "uf")])), ANO_DAS_EMENDAS = emendas.MG.ano, oAno = publicado.anos.indexOf(ANO_DAS_EMENDAS);
+const ANO_DAS_EMENDAS = emendas.MG.ano, oAno = publicado.anos.indexOf(ANO_DAS_EMENDAS);
 if (oAno < 0) throw new Error(`o mapa das emendas não tem ${ANO_DAS_EMENDAS}`);
 /** O que as telas do estado dizem de cada um: é outra carga dos mesmos pagamentos, e as duas telas têm de dizer o mesmo número. */
 const semAcento = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().trim(), nasTelas = ler("site/public/data/indicadores/emendas.json").autores, codigoDa = Object.fromEntries(docEstados.cidades.map((e) => [e.uf, String(e.ibge)]));
@@ -79,10 +83,10 @@ for (const onde of [...docEstados.cidades.map((e) => e.uf).sort(), "BR"]) {
     const foto = autores[autor]?.foto;
     if (foto && !fotos[nomeDe(autor)]) fotos[nomeDe(autor)] = `data:image/jpeg;base64,${Buffer.from(await (await baixar(foto.replace("fotos/", "mini/"))).arrayBuffer()).toString("base64")}`;
   }
-  const temConta = onde !== "DF" && m.origem.length > 0;
+  const temConta = onde !== "DF" && m.origem.length > 0, recebeu = onde === "BR" ? soma(Object.values(emendas).map((e) => e.total)) : emendas[onde].total;
   uf[onde] = {
     n: s.n, ...(temConta ? { origem: Math.round((100 * deFora(s.origem)) / soma(s.origem)), saude: Math.round((100 * s.saude) / s.gastou), educacao: Math.round((100 * s.educacao) / s.gastou), meio: Object.fromEntries(TEMAS.map((t) => [t, doMeioDe(m[t])])) } : {}),
-    emendas: emReais(onde === "BR" ? soma(Object.values(emendas).map((e) => e.total)) : emendas[onde].total), quem: quem.map(([autor, v]) => [nomeDe(autor), emReais(v)]), obras: onde === "DF" ? paradas.mun["5300108"]?.[0] ?? 0 : (onde === "BR" ? paradas.brasil : paradas.uf[onde]).total[0],   // o DF tem na lista também contratos que só foram assinados lá
+    emendas: emReais(recebeu), mi: Math.round(recebeu / 1e6), nota: doMeioDe(indice.filter((c) => onde === "BR" || c[2] === onde).map((c) => Math.round(c[4] * 1000))), quem: quem.map(([autor, v]) => [nomeDe(autor), emReais(v)]), obras: onde === "DF" ? paradas.mun["5300108"]?.[0] ?? 0 : (onde === "BR" ? paradas.brasil : paradas.uf[onde]).total[0],   // o DF tem na lista também contratos que só foram assinados lá
   };
 }
 const comCidade = soma(Object.values(mun).map((l) => l[7]));

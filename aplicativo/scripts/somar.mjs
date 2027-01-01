@@ -115,9 +115,6 @@ export function queSomam(valores) {
   return r;
 }
 const numero = (v, casas = 0) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(v), E = "\u00a0";
-/** Com uma casa até 9,9 e sem nenhuma dali para cima: "2,3 bilhões", "43 bilhões". */
-const grande = (v, nomes) => { for (const [n, um, muitos] of nomes) if (v >= n * .9995) { const q = v / n; return `${numero(q, q < 9.95 ? 1 : 0)}${E}${q < 1.95 ? um : muitos}`; } return null; };
-/** Um valor em reais, como se fala: "R$ 2,3 bilhões", "R$ 476 milhões", "R$ 85 mil". */
-export const emReais = (v) => `R$${E}${grande(v, [[1e12, "trilhão", "trilhões"], [1e9, "bilhão", "bilhões"], [1e6, "milhão", "milhões"]]) ?? (v >= 1e4 ? `${numero(v / 1e3)}${E}mil` : numero(v))}`;
+export { emReais } from "../src/texto.js";
 /** Quantos moradores, para entrar antes de "moradores": "762 mil", "11,9 milhões de", "4.109". */
 export const gente = (pop) => (pop >= 999500 ? `${numero(Math.round(pop / 1e5) / 10, 1)}${E}${pop < 1.95e6 ? "milhão" : "milhões"} de` : pop >= 1e4 ? `${numero(pop / 1e3)}${E}mil` : numero(pop));

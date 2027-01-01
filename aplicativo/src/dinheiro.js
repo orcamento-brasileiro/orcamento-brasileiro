@@ -8,6 +8,7 @@ import { bolinhas, coluna, deCadaCem, duasBarras, frase, lapis, mil, numeroGrand
 import { linkDeComparar } from "./comparar.js";
 import { emUf, FALAS } from "./lugar.js";
 import { sumiu } from "./guardadas.js";
+import { verNoMapa } from "./notas.js";
 import { doBairro, naCidade, recadoDe } from "./perto.js";
 import { seloDaNota } from "./pecas.js";
 import { fonteDa, quadroDaPergunta } from "./perguntas.js";
@@ -73,6 +74,7 @@ function telaArea(d, c, id, minha, juntos) {
     </div>
     ${miuda ? `<ul class="miudas">${a.partes.map((p, i) => `<li><p><span>${x(p.nome)}</span><b>${x(p.v)}</b></p><span class="trilho solta"><i class="cheia-barra" style="width:${Math.max(1, (100 * valor[i]) / Math.max(...valor))}%"></i></span></li>`).join("")}</ul>` : a.partes.length > 1 ? coluna(a.partes) : ""}
     ${a.nota ? `<p class="nota da-area">${x(a.nota)}</p>` : ""}
+    ${["saude", "educacao"].includes(id) && c.lugar !== "brasil" && c.uf !== "DF" ? verNoMapa(id, c.lugar === "cidade" ? c.ibge : c.uf) : ""}
     ${a.perguntas.length ? `<ul class="perguntas">${a.perguntas.map((q) => { if (q.tipo !== "lugar") return linhaDaPergunta(`${c.raiz}area/${id}/${q.id}`, q); const l = doMeuLugar(q, minha, juntos); return l ? linhaDaPergunta(l.vai, l) : ""; }).join("")}</ul>` : ""}
     ${["saude", "educacao"].includes(id) ? linkDeComparar(id, c, minha) : ""}
     ${a.cap ? `<a class="tudo" href="${c.raiz}cap/${a.cap}">${TODOS(a)}${SETA}</a>` : ""}

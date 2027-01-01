@@ -19,6 +19,7 @@ import { LIGADO } from "./ligado.js";
 import { lugarDe, oBrasil } from "./lugar.js";
 import { mandar } from "./mandar.js";
 import * as mapas from "./mapas.js";
+import "./ouvir.js";
 import * as participar from "./participar.js";
 import * as sugerir from "./sugerir.js";
 import * as perguntas from "./perguntas.js";
@@ -212,6 +213,8 @@ async function navegar() {
   else location.replace("#/inicio");
 }
 addEventListener("hashchange", navegar);
+if (LIGADO.ajudante) avisos.ajudante();   // o botão de perguntar, ao lado da barra
+if (import.meta.env?.VITE_MEDIR) import("../teste/ajudante/aparelho.js").then(async (m) => m.medir((await import("../teste/ajudante/ajuste.jsonl?raw")).default.trim().split("\n").map(JSON.parse).slice(...import.meta.env.VITE_MEDIR.split(",").map(Number))));   // só na cópia de medir
 // No iPhone, um toque que faz algo aparecer vale como "passar por cima", e não como toque. Depois de arrastar por cima das bolinhas do palpite, ele guardava isso e
 // perdia o toque seguinte, em qualquer botão. Quando a página escuta todos os toques, a conta recomeça a cada um.
 addEventListener("touchstart", () => {}, { passive: true });

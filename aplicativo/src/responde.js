@@ -65,28 +65,42 @@ async function doLugar(k, rotas, { onde, ano, tema }, c, { arquivo, achar }) {
     if (tipo === "area" && pilha?.abertas?.[id]) {
       const a = pilha.abertas[id], dentro = ano && ano !== pilha.ano ? (await arquivo("anos", l.ibge))?.[ano]?.[`dentro-${id}`]?.r : null;
       if (dentro?.length) return { texto: emFrases(dentro).map((t, i) => (i ? t : `Em ${ano}. ${t}`)), cartao: cartao(`${l.raiz}p/dentro-${id}`, `${a.nome}, ano a ano`, l.assina, "", id, a.cod), rota: `${l.raiz}p/dentro-${id}`, p: a.nome, lugar: l };
-      return { texto: [`<b>${r$(a.n)}</b> de cada ${r$(100)} ${DONO[k](l)} vão para ${x(a.fala)}. Foram ${x(a.v)} em ${pilha.ano}.`, ...(ano && ano !== pilha.ano ? [`Para ${ano}, esse número eu não tenho.`] : [])], cartao: cartao(aberta, a.nome, l.assina, barra(a.n, DONO[k](l)), id, a.cod), rota: aberta, p: a.nome, lugar: l };
+      return { texto: [`<b>${r$(a.n)}</b> de cada ${r$(100)} ${DONO[k](l)} vão para ${x(a.fala)}. Foram ${x(a.v)} em ${pilha.ano}.`, ...(ano && ano !== pilha.ano ? [`Para ${ano}, esse número eu não tenho.`] : [])], cartao: cartao(aberta, a.nome, l.assina, barra(a.n, DONO[k](l)), id, a.cod), rota: aberta, p: a.nome, diz: `Quanto vai para ${a.fala}`, lugar: l, fatos: [`${l.assina}. De cada R$ 100 ${DONO[k](l)}, R$ ${a.n} vão para ${a.fala}. Foram ${a.v} em ${pilha.ano}.`, d?.perguntas[`dentro-${id}`] && fatosDe(d.perguntas[`dentro-${id}`], l.assina, pilha.ano)].filter(Boolean).join("\n") };
     }
     const qual = tipo === "p" ? id : tipo === "cap" ? d?.capitulos.find((o) => o.id === id)?.q[0] : tipo === "emendas" ? "emendas" : null, q = qual && d?.perguntas[qual];
     if (q) {
       const ja = noAnoPedido(q, ano, d.ano, ano && q.anos?.includes(ano) ? await arquivo("anos", l.ibge) : null), solta = (q.b ?? []).find((b) => b.t === "p")?.x, r = q.r?.length ? q.r : solta ? [solta] : [];
       const area = pilha?.abertas?.[qual], lista = !ano && daLista(q, tema), frases = lista ? lista : ja && ja[0]?.length ? emFrases(ja[0]).map((t, i) => (i ? t : ja[1] + t)) : emFrases(r);
-      return { texto: [...(PARECIDO[`${tema}/${k}`] ? [PARECIDO[`${tema}/${k}`]] : []), ...(ja ? [] : [`De ${ano}, esse número eu não tenho. O mais novo é este:`]), ...(frases.length ? frases : ["A resposta está nesta tela:"])], cartao: cartao(aberta, q.p, l.assina, area?.n && daBarra(frases, area.n) ? barra(area.n, DONO[k](l)) : "", qual, area?.cod), rota: aberta, p: q.p, lugar: l };
+      return { texto: [...(PARECIDO[`${tema}/${k}`] ? [PARECIDO[`${tema}/${k}`]] : []), ...(ja ? [] : [`De ${ano}, esse número eu não tenho. O mais novo é este:`]), ...(frases.length ? frases : ["A resposta está nesta tela:"])], cartao: cartao(aberta, q.p, l.assina, area?.n && daBarra(frases, area.n) ? barra(area.n, DONO[k](l)) : "", qual, area?.cod), rota: aberta, p: q.p, lugar: l, fatos: ano && ano !== d.ano ? frases.map(semMarcas).join(" ").replace(/<[^>]*>/g, "") : fatosDe(q, l.assina, d.ano) };
     }
     if (tipo === "dinheiro" && pilha?.areas) {
       const tres = pilha.areas.filter((a) => a.id !== "outras").slice(0, 3);
-      return { texto: [`De cada ${r$(100)} ${DONO[k](l)} em ${pilha.ano}, as maiores partes foram: ${tres.map((a) => `<b>${r$(a.n)}</b> em ${x(a.nome.toLowerCase())}`).join(", ").replace(/, ([^,]*)$/, " e $1")}.`], cartao: cartao(aberta, `Para onde vão os ${r$(100)}`, l.assina, "", "para-onde"), rota: aberta, p: "Para onde vai o dinheiro?", lugar: l };
+      return { texto: [`De cada ${r$(100)} ${DONO[k](l)} em ${pilha.ano}, as maiores partes foram: ${tres.map((a) => `<b>${r$(a.n)}</b> em ${x(a.nome.toLowerCase())}`).join(", ").replace(/, ([^,]*)$/, " e $1")}.`], cartao: cartao(aberta, `Para onde vão os ${r$(100)}`, l.assina, "", "para-onde"), rota: aberta, p: "Para onde vai o dinheiro?", lugar: l, fatos: `${l.assina}, ${pilha.ano}. De cada R$ 100 ${DONO[k](l)}: ${pilha.areas.map((a) => `R$ ${a.n} em ${a.nome.toLowerCase()}`).join(", ")}.` };
     }
   }
   return null;
 }
 const rotasDe = (tema, k) => (tema.startsWith("b:") ? (k === "b" ? [`p/${tema.slice(2)}`] : []) : COMUNS[tema]?.[k] ?? []);
+/** O que a tela de uma pergunta diz, em texto corrido, para o modelo de linguagem contar (modelo.js): a resposta inteira e os cinco primeiros de cada lista. */
+function fatosDe(q, lugar, ano) {
+  const l = (q.b ?? []).filter((b) => b.t === "lista" && b.l?.length).slice(0, 2).map((b) => `${semMarcas(b.n ?? b.s ?? "Lista")}: ${b.l.slice(0, 5).filter((o) => o.n && o.v).map((o) => `${semMarcas(o.n)}, ${o.v}`).join("; ")}.`);
+  return [`${lugar}, ${ano}. ${q.p}`, ...(q.r ?? []), ...l].map(semMarcas).join("\n").slice(0, 1800);
+}
 /** O nome de um tema, para "Você quis dizer": o da pergunta que ele abre, com o lugar. null se não existe nesse lugar. */
 export async function nomeDoTema(tema, onde, c, ferramentas) {
   if (/^n:/.test(tema)) return null;
   if (tema.startsWith("f:")) return FAZ[tema] ? [FAZ[tema][0], ""] : null;
-  for (const k of ondeAbre(tema, onde.lugar, COMUNS)) { const o = await doLugar(k, rotasDe(tema, k), { onde }, c, ferramentas); if (o?.p) return [o.p, o.lugar.assina]; }
+  for (const k of ondeAbre(tema, onde.lugar, COMUNS)) { const o = await doLugar(k, rotasDe(tema, k), { onde }, c, ferramentas); if (o?.p) return [o.p, o.lugar.assina, o.diz]; }
   return null;
+}
+/** As telas entre as quais o modelo de linguagem escolhe (modelo.js), da mais à menos provável: [[nome, tema]…]. O modelo do aparelho lê pouco de cada vez, e a lista inteira não cabe. */
+export async function telasPara(r, c, ferramentas, quantas = 14) {
+  const achadas = [];
+  for (const [tema] of [...r.temas.filter(([t]) => !t.startsWith("n:")).slice(0, quantas), ["para-onde"], ["f:ajuda"]]) {
+    const n = await nomeDoTema(tema, { ...r.onde, lugar: r.onde.lugar === "duvida" ? "cidade" : r.onde.lugar }, c, ferramentas), nome = n && (n[2] ?? n[0]);
+    if (nome && !achadas.some(([o, t]) => o === nome || t === tema)) achadas.push([nome, tema]);
+  }
+  return achadas;
 }
 
 // ---- O que ele faz ----
@@ -104,6 +118,7 @@ const FAZ = {
 const NAO_SEI = {
   "n:voto": ["<b>Eu não digo em quem votar.</b>", "Nem quem é melhor ou pior. Mostro o que cada político fez com as emendas, e você decide."],
   "n:pessoa": ["<b>Isso eu não respondo.</b>", "Não falo da vida de pessoas comuns. Só mostro dinheiro público e quem ocupa um cargo eleito."],
+  "n:papo": ["<b>Oi! Pode perguntar.</b>", "Eu conto para onde vai o dinheiro público na sua cidade, no seu estado e no Brasil."],
   "n:fora": ["<b>Isso eu não sei.</b>", "Só sei de dinheiro público: o que entra, para onde vai e o que dá resultado."],
   "n:sem-dado": ["<b>Isso eu não sei.</b>", "Não tenho esse dado, e não vou inventar."],
 };

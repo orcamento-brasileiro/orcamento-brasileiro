@@ -1,6 +1,7 @@
 // O que a busca do Início acha além dos assuntos: cidades, estados, políticos e obras paradas. Os nomes dos políticos e das obras vêm de scripts/mapas.mjs, num arquivo que
 // fica no aparelho: a busca funciona sem internet, e o que a pessoa escreve não sai dele.
 import CIDADES from "./cidades.json" with { type: "json" };
+import { LIGADO } from "./ligado.js";
 import { milhar, SETA } from "./telas.js";
 import { buscador, emCidade, escapar as x, paraBusca, procurar, UFS } from "./texto.js";
 
@@ -10,7 +11,7 @@ const linha = (onde, nome, sub = "") => `<li><a href="${x(onde)}"><span><b>${x(n
 export const grupo = (titulo, linhas, mais = 0) => (linhas.length ? `<h2>${titulo}</h2><ul class="perguntas menores">${linhas.join("")}</ul>${mais ? `<p class="nota">E mais ${milhar(mais)}. Escreva o nome inteiro.</p>` : ""}` : "");
 
 /** O texto dentro do campo e a largura dele, em letras (--largo). Na tela estreita, ou com a letra do telefone maior, fica o curto: a lupa já diz "procurar". */
-export const dica = () => (innerWidth / (Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1) >= 340 ? ["Assunto, cidade ou político", 11.9] : ["Procurar", 4]);
+export const dica = () => (innerWidth / (Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1) >= 340 ? (LIGADO.ajudante ? ["Pergunte ou procure", 9] : ["Assunto, cidade ou político", 11.9]) : ["Procurar", 4]);
 
 const textos = new WeakMap();
 /** As linhas da lista cujo texto (`de`) tem as palavras da busca: primeiro as que começam com ela. */

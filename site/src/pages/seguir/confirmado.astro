@@ -21,6 +21,7 @@ import Base from "../../layouts/Base.astro";
 </Base>
 
 <script>
+  import { comArtigo } from "../../lib/artigo";
   (async () => {
   const q = new URLSearchParams(location.search);
   const alvos = (q.get("a") ?? "").split(",").filter((a) => /^(mun-\d{7}|uf-[A-Z]{2})$/.test(a));
@@ -29,16 +30,16 @@ import Base from "../../layouts/Base.astro";
   } else {
     document.getElementById("ok")!.hidden = false;
     const resumos = await Promise.all(alvos.map((a) => fetch(`/seguir/resumo/${a}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
-    const achados = resumos.filter(Boolean) as { titulo: string; url: string }[];
+    const achados = resumos.filter(Boolean) as { titulo: string; de?: string; url: string }[];
     if (achados.length) {
-      const nomes = achados.map((r) => r.titulo);
+      const nomes = achados.map((r) => comArtigo(r.titulo, r.de));
       document.getElementById("lugares")!.textContent = nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : nomes[0];
       const ul = document.getElementById("links")!;
       for (const r of achados) {
         const li = document.createElement("li");
         const a = document.createElement("a");
         a.href = new URL(r.url).pathname;
-        a.textContent = `Ver a página de ${r.titulo}`;
+        a.textContent = `Ver a página ${r.de ?? "de"} ${r.titulo}`;
         li.append(a);
         ul.append(li);
       }

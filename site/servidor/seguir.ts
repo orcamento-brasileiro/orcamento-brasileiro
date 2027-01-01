@@ -12,6 +12,8 @@
  * SMTP_USUARIO e BOLETIM_DE. Sem SMTP_SENHA o e-mail só vai para o log (para testar no computador).
  */
 
+import { comArtigo } from "../src/lib/artigo";
+
 // Os tipos mínimos do D1 e do Pages que usamos, para não depender de @cloudflare/workers-types.
 export interface D1Resultado<T> { results: T[] }
 export interface D1Comando {
@@ -138,13 +140,10 @@ export async function enviar(env: Ambiente, m: Mensagem): Promise<void> {
   }
 }
 
-/** O artigo de "seguir o Distrito Federal" e "seguir a Bahia", tirado do `de`; sem ele, "seguir Joinville". */
-const ARTIGO: Record<string, string> = { do: "o ", da: "a " };
-
 /** O e-mail que pede para confirmar, no visual do mock aprovado (Claude Design, 26/11/2026). */
 export function emailConfirmacao(ls: ResumoCurto[], link: string): { assunto: string; texto: string; html: string } {
   const nomes = nomesDosLugares(ls);
-  const lugares = juntar(nomes.map((n, i) => `${ARTIGO[ls[i].de ?? ""] ?? ""}${n}`));
+  const lugares = juntar(nomes.map((n, i) => comArtigo(n, ls[i].de)));
   const contas = (nome: (n: string) => string) => juntar(nomes.map((n, i) => `${ls[i].de ?? "de"} ${nome(n)}`));
   const assunto = `Confirme: seguir ${lugares}`;
   const texto = [

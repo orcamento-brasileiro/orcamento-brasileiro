@@ -29,11 +29,12 @@ import Base from "../../layouts/Base.astro";
 </Base>
 
 <script>
+  import { comArtigo } from "../../lib/artigo";
   (async () => {
   const q = new URLSearchParams(location.search);
   const alvo = /^(mun-\d{7}|uf-[A-Z]{2})$/.test(q.get("a") ?? "") ? q.get("a")! : "";
   const nome = alvo
-    ? await fetch(`/seguir/resumo/${alvo}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => j?.titulo as string | undefined).catch(() => undefined)
+    ? await fetch(`/seguir/resumo/${alvo}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => (j ? comArtigo(j.titulo, j.de) : undefined)).catch(() => undefined)
     : undefined;
   const mostrar = (id: string) => (document.getElementById(id)!.hidden = false);
   if (q.get("feito")) {

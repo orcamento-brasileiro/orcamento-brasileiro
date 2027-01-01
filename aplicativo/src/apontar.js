@@ -180,7 +180,7 @@ function telaDoTexto(c, tipo) {
         <li><a href="${x(procura)}"><span><b>Para onde eu mando?</b><small>Para a ouvidoria ${q.da}. Ela é obrigada a responder. Toque para procurar o endereço na internet.</small></span>${FORA}</a></li>
         <li><div><b>Quanto tempo ela tem?</b><small>30 dias, que podem virar 60. É o artigo 16 da Lei 13.460, de 2017.</small></div></li>
       </ul>
-      ${agora.mandado ? "" : `<p class="nota">${agora.ponto ? "A foto e o ponto marcado ficam só no seu telefone até você enviar. O desenho das ruas vem da internet, e quem o entrega fica sabendo a região que você olhou." : "A foto fica só no seu telefone até você enviar."}</p>`}`, (onde) => {
+      ${agora.mandado || !(agora.ponto || agora.foto) ? "" : `<p class="nota">${agora.ponto && agora.foto ? "A foto e o ponto marcado ficam" : agora.foto ? "A foto fica" : "O ponto marcado fica"} só no seu telefone até você enviar.${agora.ponto ? " O desenho das ruas vem da internet, e quem o entrega fica sabendo a região que você olhou." : ""}</p>`}`, (onde) => {
     const aviso = onde.querySelector("[role=status]"), bCopiar = onde.querySelector("#copiar"), enviar = onde.querySelector("#enviar");
     bCopiar.onclick = async () => { const foi = await copiar(texto); bCopiar.textContent = foi ? "Copiado" : "Copiar o texto"; aviso.textContent = foi ? (agora.foto ? "O texto está copiado. A foto vai à parte." : "O texto está copiado.") : "Não deu para copiar. Toque e segure no texto para copiar."; };
     enviar.onclick = async () => {

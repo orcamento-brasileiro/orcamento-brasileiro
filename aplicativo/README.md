@@ -44,15 +44,16 @@ O dinheiro da cidade, do estado e do governo federal em telas feitas para o celu
 
 Está escrito e testado, mas não aparece para ninguém (`src/ligado.js`): nem botão, nem pedido de microfone, nem conversa com servidor. Ligar é decisão do dono do projeto. Para experimentar numa cópia de teste, monte com `VITE_LIGAR=conversa,vizinhos` e os endereços de um servidor de teste (`VITE_CONVERSA`, `VITE_CONVERSA_EMPRESA`, `VITE_VIZINHOS`). `teste/ligado.test.js` confere que tudo continua desligado.
 
-- **Perguntar do seu jeito** (`src/conversa.js`): a pessoa escreve a pergunta e uma inteligência artificial responde com os nossos dados. O que o servidor recebe e devolve está no alto do arquivo. A resposta com um número que não veio dos dados não aparece. Falta:
-  - o servidor, com a chave da empresa escolhida só nele, e a conferência dos números também lá;
+- **Perguntar do seu jeito** (`src/conversa.js`): a pessoa escreve a pergunta e uma inteligência artificial responde com os nossos dados. O que o servidor recebe e devolve está no alto do arquivo. Quem escreve os números da resposta é o programa, com os que o servidor tirou dos dados; se a inteligência artificial escrever um por conta própria, a resposta não aparece. Falta:
+  - o servidor, com a chave da empresa escolhida só nele;
   - decidir a empresa, quem paga e quantas perguntas por dia (`POR_DIA`);
   - escrever na página de privacidade quem recebe a pergunta e por quanto tempo guarda;
   - a voz: o pedido de microfone tem de vir escrito no aplicativo, e as lojas o mostram mesmo com a conversa desligada. Por isso ela ainda não foi feita.
-- **O mapa dos vizinhos** (`src/vizinhos.js`): o que os moradores apontaram, num mapa, e a pergunta "ainda está assim?". Falta:
-  - o servidor que guarda os pontos e as fotos;
+- **O mapa dos vizinhos** (`src/vizinhos.js`, `src/meus.js`): o que os moradores apontaram, num mapa, a pergunta "ainda está assim?" e a lista do que a própria pessoa apontou, de onde ela tira um ponto do mapa ou vê por que a foto não entrou. Não há conta nem nome: o aparelho sorteia um código, que só vai no corpo dos pedidos. Falta:
+  - o servidor que guarda os pontos e as fotos e cumpre o que as regras prometem (o que ele recebe e devolve está no alto de `src/vizinhos.js`);
   - quem confere cada foto antes de ela aparecer, e em quanto tempo;
-  - o texto das regras e a página de privacidade;
+  - a leitura das regras de uso (`src/regras.js`) por um advogado, e a data delas (`REGRAS.data`). Quando o texto mudar, some 1 em `REGRAS.sim`, e o aplicativo pede o sim de novo;
+  - a página de privacidade, com o lugar, a câmera e quem entrega o desenho das ruas;
   - escolher em que cidades começa.
 
 ## As diferenças do iPhone

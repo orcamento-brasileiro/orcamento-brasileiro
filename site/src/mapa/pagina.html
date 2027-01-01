@@ -1094,6 +1094,9 @@
     const comReceita = temReceita(r);
     const fd = mun && estado.ano === federal.ano ? fedDe(id) : null;
 
+    // O Distrito Federal: o que a União paga direto não está na conta dele (site/src/lib/fundo-df.ts). Em 2015 e 2016, a saúde e a educação estavam.
+    const avisoFundo = uf === "DF" ? `<p class="bloco-nota">A União também paga direto parte ${[2015, 2016].includes(estado.ano) ? "da segurança" : "da saúde, da educação e da segurança"} do Distrito Federal, pelo Fundo Constitucional do DF. Esse dinheiro não está nesta conta, por isso o gasto parece menor.</p>` : "";
+
     // "Como está a cidade": o número escolhido, a mediana, o Brasil e o gasto na área, no topo do cartão.
     if (estado.cruzar) {
       const P = PARES[estado.cruzar], c = montarPar().get(id);
@@ -1103,6 +1106,7 @@
         <p class="bloco-nota"><span style="display:inline-block;width:12px;height:12px;background:${CORES_CRUZ[c.yi][c.xi]};vertical-align:-1px;margin-right:6px"></span>Entre ${nf0.format(c.n)} ${grupoPar(c)}, ${nome(id)[0]} fica <strong>${gx}</strong> e <strong>${iy}</strong>.</p>
         <p class="bloco-nota">Aqui: <strong>${P.x.fmt(c.x)}</strong> (mediana do grupo: ${P.x.fmt(c.mx)}) e <strong>${P.y.fmt(c.y)}</strong> (mediana: ${P.y.fmt(c.my)}), em ${ANO_FECHADO} ou no dado mais recente.</p>
         ${c.xi === 2 && c.yi === 0 ? `<p class="destaque">Gasta mais que a maioria das parecidas e o resultado fica entre os piores. Vale perguntar para onde vai o dinheiro.</p>` : ""}
+        ${avisoFundo}
         <p class="bloco-nota">Um número não explica o outro sozinho: a renda das famílias e a idade da população pesam, e o gasto de um ano não produz o resultado do mesmo ano. <a href="${pagina}">Ver a página completa →</a></p>`
         : `<p class="bloco-nota">Falta um dos dois números${P.minPop && mun ? ", ou a cidade tem menos de 50 mil habitantes (abaixo disso a mortalidade infantil muda muito de um ano para o outro)" : ""}.</p>`, true));
     } else if (q === "ideb" && situacao?.ideb) {
@@ -1137,7 +1141,7 @@
       blocos.push(bloco(titulo, formatar(v), `
         <p class="bloco-nota">${v === null ? semNumero : `${quando}: <strong>${formatar(v)}</strong> ${unidade}.`}
           ${med !== null ? ` Mediana ${comparar}: ${formatar(med)}.` : ""}${sv.brasil !== null ? ` Brasil: ${formatar(sv.brasil)}.` : ""}</p>
-        ${gasto !== null ? `<p class="bloco-nota">${mun ? "A prefeitura" : "O governo do estado"} gastou ${reais(gasto)} por morador em ${area[1]} em ${rotuloAno()}${q === "hom" ? (mun ? "; as polícias são do governo do estado" : "") : ""}.</p>` : ""}
+        ${gasto !== null ? `<p class="bloco-nota">${mun ? "A prefeitura" : "O governo do estado"} gastou ${reais(gasto)} por morador em ${area[1]} em ${rotuloAno()}${q === "hom" ? (mun ? "; as polícias são do governo do estado" : "") : ""}.</p>${avisoFundo}` : ""}
         ${q === "agua" || q === "esgoto" ? `<p class="bloco-nota">Água e esgoto costumam ser serviço de uma empresa paga pela conta de água, por isso o gasto público mostra só uma parte.</p>` : ""}
         <p class="bloco-nota">Um número não explica o outro sozinho. <a href="${pagina}#${ancora}">Ver na página ${mun ? "da cidade" : "do estado"} →</a></p>
         <p class="nota">Fonte: ${sv.fonte}.</p>`, true));
@@ -1259,6 +1263,7 @@
       const itens = [...topo.map(([cod, v]) => [nomes.areas[cod] || cod, v]), ...(resto > 0 ? [[`Outras ${ord.length - 8} áreas`, resto]] : [])];
       corpoAreas = `<p class="bloco-nota">${porHab(r[I.desp] * k)}. As maiores áreas:</p>
         <ul class="barras">${itens.map(([rot, v]) => `<li><span>${rot}</span><em>${curto(v * k)} · ${pct(v / r[I.desp])}</em><i style="width:${(v / maior) * 100}%;background:var(--r3)"></i></li>`).join("")}</ul>
+        ${avisoFundo}
         <p class="nota">Gasto comprometido no ano, por área.${ct?.r ? ` Ficaram de fora ${curto(ct.r * k)} de ICMS e IPVA que o governo só repassou às prefeituras: por lei, essa parte é delas.` : ""}</p>`;
     }
     // Com o quê: despesa por natureza. No ano em andamento vem do relatório bimestral, sem as áreas.
@@ -1354,6 +1359,7 @@
           ${p.fed !== undefined && p.fed !== null ? linhaComp("Dinheiro federal por morador", "fed", fedPorMorador(id), p.fed) : ""}
         </tbody>
       </table>
+      ${andando ? "" : avisoFundo}
       <div class="serie" aria-label="Receita e despesa por ano">${serie.anos.map((a, n) => `<div class="${a === estado.ano ? "atual" : ""}" title="${a}: receita ${sr[1][n] ? curto(sr[1][n]) : "—"}, despesa ${sr[0][n] ? curto(sr[0][n]) : "—"}"><span class="colunas"><span class="b rec" style="height:${((sr[1][n] || 0) / max) * 100}%"></span><span class="b${sr[0][n] ? "" : " falta"}" style="height:${sr[0][n] ? (sr[0][n] / max) * 100 : 30}%"></span></span><em>${String(a).slice(2)}</em></div>`).join("")}</div>
       <p class="nota"><i class="q rec"></i> receita <i class="q desp"></i> despesa, por ano, ${estado.real ? `em reais de ${ipca.base}` : "em valores da época"}.</p>`, q === "desp" || q === "rec"));
 

@@ -9,6 +9,8 @@ const ESPERA = 7000;
 const antes = (p, ms = ESPERA) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
 
 // ---- Escolher a tela ----
+/** Só liga depois de medir o modelo do aparelho. Um aberto de 0,5 GB (Qwen3.5-0.8B), nas 38 perguntas reservadas em que o nosso ficou em dúvida, acertou 12 e errou 24: melhor mostrar as opções. */
+export const ESCOLHE = false;
 export const NENHUMA = "nenhuma destas", PAPO = "só está conversando";
 const ESCOLHER = `Você ajuda num aplicativo brasileiro que mostra para onde vai o dinheiro público. Leia o que a pessoa disse e escolha, na lista, a tela que responde.
 Regras:

@@ -7,7 +7,7 @@ import { resultado } from "./busca.js";
 import { desenho } from "./desenhos.js";
 import { abrirModelo, continua, entender } from "./entende.js";
 import { fixa, gravar, guardadas } from "./guardar.js";
-import { comModelo, CONTA } from "./modelo.js";
+import { comModelo, CONTA, ESCOLHE } from "./modelo.js";
 import { escutar, pegarPergunta } from "./ouvir.js";
 import { responder, telasPara } from "./responde.js";
 import { COMUNS } from "./sabe.js";
@@ -80,7 +80,7 @@ export async function abrir(_, c, mostrar) {
         const ferramentas = { arquivo, achar }, comEle = (sabe ?? (await olhando))?.modelo === "sim";
         let lido = mudar ?? continua(entender(pergunta, { cidades, c, modelo, comuns: COMUNS, politicos }), anterior);
         // O modelo de linguagem só desempata quando o nosso está em dúvida. Um voto, um nome de político, um lugar com xará, uma ação e uma recusa não passam por ele.
-        if (comEle && !mudar && lido.faz === "opcoes" && !lido.politico && lido.onde.lugar !== "duvida") {
+        if (ESCOLHE && comEle && !mudar && lido.faz === "opcoes" && !lido.politico && lido.onde.lugar !== "duvida") {
           const conversa = falas.slice(0, -1).filter((o) => o.resposta?.texto).map((o) => [o.pergunta, o.resposta.texto.join(" ")]);
           lido = (await esperto.escolher(pergunta, await telasPara(lido, c, ferramentas), lido, conversa, anterior)) ?? lido;
         }

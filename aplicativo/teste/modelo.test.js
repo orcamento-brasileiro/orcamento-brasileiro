@@ -36,7 +36,8 @@ test("com erro, ou com número inventado, fica a resposta do programa", async ()
   assert.equal(await comModelo(async () => ({ texto: "Foram R$ 9 bi." })).contar("quanto?", FATOS), null);
   assert.equal(await comModelo(async () => ({ texto: "Foram **R$ 1,4 bi** em 2025." })).contar("quanto?", FATOS), "Foram R$ 1,4 bi em 2025.");
 });
-test("o modelo ainda não escreve a resposta: só os números não garantem o sentido", async () => {
-  assert.equal((await import("../src/modelo.js")).CONTA, false);
+test("o modelo ainda não escolhe nem escreve: falta medir, e só os números não garantem o sentido", async () => {
+  const { CONTA, ESCOLHE } = await import("../src/modelo.js");
+  assert.deepEqual([CONTA, ESCOLHE], [false, false]);
   assert.ok(confere("Sim, a cidade é perigosa: foram 73 mortes em 2024.", "Em 2024, 73 mortes, 47% abaixo das parecidas."));   // passa na conferência, e é por isso que fica desligado
 });

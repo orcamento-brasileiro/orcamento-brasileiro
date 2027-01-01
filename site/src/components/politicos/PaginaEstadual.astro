@@ -7,9 +7,9 @@
 import Termo from "../Termo.astro";
 import EmendasDeAntes from "./EmendasDeAntes.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
-import { anoPadrao, caminhoCidadeNome, docPoliticos, nomePartido, type Ano, type Politico } from "../../lib/politicos";
+import { anoPadrao, caminhoCidadeNome, docPoliticos, emAberto, mesDaLeitura, nomePartido, type Ano, type Politico } from "../../lib/politicos";
 import { caminhoCidade, caminhoEstado } from "../../lib/cidades";
-import { cidadeDoIbge, cotaDoEstado, docEmendasEstaduais, emendasDoDeputado, estadosComEmendas, fraseCobertura, nomeAreaEstadual, soPagamentos } from "../../lib/emendas-estaduais";
+import { cidadeDoIbge, cotaDoEstado, docEmendasEstaduais, emendasDoDeputado, emendasEmAberto, estadosComEmendas, fraseCobertura, nomeAreaEstadual, soPagamentos } from "../../lib/emendas-estaduais";
 import { mapaDoDeputado, type EmendasDeAntes as DeAntes } from "../../lib/duas-esferas";
 
 interface Props {
@@ -55,11 +55,10 @@ function ultimoMes(a: Ano): number {
   if (a.meses && a.meses < 12) return Math.ceil(a.meses);
   return 12;
 }
-const anoCorrente = String(new Date().getFullYear());
 const rotuloAno = (ano: string) => {
   const a = p.anos[ano];
-  if (ano !== anoCorrente) return ano;
-  const ate = governo && p.saida?.data && Number(p.saida.data.slice(0, 4)) === Number(ano) ? Number(p.saida.data.slice(5, 7)) : a.verba ? ultimoMes(a) : new Date().getMonth();
+  if (!emAberto(ano)) return ano;
+  const ate = governo && p.saida?.data && Number(p.saida.data.slice(0, 4)) === Number(ano) ? Number(p.saida.data.slice(5, 7)) : a.verba || governo ? ultimoMes(a) : mesDaLeitura(ano);
   return ate ? `${ano} (até ${MESES[ate - 1]})` : ano;
 };
 const quando = (ano: string) => {
@@ -80,7 +79,7 @@ function frase(ano: string, a: Ano) {
   const q = quando(ano);
   if (governo) {
     if (a.salario && recebeOutro) partes.push(`${q}, o salário de ${cargoMin}, pela lei, somou <strong>${milhoes(a.salario)}</strong>. ${Ela} recebe por outro cargo.`);
-    else if (a.salario) partes.push(`${q}, ${ela} recebeu ${a.meses && a.meses < 12 && ano === anoCorrente ? "cerca de " : ""}<strong>${milhoes(a.salario)}</strong> de salário como ${cargoMin}.`);
+    else if (a.salario) partes.push(`${q}, ${ela} recebeu ${a.meses && a.meses < 12 && emAberto(ano) ? "cerca de " : ""}<strong>${milhoes(a.salario)}</strong> de salário como ${cargoMin}.`);
   } else if (a.verba && a.salario) {
     partes.push(`${q}, o mandato ${dela} custou <strong>${milhoes(a.salario + a.verba.total)}</strong>, somando salário e ${nomeVerba}.`);
   } else if (a.salario) {
@@ -144,7 +143,7 @@ const estEmendas = docEmendasEstaduais?.estados[p.uf];
 const estadoTemEmendas = estadosComEmendas().includes(p.uf);
 const nomeCurto = p.nome;
 // As emendas são lidas noutra data que a verba do gabinete: no ano em curso, "até agora".
-const quandoEmendas = (ano: string) => (Number(ano) >= new Date().getFullYear() ? `Em ${ano}, até agora` : `Em ${ano}`);
+const quandoEmendas = (ano: string) => (emendasEmAberto(ano) ? `Em ${ano}, até agora` : `Em ${ano}`);
 const dataSaida = p.saida?.data ? new Date(p.saida.data + "T12:00:00") : null;
 const fraseSaida = p.saida
   ? `Governou de janeiro de 2023 ${dataSaida ? `até ${dataSaida.getDate()} de ${MESES[dataSaida.getMonth()]} de ${dataSaida.getFullYear()}` : "até 2026"}, quando deixou o cargo. ${p.saida.frase}`

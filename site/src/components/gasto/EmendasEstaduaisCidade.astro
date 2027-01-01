@@ -9,7 +9,7 @@ import Termo from "../Termo.astro";
 import SerieAnos from "./SerieAnos.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { NOMES_UF, porPessoa, type Cidade } from "../../lib/cidades";
-import { anoDaConta, docEmendasEstaduais, emendasEstaduaisDe, fraseCobertura, soPagamentos } from "../../lib/emendas-estaduais";
+import { anoDaConta, docEmendasEstaduais, emendasEmAberto, emendasEstaduaisDe, fraseCobertura, soPagamentos } from "../../lib/emendas-estaduais";
 
 interface Props {
   cidade: Cidade;
@@ -110,7 +110,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
   <section class="cc">
     {estado ? (
       <p class="cc-resp">
-        <strong>Nada.</strong> Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoEstado}{(anoEstado ?? 0) >= new Date().getFullYear() && " até agora"}, nenhuma tem {c.nome} como destino.
+        <strong>Nada.</strong> Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoEstado}{emendasEmAberto(anoEstado ?? 0) && " até agora"}, nenhuma tem {c.nome} como destino.
       </p>
     ) : (
       <p class="cc-resp">Ainda não temos as emendas dos {deputados} {deUf}.</p>
@@ -184,7 +184,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       : <Resposta>{`Ainda não temos as emendas dos ${deputados} ${deUf}.`}</Resposta>}
     <p>
       {estado
-        ? <>Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoDaConta(estado)}{(anoDaConta(estado) ?? 0) >= new Date().getFullYear() && " até agora"}, nenhuma tem {c.nome} como destino.</>
+        ? <>Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoDaConta(estado)}{emendasEmAberto(anoDaConta(estado) ?? 0) && " até agora"}, nenhuma tem {c.nome} como destino.</>
         : <>Ainda não temos as emendas dos deputados estaduais {deUf}. Cada estado publica de um jeito. {cobertura}</>}
     </p>
   </section>

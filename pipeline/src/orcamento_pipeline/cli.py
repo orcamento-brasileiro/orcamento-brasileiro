@@ -11,6 +11,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
+from urllib.error import HTTPError
 
 import duckdb
 
@@ -27,6 +28,28 @@ PASTA_EXPLORER = RAIZ / "site" / "public" / "data" / "explorer"
 PRIMEIRO_ANO = 2014
 
 
+def baixar_anos(anos: list[int], forcar: bool, hoje: date) -> dict[int, Path]:
+    """O CSV de cada ano. O ano corrente muda todo dia, e o anterior ainda fecha nos primeiros meses: os dois são baixados de novo.
+
+    Em janeiro, a CGU demora a publicar o arquivo do ano novo, e o endereço dele responde 403. Até lá, o site segue sem ele."""
+    csvs = {}
+    for ano in sorted(anos):
+        de_novo = forcar or ano >= hoje.year - 1
+        tem_copia = (PASTA_BRUTO / f"{ano}_OrcamentoDespesa.csv").exists()
+        print(f"baixando {ano}{' (de novo)' if de_novo else ''}…", flush=True)
+        try:
+            csvs[ano] = baixar_orcamento_despesa(ano, PASTA_BRUTO, forcar=de_novo)
+        except Exception as e:
+            if ano == hoje.year and not tem_copia and isinstance(e, HTTPError) and e.code in (403, 404):
+                print(f"  aviso: a CGU ainda não publicou o orçamento de {ano} ({e}); o site segue até {ano - 1}", flush=True)
+            elif ano == hoje.year - 1 and tem_copia:
+                print(f"  aviso: o orçamento de {ano} não baixou ({e}); usando a cópia baixada antes", flush=True)
+                csvs[ano] = baixar_orcamento_despesa(ano, PASTA_BRUTO)
+            else:
+                raise
+    return csvs
+
+
 def main() -> None:
     hoje = date.today()
     p = argparse.ArgumentParser(prog="orcamento", description=__doc__,
@@ -34,18 +57,15 @@ def main() -> None:
     p.add_argument("--anos", type=int, nargs="+",
                    default=list(range(PRIMEIRO_ANO, hoje.year + 1)))
     p.add_argument("--forcar", action="store_true",
-                   help="baixa de novo todos os anos (o ano corrente é sempre baixado de novo)")
+                   help="baixa de novo todos os anos (o corrente e o anterior são sempre baixados de novo)")
     args = p.parse_args()
 
-    csvs = []
-    for ano in sorted(args.anos):
-        forcar = args.forcar or ano == hoje.year
-        print(f"baixando {ano}{' (de novo)' if forcar else ''}…", flush=True)
-        csvs.append(baixar_orcamento_despesa(ano, PASTA_BRUTO, forcar=forcar))
+    csvs = baixar_anos(args.anos, args.forcar, hoje)
+    anos = sorted(csvs)   # só os que a CGU já publicou
 
     print("baixando nomes oficiais (SIOP)…", flush=True)
     nomes_siop = {}
-    for ano in sorted(args.anos):
+    for ano in anos:
         try:
             nomes_siop[ano] = baixar_nomes_siop(ano, PASTA_SIOP, forcar=args.forcar or ano == hoje.year)
         except Exception as e:  # o site funciona com os nomes do Portal se o SIOP falhar
@@ -67,13 +87,13 @@ def main() -> None:
             return None
 
     with ThreadPoolExecutor(3) as fila:   # ~20 s por ano; três consultas de cada vez
-        rp_siop = {a: d for a, d in zip(sorted(args.anos), fila.map(rp_do_ano, sorted(args.anos))) if d}
+        rp_siop = {a: d for a, d in zip(anos, fila.map(rp_do_ano, anos)) if d}
 
     print("baixando IPCA…", flush=True)
-    ipca = fatores_ipca(baixar_ipca(PASTA_IPCA), sorted(args.anos))
+    ipca = fatores_ipca(baixar_ipca(PASTA_IPCA), anos)
 
     con = duckdb.connect()
-    carregar(con, csvs)
+    carregar(con, [csvs[a] for a in anos])
     exportar_parquet(con, PARQUET)
     resumo = exportar_explorer(con, PASTA_EXPLORER, ipca, nomes_siop, rp_siop)
 

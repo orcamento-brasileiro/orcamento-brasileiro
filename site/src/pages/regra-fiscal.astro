@@ -288,7 +288,7 @@ const descricao = r && k
                 </div>
                 {k.freio?.projetoAntigo && (
                   <p class="menor">
-                    O projeto de {k.freio.desde} é de antes da mudança.{k.freio.orcamento && <> O orçamento que o <a href={k.freio.orcamento.url}>Congresso aprovou em {mesDe(k.freio.orcamento.data)}</a> já usa o máximo de {porcento(k.freio.teto)}, segundo o relator.</>}
+                    O projeto de {k.freio.desde} é de antes da mudança.{k.freio.orcamento && <> O orçamento que o <a href={k.freio.orcamento.url}>Congresso aprovou em {mesDe(k.freio.orcamento.data)}</a> também foi feito com {porcento(k.freio.orcamento.crescimento)} e ainda espera a sanção. O <a href={k.freio.orcamento.relatorio}>relatório do orçamento</a> diz que o que passar de {porcento(k.freio.teto)} terá de ser bloqueado durante o ano.</>}
                   </p>
                 )}
                 {k.contaPorAno.some((a) => a.receita === null) && (

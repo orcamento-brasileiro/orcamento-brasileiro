@@ -181,7 +181,7 @@ def montar(pessoa: dict, blocos: list[dict]) -> EmailMessage:
 
 def montar_lembrete(pessoa: dict, resumos: list[dict]) -> EmailMessage:
     link = f"{SITE}/api/confirmar?{urllib.parse.urlencode({'t': pessoa['token']})}"
-    return _mensagem(pessoa["email"], *conteudo.lembrete(resumos, link, f"cid:{MARCA_CID}", DIAS_SEM_CONFIRMAR))
+    return _mensagem(pessoa["email"], *conteudo.lembrete(resumos, link, link_sair(pessoa["token"]), f"cid:{MARCA_CID}", DIAS_SEM_CONFIRMAR))
 
 
 # ---------------------------------------------------------------- envio

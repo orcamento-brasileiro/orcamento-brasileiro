@@ -140,8 +140,11 @@ export async function enviar(env: Ambiente, m: Mensagem): Promise<void> {
   }
 }
 
-/** O e-mail que pede para confirmar, no visual do mock aprovado (Claude Design, 26/11/2026). */
-export function emailConfirmacao(ls: ResumoCurto[], link: string): { assunto: string; texto: string; html: string } {
+/**
+ * O e-mail que pede para confirmar, no visual do mock aprovado (Claude Design, 26/11/2026). `sair` apaga o endereço e
+ * tudo o que a pessoa segue: quem já segue um lugar e pede outro também recebe este e-mail.
+ */
+export function emailConfirmacao(ls: ResumoCurto[], link: string, sair: string): { assunto: string; texto: string; html: string } {
   const nomes = nomesDosLugares(ls);
   const lugares = juntar(nomes.map((n, i) => comArtigo(n, ls[i].de)));
   const contas = (nome: (n: string) => string) => juntar(nomes.map((n, i) => `${ls[i].de ?? "de"} ${nome(n)}`));
@@ -156,6 +159,8 @@ export function emailConfirmacao(ls: ResumoCurto[], link: string): { assunto: st
     "",
     "Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.",
     "",
+    `Parar de seguir e apagar meu endereço agora: ${sair}`,
+    "",
     "Orçamento Brasileiro · orcamento.com.br",
   ].join("\n");
   const l = escapar(lugares);
@@ -169,7 +174,7 @@ export function emailConfirmacao(ls: ResumoCurto[], link: string): { assunto: st
 <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d3a33;">Alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas ${contas((n) => `<strong style="color:#191919;">${escapar(n)}</strong>`)}. Confirme no botão abaixo.</p>
 <p style="margin:0 0 24px;"><a href="${escapar(link)}" style="display:inline-block;padding:15px 26px;background:#0e6b3b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#3d3a33;">Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo: contas, contratos, emendas, a nota do Tesouro.</p>
-<p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.<br><a href="${escapar(sair)}" style="display:inline-block;padding:8px 0;color:#0e6b3b;">Parar de seguir e apagar meu endereço agora</a></p>
 </td></tr></table>
 <p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#5c574c;">Orçamento Brasileiro · dados abertos das contas públicas · orcamento.com.br</p>
 </td></tr></table></body></html>`;

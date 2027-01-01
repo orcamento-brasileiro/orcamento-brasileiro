@@ -47,7 +47,8 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
       if (l) achados.push(l);
     }
     const link = new URL(`/api/confirmar?t=${encodeURIComponent(p.token)}`, request.url).toString();
-    const m = emailConfirmacao(achados, link);
+    const sair = new URL(`/seguir/sair?t=${encodeURIComponent(p.token)}`, request.url).toString();
+    const m = emailConfirmacao(achados, link, sair);
     try {
       await enviar(env, { para: email, ...m });
     } catch (e) {

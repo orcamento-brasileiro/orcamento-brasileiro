@@ -73,7 +73,9 @@ def test_quem_recebe_e_so_uma_vez(banco, monkeypatch):
     assert caixa["quatro"]["Subject"] == "Ainda falta confirmar: seguir Florianópolis e Santa Catarina"
     assert caixa["seis"]["Subject"] == "Ainda falta confirmar: seguir Rio de Janeiro (cidade) e Rio de Janeiro (estado)"
     for parte in ("html", "plain"):
-        assert "https://orcamento.com.br/api/confirmar?t=segredo-quatro" in caixa["quatro"].get_body((parte,)).get_content()
+        corpo = caixa["quatro"].get_body((parte,)).get_content()
+        assert "https://orcamento.com.br/api/confirmar?t=segredo-quatro" in corpo
+        assert "https://orcamento.com.br/seguir/sair?t=segredo-quatro" in corpo and "Parar de seguir" in corpo
     assert nomes(banco) == set(PESSOAS) - {"quarenta"}      # só o pedido de 40 dias é apagado
     rodar(monkeypatch)
     assert len(banco.correio.caixa) == 2
@@ -85,7 +87,7 @@ def test_ensaio_nao_grava_nem_mostra_o_codigo(banco, monkeypatch, tmp_path, caps
     arquivos = list(tmp_path.iterdir())
     assert len(arquivos) == 2
     tudo = "".join(a.read_text() for a in arquivos) + capsys.readouterr().out
-    assert "segredo" not in tudo and "@exemplo.com" not in tudo and "confirmar?t=ensaio" in tudo
+    assert "segredo" not in tudo and "@exemplo.com" not in tudo and "confirmar?t=ensaio" in tudo and "sair?t=ensaio" in tudo
 
 
 def test_endereco_recusado_nao_para_nem_repete(banco, monkeypatch):

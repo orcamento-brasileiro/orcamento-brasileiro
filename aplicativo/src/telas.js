@@ -188,10 +188,12 @@ const beirada = (volta) => globalThis.webkit?.messageHandlers?.telas?.postMessag
 function ligarLeitura(tela, quadros, qual) {
   const fileira = tela.querySelector(".fileira"), secoes = [...fileira.children], passos = [...tela.querySelectorAll(".passos i")], barra = tela.querySelector(".passos"), raiz = document.documentElement;
   const titulo = document.title, parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let atual = -1, parada = qual, indo = -1, largura = 0, comDedo = false, relogio;
+  let atual = -1, parada = qual, indo = -1, virando = -1, largura = 0, comDedo = false, relogio;
   /** A pergunta parou na tela: o endereço é o dela, o leitor de tela também, e as outras voltam ao começo. */
   const assentar = () => {
     if (comDedo || !fileira.isConnected || !quadros.some((q) => q.rota === location.hash)) return;   // a pessoa pode já ter tocado em outra tela, que ainda está abrindo
+    if (virando >= 0 && Math.round(fileira.scrollLeft / largura) !== virando) { irPara(virando, "auto"); return esperar(); }   // virou no meio do gesto: o aparelho ainda levava a fileira para o lugar de antes
+    virando = -1;
     secoes.forEach((s, k) => { if (k !== atual) s.scrollTop = 0; });
     const foco = document.activeElement;
     if (atual !== parada && !secoes[atual].contains(foco) && !foco?.closest("dialog")) secoes[atual].querySelector("h2").focus({ preventScroll: true });
@@ -217,13 +219,13 @@ function ligarLeitura(tela, quadros, qual) {
   // Com o dedo, a pergunta da vez é a que ocupa mais da metade da tela. Pelo botão já é a nova, desde o toque.
   fileira.addEventListener("scroll", () => {
     esperar();
-    if (fileira.getBoundingClientRect().width !== largura) return;   // o telefone virou: quem acerta o lugar é `medir`
+    if (fileira.getBoundingClientRect().width !== largura || virando >= 0) return;   // o telefone virou: quem acerta o lugar é `medir`
     const i = Math.max(0, Math.min(secoes.length - 1, Math.round(fileira.scrollLeft / largura)));
     if (indo >= 0 && i !== indo) return;
     indo = -1;
     marcar(i);
   }, { passive: true });
-  for (const g of ["pointerdown", "touchstart", "wheel"]) fileira.addEventListener(g, () => { indo = -1; }, { passive: true });
+  for (const g of ["pointerdown", "touchstart", "wheel"]) fileira.addEventListener(g, () => { indo = virando = -1; }, { passive: true });
   fileira.addEventListener("touchstart", () => { comDedo = true; }, { passive: true });
   for (const g of ["touchend", "touchcancel"]) fileira.addEventListener(g, (e) => { comDedo = e.touches.length > 0; esperar(); }, { passive: true });
   const passar = (i) => {
@@ -232,16 +234,18 @@ function ligarLeitura(tela, quadros, qual) {
     marcar(i);
     secoes[i].querySelector("h2").focus({ preventScroll: true });
     indo = i;
+    virando = -1;
     irPara(i, parado || !perto ? "auto" : "smooth");
   };
   tela.querySelectorAll("[data-para]").forEach((b) => { b.onclick = () => passar(Number(b.dataset.para)); });
   // Em toques seguidos, o botão que vem parar debaixo do dedo (a anterior, a próxima ou "Voltar para…") não é o que a pessoa quis tocar.
-  let tocado = "", quando = 0;
+  let tocado = "", quando = 0, onde = 0;
   fileira.addEventListener("click", (e) => {
     const b = e.target.closest(".pe-do-quadro button"), agora = performance.now();
     if (!b) return;
-    if (tocado && tocado !== b.className && agora - quando < 600) e.stopPropagation(); else tocado = b.className;
+    if (tocado && tocado !== b.className && agora - quando < 600 && e.detail && Math.abs(e.clientX - onde) < 60) e.stopPropagation(); else tocado = b.className;
     quando = agora;
+    onde = e.clientX;
   }, true);
   // Uma ligação para outra pergunta deste assunto só passa até ela: abrir de novo a mesma tela deixaria um "voltar" que não faz nada.
   fileira.addEventListener("click", (e) => {
@@ -263,7 +267,7 @@ function ligarLeitura(tela, quadros, qual) {
   marcar(qual);
   beirada(qual === 0);
   // Ao virar o telefone, a largura muda, e a pergunta continua a mesma.
-  const medir = () => { const l = fileira.getBoundingClientRect().width; if (l && l !== largura) { largura = l; irPara(atual, "auto"); } }, olho = new ResizeObserver(() => (fileira.isConnected ? medir() : olho.disconnect()));
+  const medir = () => { const l = fileira.getBoundingClientRect().width; if (l && l !== largura) { if (largura) virando = atual; largura = l; irPara(atual, "auto"); esperar(); } }, olho = new ResizeObserver(() => (fileira.isConnected ? medir() : olho.disconnect()));
   medir();
   olho.observe(fileira);
   secoes[qual].querySelector("h2").focus({ preventScroll: true });

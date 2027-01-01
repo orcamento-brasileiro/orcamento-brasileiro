@@ -127,7 +127,7 @@ for (const c of docCidades.cidades) {
 }
 if (!so.length || so.includes(String(BRASILIA))) {
   const areas = Object.fromEntries(Object.entries(doEstadoDe.DF).map(([cod, v]) => [cod, junta(cod, cod === "contas" ? [Math.max(0, v), dividaFederal] : [v * df.pop, (comFundo[cod] ?? daUniao[cod]) * df.pop])]));
-  gravar(BRASILIA, { ano: ANO, gente: gente(df.pop), ...areas, ...doLugar([emendasDoEstado.DF.total], [obras.uf.DF?.total[0] ?? 0]) });
+  gravar(BRASILIA, { ano: ANO, gente: gente(df.pop), ...areas, ...doLugar([emendasDoEstado.DF.total], [obras.mun[BRASILIA]?.[0] ?? 0]) });   // as obras que têm Brasília como lugar, como na página dela: a lista do DF tem também contratos que só foram assinados lá
 }
 console.log(`${tamanhos.length} lugares, ${(tamanhos.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB; contas de ${ANO}, emendas de ${anoDasEmendas}, obras de ${mesAno(obras.data_base)}`);
 if (semReceita.length) console.log(`  ${semReceita.length} cidades com a conta de ${ANO} e sem a receita em data/raw/siconfi/dca-ic, que pode estar velho (scripts/natureza.py): ${semReceita.join(", ")}`);

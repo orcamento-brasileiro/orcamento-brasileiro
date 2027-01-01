@@ -82,7 +82,7 @@ for (const onde of [...docEstados.cidades.map((e) => e.uf).sort(), "BR"]) {
   const temConta = onde !== "DF" && m.origem.length > 0;
   uf[onde] = {
     n: s.n, ...(temConta ? { origem: Math.round((100 * deFora(s.origem)) / soma(s.origem)), saude: Math.round((100 * s.saude) / s.gastou), educacao: Math.round((100 * s.educacao) / s.gastou), meio: Object.fromEntries(TEMAS.map((t) => [t, doMeioDe(m[t])])) } : {}),
-    emendas: emReais(onde === "BR" ? soma(Object.values(emendas).map((e) => e.total)) : emendas[onde].total), quem: quem.map(([autor, v]) => [nomeDe(autor), emReais(v)]), obras: (onde === "BR" ? paradas.brasil : paradas.uf[onde]).total[0],
+    emendas: emReais(onde === "BR" ? soma(Object.values(emendas).map((e) => e.total)) : emendas[onde].total), quem: quem.map(([autor, v]) => [nomeDe(autor), emReais(v)]), obras: onde === "DF" ? paradas.mun["5300108"]?.[0] ?? 0 : (onde === "BR" ? paradas.brasil : paradas.uf[onde]).total[0],   // o DF tem na lista também contratos que só foram assinados lá
   };
 }
 const comCidade = soma(Object.values(mun).map((l) => l[7]));

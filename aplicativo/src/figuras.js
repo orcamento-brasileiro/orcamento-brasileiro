@@ -17,9 +17,9 @@ export function frase(t, tem) {
   return numeroGrande(r[0], rico(r[1], tem), /<[gar] /.test(t) ? "" : x(semMarcas(t)));
 }
 
-/** Um pedaço da coluna que vale R$ 100 (ou o total): a tira de cor, o nome e o valor ao lado. `n` é a altura. */
-export const pedaco = ({ n, vale = n, tom = 0, nome, sub = "", valor, junto = "", href = "", classe = "", icone = "" }) => {
-  const dentro = `<i class="tira tom${Math.min(tom, 4)}"></i><span class="corpo">${icone}<span class="nome">${x(nome)}${sub ? `<small>${x(sub)}</small>` : ""}</span><b>${valor}${junto ? `<small>${x(junto)}</small>` : ""}</b>${href ? SETA : ""}</span>`;
+/** Um pedaço da coluna que vale R$ 100 (ou o total): a tira de cor, o nome e o valor ao lado. `n` é a altura; `dita` é a linha de baixo já pronta, com as ligações dela. */
+export const pedaco = ({ n, vale = n, tom = 0, nome, sub = "", dita = x(sub), valor, junto = "", href = "", classe = "", icone = "" }) => {
+  const dentro = `<i class="tira tom${Math.min(tom, 4)}"></i><span class="corpo">${icone}<span class="nome">${x(nome)}${dita ? `<small>${dita}</small>` : ""}</span><b>${valor}${junto ? `<small>${x(junto)}</small>` : ""}</b>${href ? SETA : ""}</span>`;
   return href ? `<a class="pedaco ${classe}" style="flex-grow:${n}" data-n="${vale}" href="${href}">${dentro}</a>` : `<li class="pedaco ${classe}" style="flex-grow:${n}" data-n="${vale}">${dentro}</li>`;
 };
 /** Onde o texto ocupa mais lugar do que o pedaço vale (tela pequena, letra grande), as tiras encolhem todas na mesma medida: a de R$ 5 nunca parece maior que a

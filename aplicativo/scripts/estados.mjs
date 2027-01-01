@@ -84,7 +84,7 @@ const FRASES = [
   [/^Sim: (<b>[\d.]+ obras?<\/b>)/, "$1"], [/^(Em \d{4}), até agora, (.+?) (pagou|indicaram) <b>/, "$1, $2 já $3 <b>"], [/^(No fim de \d{4}), devia /, "$1, o governo devia "],
 ];
 /** Brasília não tem prefeitura, Assembleia nem governo estadual: tem o governo do DF e a Câmara Legislativa. O site já diz quase tudo assim; o que sobrar para o aplicativo (conferirDF). */
-const NO_DF = [[/\bgoverno do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/(?<=o )Governo do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/\bdo estado\b(?! d[aeo]\b)/g, "do DF"]];
+const NO_DF = [[" Na tabela dos estados, aparecem no DF.", ""], [/\bgoverno do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/(?<=o )Governo do (?:estado|Distrito Federal)\b/g, "governo do DF"], [/\bdo estado\b(?! d[aeo]\b)/g, "do DF"]];
 const SO_DE_ESTADO = /Assembleia|[Pp]refeitura|governo estadual|no DF d[aeo]\b|\bcidades? do DF|\b[dn]?o estado\b(?! d[aeo]\b)/;
 /** As trocas de Brasília em tudo, menos no nome das linhas de uma lista: o da obra e o do contrato são texto do órgão. */
 const noDF = (v) => (Array.isArray(v) ? v.map(noDF) : v?.t === "lista" ? { ...v, l: v.l.map(({ n, ...l }) => ({ n, ...noDF(l) })) } : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noDF(x)])) : typeof v === "string" ? NO_DF.reduce((s, [de, para]) => s.replace(de, para), v) : v);

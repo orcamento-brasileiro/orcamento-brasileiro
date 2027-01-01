@@ -41,7 +41,7 @@ function resposta({ p, b: blocos, r: respostas }, tem, abre) {
 const listaDe = (l) => (l.length > 1 ? `<ul class="pontos">${l.map((t) => `<li>${t}</li>`).join("")}</ul>` : `<p>${l[0]}</p>`);
 function corpo(d, c, q, ano) {
   const tem = temTela(d, c), { topo, de } = resposta(q, tem, abreCom(q));
-  return `${q.anos ? `<label class="ano">Ano <select>${q.anos.map((a) => `<option${a === ano ? " selected" : ""}>${a}</option>`).join("")}</select></label>` : ""}<div class="corpo-da-resposta">${topo}${desenhar(comFigura(q), tem, `${c.raiz}p/${q.id}`, de)}</div>
+  return `${q.anos ? `<label class="ano">Ano <select>${q.anos.map((a) => `<option${a === ano ? " selected" : ""}>${a}</option>`).join("")}</select></label>` : ""}<div class="corpo-da-resposta">${topo}${desenhar(comFigura(q, tem), tem, `${c.raiz}p/${q.id}`, de)}</div>
     ${linkDaLista(d, c, q.id, "contorno")}`;
 }
 /** De onde vem o número: como a conta é feita, o que ela não diz e a fonte. Vai na folha que o botão "?" abre. */

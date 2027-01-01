@@ -81,7 +81,7 @@ const PECAS = {
   passos: (b, r) => `<ol class="etapas">${b.l.map(([t, s]) => `<li><b>${x(t)}</b><p>${r(s)}</p></li>`).join("")}</ol>`,
   /** As partes de um todo, uma em cima da outra: a altura é o que cada uma vale. Muitas, ou com nome comprido, viram linhas com barra. */
   partes: (b, r) => (b.l.length > 8 || b.l.some((l) => l.s?.length > 60) ? `<ul class="lista">${b.l.map((l) => linhaDaLista({ ...l, tr: 1 }, r)).join("")}</ul>`
-    : `<ul class="coluna">${b.l.map((l, i) => { const [, n, unidade = ""] = /^(R\$\s[\d.,]+)\s?(.*)$/.exec(l.v) ?? [0, l.v]; return pedaco({ n: Math.max(1, l.p), vale: l.p, tom: i, nome: l.n, sub: l.s, valor: x(n), junto: { tri: "trilhões", bi: "bilhões", mi: "milhões" }[unidade] ?? unidade, classe: l.p >= 24 ? "g" : l.p >= 14 ? "m" : "" }); }).join("")}</ul>`),
+    : `<ul class="coluna">${b.l.map((l, i) => { const [, n, unidade = ""] = /^(R\$\s[\d.,]+)\s?(.*)$/.exec(l.v) ?? [0, l.v]; return pedaco({ n: Math.max(1, l.p), vale: l.p, tom: i, nome: l.n, dita: r(l.s), valor: x(n), junto: { tri: "trilhões", bi: "bilhões", mi: "milhões" }[unidade] ?? unidade, classe: l.p >= 24 ? "g" : l.p >= 14 ? "m" : "" }); }).join("")}</ul>`),
   /** Poucas colunas de números curtos ficam em tabela; as outras, um cartão por linha, com o nome de cada coluna. */
   tabela(b, r) {
     const curta = b.c.length <= 4 && b.l.every((l) => l.every((v, i) => semMarcas(v).length <= (i ? 13 : 16)) && l.reduce((s, v) => s + semMarcas(v).length, 0) <= 32);
@@ -131,10 +131,10 @@ const FIGURAS = {
     const lado = (l) => `<li><span>${x(l.n)}</span><b>${x(l.v)}</b><small>${rico(l.s)}</small></li>`, sobrou = dif.n === "Sobrou";
     return `${cemMoedas(Number(reaisDaDif), `${dif.n} ${semMarcas(primeiraFrase(dif.s))}`, sobrou, `<b>${x(dif.n)} ${x(dif.v)}</b>: ${rico(dif.s)}${/[.]$/.test(dif.s) ? "" : "."}`)}<ul class="entrou-e-saiu">${lado(entrou)}${lado(saiu)}</ul>`;
   },
-  lista(b, q, k) {
+  lista(b, q, k, r) {
     const titulo = q.b[k - 1]?.t === "nota" ? q.b[k - 2] : q.b[k - 1];
     if (q.id !== "emendas" || !/^Quem mais mandou/.test(titulo?.x ?? "") || b.l.length > CABEM || !b.l.every((l) => l.p != null)) return null;
-    return `<ul class="coluna">${b.l.map((l, i) => { const [, n, unidade = ""] = /^(R\$\s[\d.,]+)\s?(.*)$/.exec(l.v) ?? [0, l.v]; return pedaco({ n: Math.max(1, l.p), tom: i, nome: l.n, sub: l.s, valor: x(n), junto: { mi: "milhões", mil: "mil", bi: "bilhões" }[unidade] ?? unidade, classe: l.p > 60 ? "g" : "" }); }).join("")}</ul>`;
+    return `<ul class="coluna">${b.l.map((l, i) => { const [, n, unidade = ""] = /^(R\$\s[\d.,]+)\s?(.*)$/.exec(l.v) ?? [0, l.v]; return pedaco({ n: Math.max(1, l.p), tom: i, nome: l.n, dita: r(l.s), valor: x(n), junto: { mi: "milhões", mil: "mil", bi: "bilhões" }[unidade] ?? unidade, classe: l.p > 60 ? "g" : "" }); }).join("")}</ul>`;
   },
 };
 /** O número que abre a resposta, quando ele não está na frase escrita, mas na conta. */
@@ -153,7 +153,7 @@ function sobrouOuFaltou(q) {
 }
 export const abreCom = (q) => ABRE[q.id]?.(q) ?? "";
 /** Os pedaços da pergunta, com as figuras próprias no lugar das comuns. Cada um continua na posição dele: o endereço das listas conta com isso. */
-export function comFigura(q) {
+export function comFigura(q, tem) {
   // A régua é uma só na pergunta inteira: se um grupo vai de 0 a 100, 0,7% no grupo ao lado é uma barra curta, e não uma cheia.
   const medidas = q.b.filter((b) => b.t === "medida" && b.l), un = (b) => semMarcas(`${b.n ?? ""} ${b.s ?? ""}`), partes = medidas.map((b) => b.l.map(([, v]) => parteDeCem(v)));
   const cem = medidas.some((b, i) => b.tr || CEM.test(un(b)) || (b.l.every(([, v]) => /%/.test(v)) && Math.max(...partes[i]) >= 5)), reaisDeCem = medidas.length > 1 && partes.flat().every((v) => v <= 100) && medidas.filter((b) => /R\$\s100\b(?!\smil)/.test(un(b)) && CEM.test(un(b))).length > medidas.length / 2;
@@ -164,7 +164,7 @@ export function comFigura(q) {
     // As contas do ano que ainda corre: quanto do ano já passou é a régua das outras duas barras.
     const passou = q.id === "ano-atual" && b.t === "numeros" && /(\d+)% do ano\b/.exec(texto)?.[1];
     if (passou && b.l.every((l) => /^[\d.,]+%$/.test(l.v))) return { t: "medida", cem: true, l: [["Do ano, já passou", `${passou}%`, Number(passou)], ...b.l.map((l) => [`${l.n} ${l.s.replace(/ (?:para|de) \d{4}$/, "")}`, l.v, Math.min(100, numero(l.v)), true])] };
-    const html = b.t === "numeros" && q.b[k - 1]?.t !== "h" && b.l.every((l) => [l.v, l.s ?? ""].every((v) => (semMarcas(v).match(/\d[\d.,]*/g) ?? []).every((n) => jaDito(texto, n)))) ? " " : FIGURAS[b.t]?.(b, q, k);
+    const html = b.t === "numeros" && q.b[k - 1]?.t !== "h" && b.l.every((l) => [l.v, l.s ?? ""].every((v) => (semMarcas(v).match(/\d[\d.,]*/g) ?? []).every((n) => jaDito(texto, n)))) ? " " : FIGURAS[b.t]?.(b, q, k, (t) => rico(t, tem));
     if (html) return { t: "figura", html };
     if (b.t === "medida") return { ...b, cem, deCem: reaisDeCem };
     if (b.t === "anos") return { ...b, abre: abre(b) };

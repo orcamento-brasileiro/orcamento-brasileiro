@@ -5,7 +5,7 @@ import test from "node:test";
 
 globalThis.location ??= { hash: "" };
 globalThis.addEventListener ??= () => {};
-const { desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js"), { lido } = await import("../src/telas.js");
+const { comFigura, desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js"), { lido } = await import("../src/telas.js");
 
 test("todo tipo de pedaço que sai da página tem desenho", () => {
   const federal = readdirSync(new URL("../scripts/federal/", import.meta.url)).filter((f) => f.endsWith(".mjs")).map((f) => `federal/${f}`);
@@ -47,6 +47,14 @@ test("com muita gente apoiando, os nomes todos abrem num toque", () => {
   const html = desenhar([{ t: "lista", l: [{ n: "Obras", v: "R$\u00a01\u00a0mi", s: "Comissão <1>", x: ["<b>6 apoiaram:</b> A, B, C e mais 3"], g: ["Ver os 6 nomes", "A, B, C, D, E, F"] }] }], () => true, "#/p/emendas-apoio");
   assert.match(html, /<details><summary>Ver os 6 nomes<\/summary><p>A, B, C, D, E, F<\/p><\/details>/);
   assert.match(html, /Comissão &lt;1&gt;/);
+});
+
+test("a ligação da comissão, em quem mais mandou, é tocável e leva à tela deste lugar", () => {
+  const q = { id: "emendas", r: ["Chegaram R$ 2 mi."], b: [{ t: "h", x: "Quem mais mandou" }, { t: "lista", l: [{ n: "Fulana <1>", v: "R$\u00a01\u00a0mi", s: "deputada federal", p: 100 }, { n: "Comissão de Saúde", v: "R$\u00a0474\u00a0mil", s: "emenda de comissão: <r #/p/emendas-apoio>veja quem apoiou</r>", p: 47 }] }] };
+  const tela = (tem) => desenhar(comFigura(q, tem), tem, "#/p/emendas");
+  assert.match(tela(() => "#/de/1/p/emendas-apoio"), /emenda de comissão: <a href="#\/de\/1\/p\/emendas-apoio">veja quem apoiou<\/a>/);
+  assert.doesNotMatch(tela(() => false), /&lt;r|<a /);   // onde a outra tela não existe, fica só o texto
+  assert.match(tela(() => false), /Fulana &lt;1&gt;/);
 });
 
 test("a altura da coluna vem do valor escrito", () => {

@@ -12,7 +12,7 @@ Mock aprovado em 26/11/2026: [Seguir cidade — mock](https://claude.ai/artifact
 | Resumo de cada lugar | `site/src/lib/resumo.ts` → `/seguir/resumo/<alvo>.json` | Gerado com o site. Cada seção (ano em andamento, contas, emendas, contratos, nota do Tesouro) tem uma `chave` que muda quando sai dado novo. |
 | Inscrição | `site/functions/api/seguir.ts` | Guarda o pedido no D1 e manda o e-mail de confirmação. |
 | Confirmação | `site/functions/api/confirmar.ts` → `/seguir/confirmado` | O link do e-mail de confirmação. |
-| Saída | `site/functions/api/sair.ts` → `/seguir/sair` | Pede um clique e apaga. Atende também o "cancelar inscrição" com um clique do Gmail (RFC 8058). |
+| Saída | `site/functions/api/sair.ts` → `/seguir/sair` | Pede um clique e apaga. Os três e-mails têm o link: no boletim, um por lugar e um para sair de tudo; na confirmação e no lembrete, um só, que apaga o endereço e tudo o que a pessoa segue. Atende também o "cancelar inscrição" com um clique do Gmail (RFC 8058). |
 | Coleta das novidades | `pipeline/src/orcamento_pipeline/novidades_lugares.py` (`uv run novidades-lugares`) | Antes do envio, só para os lugares seguidos: licitações abertas e contratos novos (PNCP) e emendas pagas no último mês fechado (CGU). |
 | Envio mensal | `.github/scripts/boletim.py`, `.github/workflows/boletim.yml` | Dia 27 de cada mês. Só manda para quem tem novidade. |
 | O texto do e-mail | `.github/scripts/boletim_email.py` | Escolhe o que é novo para cada pessoa e escreve o assunto, a prévia, o HTML e o texto puro. |

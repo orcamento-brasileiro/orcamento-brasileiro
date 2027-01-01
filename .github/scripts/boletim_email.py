@@ -438,9 +438,9 @@ def _puro(s: dict) -> str:
     return "\n".join(linhas)
 
 
-def lembrete(resumos: list[dict], link: str, marca: str, prazo: int) -> tuple[str, str, str]:
+def lembrete(resumos: list[dict], link: str, sair: str, marca: str, prazo: int) -> tuple[str, str, str]:
     """(assunto, HTML, texto puro) do único lembrete a quem não confirmou. O desenho é o do e-mail de confirmação
-    (site/servidor/seguir.ts), com o mesmo link."""
+    (site/servidor/seguir.ts), com os mesmos links: o de confirmar e o de sair."""
     titulos = nomes(resumos)
     lugares = juntar([_o(r, t) for r, t in zip(resumos, titulos)])
     contas = juntar([_de(r, t) for r, t in zip(resumos, titulos)])
@@ -452,7 +452,7 @@ def lembrete(resumos: list[dict], link: str, marca: str, prazo: int) -> tuple[st
     texto = "\n".join([
         f"Ainda falta um clique para seguir {lugares}.", "",
         f"{pedido} {contas}. O pedido ainda não foi confirmado. Para confirmar, abra:", link, "",
-        f"{depois}.", "", unico, "", "Orçamento Brasileiro · orcamento.com.br", ""])
+        f"{depois}.", "", unico, "", f"Parar de seguir e apagar meu endereço agora: {sair}", "", "Orçamento Brasileiro · orcamento.com.br", ""])
     doc = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>{e(ass)}</title></head>
 <body style="margin:0;padding:0;background:#e9e4d8;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9e4d8;"><tr><td align="center" style="padding:24px 12px;">
@@ -463,7 +463,7 @@ def lembrete(resumos: list[dict], link: str, marca: str, prazo: int) -> tuple[st
 <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:{TEXTO};">{pedido} {contas_html}. O pedido ainda não foi confirmado.</p>
 <p style="margin:0 0 24px;"><a href="{e(link)}" style="display:inline-block;padding:15px 26px;background:{VERDE};color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:{TEXTO};">{depois}: contas, obras, contratos e emendas.</p>
-<p style="margin:0;padding-top:16px;border-top:1px solid {LINHA};font-size:13px;line-height:1.5;color:{CINZA};">{unico}</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid {LINHA};font-size:13px;line-height:1.5;color:{CINZA};">{unico}<br><a href="{e(sair)}" style="display:inline-block;padding:8px 0;color:{VERDE};">Parar de seguir e apagar meu endereço agora</a></p>
 </td></tr></table>
 <p style="margin:16px 0 0;font-family:{SANS};font-size:12px;color:{CINZA};">Orçamento Brasileiro · dados abertos das contas públicas · orcamento.com.br</p>
 </td></tr></table></body></html>"""

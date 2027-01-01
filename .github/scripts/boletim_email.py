@@ -151,6 +151,7 @@ def s_cem(b: dict) -> dict | None:
     return {"caixa": True, "pergunta": f"Em {t['ano']}, de cada R$ 100 que {_quem(r)} gastou:",
             "barras": [(n, v, VERDE) for n, v in t["areas"]] + ([("Todas as outras áreas", resto, cinza)] if resto > 0 else []),
             "texto": f"No total, foram **{t['totalTexto']}**, ou **{t['porMorador']}** por morador." + (f" {parecidas}, o valor do meio é {t['mediana']}." if t["mediana"] else ""),
+            "depois": t.get("aviso"),   # só no DF: o que a União paga direto, fora destas contas
             "link": (r["url"] + "#areas", "Ver todas as áreas")}
 
 
@@ -340,7 +341,7 @@ def _secao(s: dict, nivel: str) -> str:
     depois = _p(s["depois"], "margin:8px 0 6px;") if s.get("depois") else ""
     if s.get("caixa"):
         return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#ffffff;border:1px solid {LINHA};"><tr><td style="padding:22px 20px 10px;">'
-                f'<{nivel} style="margin:0 0 18px;font-family:{SERIF};font-size:22px;line-height:1.25;color:{TINTA};">{_rico(s["pergunta"])}</{nivel}>{barras}{texto}{link}</td></tr></table>')
+                f'<{nivel} style="margin:0 0 18px;font-family:{SERIF};font-size:22px;line-height:1.25;color:{TINTA};">{_rico(s["pergunta"])}</{nivel}>{barras}{texto}{depois}{link}</td></tr></table>')
     espaco = 14 if barras else 8
     return (f'<div style="padding:22px 0 12px;border-top:1px solid {LINHA};"><{nivel} style="margin:0 0 {espaco}px;font-family:{SERIF};font-size:20px;line-height:1.25;color:{TINTA};">'
             f'{_rico(s["pergunta"])}</{nivel}>{barras}{texto}{itens}{depois}{link}</div>')
@@ -420,7 +421,7 @@ def _puro(s: dict) -> str:
     for titulo, detalhe, valor, url in s.get("itens") or []:
         linhas.append(f"- {titulo}: {valor}" + (f" ({detalhe})" if detalhe else "") + (f"\n  {url}" if url else ""))
     if s.get("depois"):
-        linhas.append(s["depois"])
+        linhas.append(s["depois"].replace("**", ""))
     if s.get("link"):
         linhas.append(f"{s['link'][1]}: {s['link'][0]}")
     return "\n".join(linhas)

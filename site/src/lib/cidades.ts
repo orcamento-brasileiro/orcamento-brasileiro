@@ -63,6 +63,9 @@ export const deUf = (uf: string) => `${PREPOSICAO_UF[uf] ?? "de"} ${NOMES_UF[uf]
 /** "o Acre", "a Bahia", "Goiás": depois de um verbo, como em "Seguir a Bahia". */
 export const oUf = (uf: string) => `${{ do: "o ", da: "a ", de: "" }[PREPOSICAO_UF[uf] ?? "de"]}${NOMES_UF[uf] ?? uf}`;
 
+/** Quem governa, sem o nome do lugar: "a prefeitura", "o governo do estado" ou, em Brasília, que é os dois, "o governo do DF". */
+export const oGoverno = (esfera: "mun" | "uf", ibge: number) => (ibge === 53 ? "o governo do DF" : esfera === "mun" ? "a prefeitura" : "o governo do estado");
+
 export const slug = (s: string) =>
   s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

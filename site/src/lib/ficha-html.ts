@@ -87,7 +87,9 @@ function comum(ctx: Contexto) {
   }
   // Depois da frase do topo, que diz quem são, as cidades do mesmo porte viram só "as cidades parecidas".
   const parecidas = municipal && grupo ? "das cidades parecidas" : grupo;
-  return { ehDF, municipal, f, mediana, grupo, parecidas };
+  /** Quem faz as leis e entra nestas contas junto com o governo. */
+  const casa = ehDF ? "Câmara Legislativa" : municipal ? "Câmara" : "Assembleia";
+  return { ehDF, municipal, f, mediana, grupo, parecidas, casa };
 }
 
 function comparar(v: number, m: number | null): string | null {
@@ -202,19 +204,25 @@ export const NOME_AREA: Record<string, string> = {
   "20": "Agricultura", "11": "Trabalho", "24": "Comunicação", "25": "Energia e iluminação", "22": "Indústria",
 };
 
+/** O nome de uma área para quem lê: o simples nas cidades (em Brasília, a casa das leis é a Câmara Legislativa) e o oficial nos estados. */
+function nomeArea(ctx: Contexto, cod: string): string {
+  if (ctx.esfera === "mun" && cod === "01" && ctx.ibge === 53) return "Câmara Legislativa";
+  return (ctx.esfera === "mun" && NOME_AREA[cod]) || (ctx.pacote.funcoes[cod] ?? cod);
+}
+
 /**
  * Em cartão (página da cidade): o total do ano com a comparação, o pago e a variação, e todas as áreas em duas
  * colunas, cada uma com a barra por morador, o traço da mediana e o total.
  */
 export function areasCartaoHtml(ctx: Contexto): string {
-  const { f, mediana, grupo, municipal, parecidas } = comum(ctx);
+  const { f, mediana, grupo, municipal, ehDF, parecidas, casa } = comum(ctx);
   const [emp, pago] = f.total;
   const porHab = emp / f.pop, med = mediana("total"), comp = comparar(porHab, med);
   const errada = municipal && muitoPouco(emp, f.pop, med);   // "comprometeu R$ 1 em gastos, R$ 0 por morador"
   const variacao = !errada && f.anterior && !longe(emp, f.anterior) ? emp / f.anterior - 1 : null;
   const mun = ctx.esfera === "mun";
   const funcoes = Object.entries(f.f)
-    .map(([cod, [v]]) => ({ cod, nome: (mun && NOME_AREA[cod]) || (ctx.pacote.funcoes[cod] ?? cod), emp: v, perCapita: v / f.pop, mediana: mediana(cod) }))
+    .map(([cod, [v]]) => ({ cod, nome: nomeArea(ctx, cod), emp: v, perCapita: v / f.pop, mediana: mediana(cod) }))
     .filter((l) => l.emp > 0)
     .sort((a, b) => b.emp - a.emp);
   const max = Math.max(1, ...funcoes.map((l) => Math.max(l.perCapita, l.mediana ?? 0)));
@@ -237,20 +245,20 @@ export function areasCartaoHtml(ctx: Contexto): string {
       <ul>${funcoes.slice(metade).map((l, i) => linha(l, i + metade)).join("")}</ul>
     </div>
     <p class="cc-mi">${parecidas ? `<span class="cc-traco"></span>o traço é a mediana ${parecidas} · ` : ""}por morador, e o total ao lado</p>
-    <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a Câmara; pago é o que saiu do caixa até 31 de dezembro.
+    <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a ${casa}; pago é o que saiu do caixa até 31 de dezembro.
       ${mun ? `“Dívida e repasses” são os encargos especiais: ${DICA_AREA["28"](mun)}.` : `“Encargos especiais” são ${DICA_AREA["28"](mun)}.`}
-      ${mun ? "“Aposentadorias dos servidores” é a previdência dos servidores da prefeitura; “Ruas, praças e obras” é o urbanismo." : ""}</p>
+      ${mun ? `“Aposentadorias dos servidores” é a previdência dos servidores ${ehDF ? "do governo do DF" : "da prefeitura"}; “Ruas, praças e obras” é o urbanismo.` : ""}</p>
     ${f.fundo && !f.fundo.dentro ? `<p class="menor">${metodoFundo(f.fundo)}</p>` : ""}
   </section>`);
 }
 
 /** Em cartão, na aba "A cidade" (ou "O estado"): as 6 áreas que mais levam dinheiro, por morador, com o comum das cidades parecidas. */
 export function areasSeisHtml(ctx: Contexto): string {
-  const { f, mediana, parecidas } = comum(ctx);
+  const { f, mediana, parecidas, casa } = comum(ctx);
   const [emp] = f.total;
   const mun = ctx.esfera === "mun";
   const todas = Object.entries(f.f)
-    .map(([cod, [v]]) => ({ cod, nome: (mun && NOME_AREA[cod]) || (ctx.pacote.funcoes[cod] ?? cod), emp: v, perCapita: v / f.pop, mediana: mediana(cod) }))
+    .map(([cod, [v]]) => ({ cod, nome: nomeArea(ctx, cod), emp: v, perCapita: v / f.pop, mediana: mediana(cod) }))
     .filter((l) => l.emp > 0)
     .sort((a, b) => b.emp - a.emp);
   if (!todas.length) return "";
@@ -263,7 +271,7 @@ export function areasSeisHtml(ctx: Contexto): string {
   const temMediana = seis.some((l) => l.mediana);
   const linha = (l: (typeof seis)[number], i: number) => `<div class="l">
       <span>${esc(l.nome)}</span>
-      <span class="cc-trilho" role="img" aria-label="${esc(l.nome)}: ${porPessoa(l.perCapita)} por morador${l.mediana ? `; nas cidades parecidas, ${porPessoa(l.mediana)}` : ""}"><span style="width:${(l.perCapita / max) * 100}%;background:${i < 2 ? "var(--verde)" : "#5f9c74"}"></span>${l.mediana ? `<i style="left:${(l.mediana / max) * 100}%"></i>` : ""}</span>
+      <span class="cc-trilho" role="img" aria-label="${esc(l.nome)}: ${porPessoa(l.perCapita)} por morador${l.mediana ? `; ${mun ? "nas cidades parecidas" : "nos estados"}, ${porPessoa(l.mediana)}` : ""}"><span style="width:${(l.perCapita / max) * 100}%;background:${i < 2 ? "var(--verde)" : "#5f9c74"}"></span>${l.mediana ? `<i style="left:${(l.mediana / max) * 100}%"></i>` : ""}</span>
       <strong>${porPessoa(l.perCapita)}</strong>
       <small>${l.mediana ? porPessoa(l.mediana) : "—"}</small>
     </div>`;
@@ -272,11 +280,11 @@ export function areasSeisHtml(ctx: Contexto): string {
     <div class="cc-arq"><span class="h">Por morador, ${ctx.ano}</span><span class="h"></span><span class="h">Aqui</span><span class="h">${temMediana ? (mun ? "Parecidas" : "Estados") : ""}</span>${seis.map(linha).join("")}</div>
     ${temMediana && parecidas ? `<p class="cc-mi"><span class="cc-traco"></span>o traço na barra é o comum ${esc(parecidas.replace(/^das /, "nas "))}</p>` : ""}
     <p class="cc-link"><a href="#areas">As ${todas.length} áreas, mais abaixo em ${mun ? "A prefeitura" : "O governo"} ↓</a></p>
-    <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a Câmara. As áreas são as funções do orçamento declaradas ao Tesouro.</p>
+    <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a ${casa}. As áreas são as funções do orçamento declaradas ao Tesouro.</p>
   </section>`);
 }
 
-/** As partes da saúde e da educação de uma prefeitura em palavras do dia a dia (as mesmas do aplicativo, aplicativo/scripts/areas.mjs). */
+/** As partes da saúde e da educação de uma prefeitura (e de Brasília) em palavras do dia a dia (as mesmas do aplicativo, aplicativo/scripts/areas.mjs). */
 const NOME_PARTE: Record<string, string> = {
   "10.122": "Administração da saúde", "10.301": "Postos de saúde", "10.302": "Hospitais e ambulatórios", "10.303": "Remédios", "10.304": "Vigilância sanitária",
   "10.305": "Combate a doenças", "10.306": "Alimentação", "10.999": "Outros gastos", "10.FU": "Outros gastos",
@@ -286,12 +294,13 @@ const NOME_PARTE: Record<string, string> = {
 
 /** Em cartão: dentro da saúde e da educação, em que se gasta (as subáreas). */
 export function destaquesHtml(ctx: Contexto): string {
-  const { f, municipal } = comum(ctx);
+  const { f, municipal, ehDF } = comum(ctx);
   const emp = f.total[0];
+  const declara = municipal ? "a prefeitura declara" : ehDF ? "o governo do DF declara" : "o governo declara";
   const blocos = ctx.destaques.map((d) => {
     const v = f.f[d.cod]?.[0] ?? 0;
     const subs = Object.entries(f.s).filter(([cod, x]) => cod.startsWith(`${d.cod}.`) && x > 0)
-      .map(([cod, x]) => ({ nome: (municipal && NOME_PARTE[cod]) || (ctx.pacote.subfuncoes[cod] ?? cod), v: x })).sort((a, b) => b.v - a.v);
+      .map(([cod, x]) => ({ nome: ((municipal || ehDF) && NOME_PARTE[cod]) || (ctx.pacote.subfuncoes[cod] ?? cod), v: x })).sort((a, b) => b.v - a.v);
     return { ...d, v, subs };
   }).filter((b) => b.v > 0 && b.subs.length);
   if (!blocos.length) return "";
@@ -303,7 +312,7 @@ export function destaquesHtml(ctx: Contexto): string {
       ${varios ? `<h4>${esc(b.titulo)}</h4>` : ""}
       <ul class="cc-sub">${b.subs.slice(0, 6).map((s, k) => `<li><span><span>${esc(s.nome)}</span><strong>${moedaCurta(s.v)}</strong></span><i style="width:${(s.v / b.subs[0].v) * 100}%;background:${corDaRampa(Math.min(1, k / 4))}"></i></li>`).join("")}</ul>
     </div>`).join("")}</div>
-    <p class="menor">${varios ? "As subáreas são as subfunções que a prefeitura declara ao Tesouro dentro de cada área." : "São as partes que a prefeitura declara ao Tesouro dentro dessa área; no orçamento, elas se chamam subfunções."} Só as seis maiores aparecem.</p>
+    <p class="menor">${varios ? `As subáreas são as subfunções que ${declara} ao Tesouro dentro de cada área.` : `São as partes que ${declara} ao Tesouro dentro dessa área; no orçamento, elas se chamam subfunções.`} Só as seis maiores aparecem.</p>
   </section>`);
 }
 

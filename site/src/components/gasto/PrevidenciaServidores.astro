@@ -8,6 +8,7 @@ import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { previdenciaDe } from "../../lib/previdencia";
+import { oGoverno } from "../../lib/cidades";
 
 interface Props {
   ibge: number;
@@ -24,8 +25,8 @@ const p = previdenciaDe(ibge, esfera);
 const mun = esfera === "mun";
 const ente = mun ? "a prefeitura" : "o governo";
 const daEnte = mun ? "da prefeitura" : "do governo";
-const enteCartao = mun ? "a prefeitura" : "o governo do estado";
-const daEnteCartao = mun ? "da prefeitura" : "do governo do estado";
+const enteCartao = oGoverno(esfera, ibge);
+const daEnteCartao = `d${enteCartao}`;
 const Quem = quem.charAt(0).toUpperCase() + quem.slice(1);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });

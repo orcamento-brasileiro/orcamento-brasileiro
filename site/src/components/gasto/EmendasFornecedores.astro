@@ -23,6 +23,9 @@ const doc = docFornecedores;
 const tem = !!(f && doc && f.t >= 10_000);
 const [e100, p100, o100] = f ? cemQuadrados([f.e, f.p, f.o]) : [0, 0, 0];
 const reais = (n: number) => (n === 0 ? "menos de R$ 1" : `R$ ${n}`);
+// "R$ 1 foi pago", "R$ 2 foram pagos": o verbo acompanha o número.
+const um = (n: number, singular: string, plural: string) => (n <= 1 ? singular : plural);
+const daPropria = cidade.ibge === 53 ? "do próprio governo" : "da própria prefeitura";
 // O que as empresas venderam: os cinco maiores tipos, o resto junto em "outras compras".
 const tipos = (() => {
   if (!f) return [] as [string, number][];
@@ -47,7 +50,7 @@ const naLista = top.filter((l) => l[9] === "e").length;
 const cor = { e: "var(--verde, #0e6b3b)", p: "#c3bba7", o: "#8fc1a3" };
 const fatias = f ? [
   { id: "e" as const, rotulo: "Empresas", n: e100, v: f.e },
-  { id: "p" as const, rotulo: "Outras contas da prefeitura", n: p100, v: f.p },
+  { id: "p" as const, rotulo: `Outras contas ${cidade.ibge === 53 ? "do governo" : "da prefeitura"}`, n: p100, v: f.p },
   { id: "o" as const, rotulo: "Entidades e outros governos", n: o100, v: f.o },
 ].filter((x) => x.v >= 1) : [];
 ---
@@ -55,9 +58,9 @@ const fatias = f ? [
 {tem && f && doc && (
   <section class="cc">
     <p class="cc-resp">
-      De cada R$ 100 de emenda que {quem} já gastou desde {f.anos[0]}, <strong>{reais(e100)} foram pagos a {f.ne.toLocaleString("pt-BR")} {f.ne === 1 ? "empresa" : "empresas"}</strong>.
-      {f.p >= 1 && <> Outros {reais(p100)} passaram para outras contas da própria prefeitura, como a do fundo de saúde, e dali o extrato não mostra para quem foram.</>}
-      {f.o >= 1 && o100 > 0 && <> {reais(o100)} foram para entidades, consórcios e outros governos.</>}
+      De cada R$ 100 de emenda que {quem} já gastou desde {f.anos[0]}, <strong>{reais(e100)} {um(e100, "foi pago", "foram pagos")} a {f.ne.toLocaleString("pt-BR")} {f.ne === 1 ? "empresa" : "empresas"}</strong>.
+      {f.p >= 1 && <> {p100 === 0 ? "Menos de R$ 1" : `${um(p100, "Outro", "Outros")} ${reais(p100)}`} {um(p100, "passou", "passaram")} para outras contas {daPropria}, como a do fundo de saúde, e dali o extrato não mostra para quem {um(p100, "foi", "foram")}.</>}
+      {f.o >= 1 && o100 > 0 && <> {reais(o100)} {um(o100, "foi", "foram")} para entidades, consórcios e outros governos.</>}
     </p>
     <div class="cc-seg" role="img" aria-label={`De cada R$ 100: ${fatias.map((x) => `${x.rotulo}, ${reais(x.n)}`).join("; ")}`}>
       {fatias.map((x) => <span style={`width:${(x.v / f.t) * 100}%;background:${cor[x.id]}`} title={`${x.rotulo}: ${reais(x.n)} de cada R$ 100 (${moedaCurta(x.v)})`}></span>)}

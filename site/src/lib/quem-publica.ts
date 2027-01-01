@@ -216,15 +216,17 @@ const BARREIRA_FRASE: Record<string, string> = { captcha: "pede captcha", login:
 export function extrasDoEstado(uf: string): Extra[] {
   const e = estadoDe(uf);
   if (!e) return [];
+  // No DF não há outras cidades: o que o governo dele poderia dizer é a região administrativa.
+  const ehDF = e.uf === "DF", noDF = (t: string) => (ehDF ? t.replace("em cada cidade", "em cada região administrativa") : t);
   const gasto: Extra = {
-    pergunta: "O governo diz quanto gasta em cada cidade?",
-    quem: "Governo do estado",
+    pergunta: noDF("O governo diz quanto gasta em cada cidade?"),
+    quem: ehDF ? "Governo do DF" : "Governo do estado",
     nivel: NIVEL_FAIXA[e.faixa],
     fato: [e.publica, e.falta].filter(Boolean).join(" "),
     url: e.fonte.url,
     pontos: e.noSite ? PONTOS_FAIXA[e.faixa] : null,
     barreira: "",
-    resumo: RESUMO_FAIXA[e.faixa],
+    resumo: noDF(RESUMO_FAIXA[e.faixa]),
   };
   const p = e.prefeituras;
   if (p.situacao === "nao-se-aplica") return [gasto];

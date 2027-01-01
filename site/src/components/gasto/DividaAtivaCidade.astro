@@ -72,7 +72,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
       </>
     )}
     {d.publico > 0.05 * d.total && (
-      <p class="cc-mi">{moedaExtenso(d.publico)} disso é de órgãos públicos daqui (a prefeitura, órgãos do estado, autarquias).</p>
+      <p class="cc-mi">{moedaExtenso(d.publico)} disso é de órgãos públicos daqui ({ehDF ? "órgãos do governo do DF, autarquias" : "a prefeitura, órgãos do estado, autarquias"}).</p>
     )}
     {d.maiores.length > 0 && (
       <div class="cc-lista" data-titulo={d.maiores.length === 1 ? "A empresa que mais deve à União" : "As empresas que mais devem à União"}>
@@ -100,7 +100,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
     )}
     {d.pessoasUf.n > 0 && (
       <p class="menor">
-        Pessoas também devem, mas a lista não diz a cidade delas: no estado {deUf(cidade.uf)}, são{" "}
+        Pessoas também devem, mas a lista não diz a cidade delas: {ehDF ? "no Distrito Federal" : `no estado ${deUf(cidade.uf)}`}, são{" "}
         {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Essas pessoas não aparecem pelo nome.{d.maiores.length > 0 && " Na lista só entra quem tem CNPJ, mas algumas firmas têm nome de pessoa."}
       </p>
     )}
@@ -140,7 +140,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
       )}
       {d.pessoasUf.n > 0 && (
         <p>
-          Pessoas também devem, mas a lista não diz a cidade delas: no estado {deUf(cidade.uf)}, são{" "}
+          Pessoas também devem, mas a lista não diz a cidade delas: {ehDF ? "no Distrito Federal" : `no estado ${deUf(cidade.uf)}`}, são{" "}
           {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Essas pessoas não aparecem pelo nome.{d.maiores.length > 0 && " Na lista só entra quem tem CNPJ, mas algumas firmas têm nome de pessoa."}
         </p>
       )}

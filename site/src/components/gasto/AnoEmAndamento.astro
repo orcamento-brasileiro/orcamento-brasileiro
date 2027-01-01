@@ -7,7 +7,7 @@
 import Resposta from "../Resposta.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
-import type { Cidade } from "../../lib/cidades";
+import { oGoverno, type Cidade } from "../../lib/cidades";
 import { parcialDe, type Esfera } from "../../lib/contas";
 
 interface Props {
@@ -30,7 +30,7 @@ const andamento = parcial
     ]
   : [];
 // Quem arrecadou, no cartão (a pergunta já diz de quem é a conta): "a prefeitura", "o governo do estado".
-const sujeito = esfera === "uf" ? "o governo do estado" : quem.startsWith("a prefeitura") ? "a prefeitura" : quem;
+const sujeito = oGoverno(esfera, ente.ibge);
 const variacao = (agora: number, antes: number) => {
   const d = agora / antes - 1;
   return `${pct(Math.abs(d))} ${d >= 0 ? "maior" : "menor"}`;

@@ -22,7 +22,6 @@ import NestaPagina, { type GrupoDaPagina } from "./NestaPagina.astro";
 import Bloco from "./Bloco.astro";
 import Seguir from "./Seguir.astro";
 import { parcialDe } from "../lib/contas";
-import { tetoDoMunicipio } from "../lib/supersalarios";
 import { caminhoEstado, docCidades, habitantes, NOMES_UF, type Cidade } from "../lib/cidades";
 import { anosDe, fichaDe, pacoteDe } from "../lib/ficha";
 import { emendasPorAno } from "../lib/indicadores";
@@ -51,7 +50,7 @@ const anos = anosDe(c);
 const base: BaseDaPagina | null = ctx
   ? { ibge: c.ibge, nome: c.nome, uf: c.uf, esfera: "mun", quem, onde, destaques, anos, padrao: c.ano!, grupo: c.uf.toLowerCase(), emendas }
   : null;
-const pref = "o governo do DF";
+const pref = "o governo do DF", Pref = "O governo do DF";
 const parcial = temDados ? await parcialDe(c, "mun") : null;
 
 // Cada assunto é uma pergunta (o cartão mostra a pergunta e a resposta, escrita pelo componente).
@@ -60,9 +59,9 @@ const P: Record<string, string> = {
   ...PERGUNTAS,
   "ibdm": "Que nota a cidade tira no IBDM?",
   "imposto": "Quanto se paga de imposto aqui, e quanto volta?",
-  "areas-seis": "Em que a prefeitura gasta o dinheiro?",
-  "educacao": "As escolas da prefeitura ensinam bem?",
-  "escolas": "As escolas da prefeitura",
+  "areas-seis": `Em que ${pref} gasta o dinheiro?`,
+  "educacao": "As escolas públicas ensinam bem?",
+  "escolas": "As escolas públicas",
   "saude": "Quantos bebês morrem antes de completar 1 ano?",
   "internacoes": "Quando um morador fica doente, para onde ele vai?",
   "postos": "Quantos postos e hospitais há na cidade?",
@@ -72,36 +71,35 @@ const P: Record<string, string> = {
   "beneficios": "Quanto o INSS paga aos moradores?",
   "ir": "Quanto os moradores pagam de imposto de renda?",
   "federal-aqui": "Quanto o governo federal gasta aqui?",
-  "estado-aqui": "Quanto o governo do estado gasta aqui?",
+  "estado-aqui": `Quanto ${pref} gasta aqui?`,
   "obras-paradas": "Tem obra federal parada?",
   "divida-ativa": "Quanto as empresas daqui devem à União?",
   "bndes": "Quanto o BNDES emprestou aqui?",
   // A prefeitura
-  "gestao": "A prefeitura cuida bem do dinheiro e cumpre o que a lei manda?",
+  "gestao": `${Pref} cuida bem do dinheiro e cumpre o que a lei manda?`,
   "areas": "Para onde vai o dinheiro?",
   "dentro": "Em que se gasta dentro da saúde e da educação?",
   "com-o-que": `Com o que ${pref} gasta?`,
   "destino-educacao": "Para quem vai o dinheiro da educação?",
   "destino-saude": "Para quem vai o dinheiro da saúde?",
-  "origem": "Com que dinheiro a prefeitura pagou as contas?",
+  "origem": `Com que dinheiro ${pref} pagou as contas?`,
   "emendas": "Quanto chega em emendas parlamentares?",
   "emendas-pagou": "O governo do DF pagou a quem com o dinheiro das emendas?",
   "emendas-estaduais": "Quanto chega dos deputados distritais?",
   "receitas": "Sobrou ou faltou dinheiro?",
-  "divida": "A prefeitura deve muito?",
+  "divida": `${Pref} deve muito?`,
   "capag": "Que nota o Tesouro deu?",
   "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
-  // Nas cidades com a folha da prefeitura (por enquanto, as da Paraíba), o assunto começa por quem ganha mais que o prefeito.
-  "teto-fpm": tetoDoMunicipio(c.ibge) ? "Quem ganha mais que o prefeito?" : "Quanto a prefeitura deixa de receber com os salários acima do teto?",
-  "pessoal": "Quanto a prefeitura gasta com pessoal?",
-  "quadro": "Quem trabalha na prefeitura?",
+  "teto-fpm": `Quanto ${pref} deixa de receber com os salários acima do teto?`,
+  "pessoal": `Quanto ${pref} gasta com pessoal?`,
+  "quadro": "Quem trabalha no governo do DF?",
   "previdencia": "Quem paga a aposentadoria dos servidores?",
-  "salarios": "Quanto ganham o prefeito e os vereadores?",
+  "salarios": "Quanto ganham o governador e os deputados distritais?",
   "transparencia": "O portal mostra quanto ganham os políticos?",
-  "pagamentos": "Para quem a prefeitura pagou?",
-  "sem-licitacao": "Quanto a prefeitura pagou sem licitação?",
-  "precos": "A prefeitura paga caro pelos remédios?",
-  "contratos": "Quantos contratos a prefeitura assinou?",
+  "pagamentos": `Para quem ${pref} pagou?`,
+  "sem-licitacao": `Quanto ${pref} pagou sem licitação?`,
+  "precos": `${Pref} paga caro pelos remédios?`,
+  "contratos": `Quantos contratos ${pref} assinou?`,
 };
 
 // Os grupos de cada aba: [id, título, a linha de baixo, assuntos]. Um grupo sem nenhum assunto some no navegador.
@@ -119,7 +117,7 @@ const GRUPOS_CIDADE: Grupo[] = [
 ];
 const GRUPOS_PREFEITURA: Grupo[] = [
   // O índice de gestão abre a aba: a letra resume as contas, as regras da lei e o portal (components/gasto/GestaoCidade.astro).
-  ["nota-gestao", "A nota da prefeitura", "Se cuida bem do dinheiro e cumpre o que a lei manda", ["gestao"]],
+  ["nota-gestao", "A nota do governo", "Se cuida bem do dinheiro e cumpre o que a lei manda", ["gestao"]],
   ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${pref} gasta`, ["areas", "dentro", "com-o-que", "destino-educacao", "destino-saude"]],
   ["de-onde", "De onde vem o dinheiro", "O que vem de fora e as emendas de deputados e senadores", ["origem", "emendas", "emendas-pagou", "emendas-estaduais"]],
   ["contas", "As contas fecham?", "Sobra, dívida, a nota do Tesouro e o ano em andamento", ["receitas", "divida", "capag", "ano-atual", "teto-fpm"]],
@@ -209,8 +207,8 @@ const titulo = `${c.nome} · Orçamento Brasileiro`;
 
     <p class="nota">
       Fonte: Declaração de Contas Anuais (DCA, Anexo I-E) entregue {"pelo GDF"} ao Tesouro Nacional
-      pelo SICONFI. Os números são os declarados pelo próprio ente. Empenhado é o gasto comprometido no ano, incluindo a Câmara
-      Municipal; não inclui despesas intraorçamentárias. Mediana calculada entre as cidades do mesmo porte que entregaram a DCA de <span data-ano-texto>{c.ano}</span>.
+      pelo SICONFI. Os números são os declarados pelo próprio governo. Empenhado é o gasto comprometido no ano, incluindo a Câmara
+      Legislativa; não inclui despesas intraorçamentárias.
       O valor por morador divide o gasto pela população que o IBGE estimou para o mesmo ano; até 2023, pela
       que veio junto com as contas.
       {" O DF acumula funções de estado e de município e por isso não é comparado com outras cidades."}

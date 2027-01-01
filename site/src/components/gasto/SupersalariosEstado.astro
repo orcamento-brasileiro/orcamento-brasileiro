@@ -20,6 +20,10 @@ const orgaos = doEstado(uf)
   .map(({ id, o }) => ({ id, o, a: pA ? o.periodos[pA.id] : null, b: pB ? o.periodos[pB.id] : null }))
   .filter((x) => x.a);
 const quem = (tipo: string) => (tipo === "tj" ? "juízes e desembargadores" : "promotores e procuradores");
+// No DF, a Justiça e o Ministério Público são da União, que paga os salários e fica com o imposto de renda deles.
+const ehDF = uf === "DF";
+const doLugar = ehDF ? "do DF" : "do estado";
+const comoPaga = ehDF ? "que são pagos pela União" : "que têm orçamento próprio";
 const porMes = (p: { excesso: number | null; meses: string[] } | null) => (p && p.excesso !== null ? p.excesso / p.meses.length : null);
 
 // Juntos, o tribunal e o MP do estado: o que passou do teto frente ao gasto do governo estadual numa área, e o
@@ -46,7 +50,7 @@ const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "
 {cartao && orgaos.length > 0 && (
   <section class="cc">
     {excessoJuntos > 0
-      ? <p class="cc-resp">Em {pA.rotulo}, juízes e promotores do estado receberam <strong>{moedaExtenso(excessoJuntos)}</strong> acima do teto{ente?.pop ? <>, <strong>R$&nbsp;{nf0.format(excessoJuntos / ente.pop)} por morador</strong></> : ""}.</p>
+      ? <p class="cc-resp">Em {pA.rotulo}, juízes e promotores {doLugar} receberam <strong>{moedaExtenso(excessoJuntos)}</strong> acima do teto{ente?.pop ? <>, <strong>R$&nbsp;{nf0.format(excessoJuntos / ente.pop)} por morador</strong></> : ""}.</p>
       : <p class="cc-resp">Em {pA.rotulo}, <strong>menos de 5</strong> juízes e promotores passaram do teto num mês típico.</p>}
     <table class="cc-qd">
       <thead><tr><th scope="col">{pA.rotulo[0].toUpperCase() + pA.rotulo.slice(1)}, num mês típico</th><th scope="col">Acima do teto</th><th scope="col">Somou</th></tr></thead>
@@ -61,15 +65,15 @@ const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "
       </tbody>
     </table>
     {exe && exe.acima >= 5 && (
-      <p class="cc-mi">No governo do estado, fora do Judiciário e do Ministério Público, <strong>{nf0.format(exe.acima)} dos {nf0.format(exe.vinculos)} vínculos</strong> {exe.sem_corte ? "tiveram salário bruto acima do teto" : "passaram do teto"} num mês típico, {exe.periodo}; somou {moedaCurta(exe.excesso)} em {exe.meses} meses.</p>
+      <p class="cc-mi">No governo {doLugar}, fora do Judiciário e do Ministério Público, <strong>{nf0.format(exe.acima)} dos {nf0.format(exe.vinculos)} vínculos</strong> {exe.sem_corte ? "tiveram salário bruto acima do teto" : "passaram do teto"} num mês típico, {exe.periodo}; somou {moedaCurta(exe.excesso)} em {exe.meses} meses.</p>
     )}
     {excessoJuntos > 0 && gastoTotal && ente?.ano && (
-      <p class="cc-mi">É o equivalente a {nf1.format((excessoJuntos / gastoTotal) * 100)}% de tudo o que o governo do estado gastou em {ente.ano}{irPerdido > 0 && <>; se tudo fosse tributado como salário, o estado teria descontado até {moedaCurta(irPerdido)} a mais de imposto de renda</>}.</p>
+      <p class="cc-mi">É o equivalente a {nf1.format((excessoJuntos / gastoTotal) * 100)}% de tudo o que o governo {doLugar} gastou em {ente.ano}{irPerdido > 0 && <>; se tudo fosse tributado como salário, {ehDF ? "a União" : "o estado"} teria descontado até {moedaCurta(irPerdido)} a mais de imposto de renda</>}.</p>
     )}
     <p class="cc-link"><a href="/supersalarios">Todos os tribunais e Ministérios Públicos do país →</a></p>
     <p class="menor">
       Ninguém no serviço público pode ganhar mais que um ministro do Supremo, R$ {nf0.format(tetoAtual())} por mês. No Judiciário e no
-      Ministério Público do estado, que têm orçamento próprio, muitos passam dele com pagamentos que a lei chama de indenização e deixa fora do teto.
+      Ministério Público {doLugar}, {comoPaga}, muitos passam dele com pagamentos que a lei chama de indenização e deixa fora do teto.
       Só juízes e promotores, não os servidores; sem 13º, férias e diárias.{pB && <> Os pagamentos {pB.rotulo}, com o limite do STF, estão na página dos supersalários.</>}
     </p>
     <p class="fonte">Fonte: DadosJusBr{exe && <>; {exe.fonte}</>}.</p>
@@ -85,7 +89,7 @@ const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "
         : <Resposta>Em {pA.rotulo}, <strong>menos de 5</strong> juízes e promotores passaram do teto num mês típico.</Resposta>}
       <p>
         Ninguém no serviço público pode ganhar mais que um ministro do Supremo, R$ {nf0.format(tetoAtual())} por mês (o{" "}
-        <Termo id="teto-constitucional">teto constitucional</Termo>). No Judiciário e no Ministério Público do estado, que têm orçamento próprio,
+        <Termo id="teto-constitucional">teto constitucional</Termo>). No Judiciário e no Ministério Público {doLugar}, {comoPaga},
         muitos passam dele com pagamentos que a lei chama de <Termo id="verba-indenizatoria">indenização</Termo> e deixa fora do teto.
       </p>
       <p class="menor">
@@ -153,7 +157,7 @@ const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "
           <p>
             Em {pA.rotulo}, o que passou do teto {orgaos.length > 1 ? "nos dois somou" : "somou"} <strong>{moedaExtenso(excessoJuntos)}</strong>
             {ente?.pop && <>, ou R$&nbsp;{nf0.format(excessoJuntos / ente.pop)} por morador</>}
-            {gastoTotal && ente?.ano && <>, o equivalente a {nf1.format((excessoJuntos / gastoTotal) * 100)}% de tudo o que o governo do estado gastou em {ente.ano}</>}.
+            {gastoTotal && ente?.ano && <>, o equivalente a {nf1.format((excessoJuntos / gastoTotal) * 100)}% de tudo o que o governo {doLugar} gastou em {ente.ano}</>}.
           </p>
           {cmp && (cmp.alunos || cmp.diasSaude) && (
             <p>

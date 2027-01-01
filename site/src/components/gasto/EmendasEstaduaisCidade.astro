@@ -100,7 +100,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       <ul>
         <li>A emenda só vira dinheiro quando o governo {df ? "do Distrito Federal" : "do estado"} paga. Uma emenda indicada num ano pode ser paga no seguinte, ou não ser paga.</li>
         <li>Cada estado publica de um jeito, e em vários a cidade foi tirada do texto da emenda. {cobertura} <a href="/emendas/estados/">Veja estado por estado.</a></li>
-        <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar; e o que foi para o estado inteiro, sem uma cidade, não entra.</li>
+        <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar{c.ibge !== 53 && "; e o que foi para o estado inteiro, sem uma cidade, não entra"}.</li>
         <li>Estas são as emendas ao orçamento {df ? "do Distrito Federal" : "do estado"}. As de deputados federais e senadores estão no cartão das emendas parlamentares.</li>
       </ul>
     </div>
@@ -169,7 +169,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       <ul>
         <li>A emenda só vira dinheiro quando o governo {df ? "do Distrito Federal" : "do estado"} paga. Uma emenda indicada num ano pode ser paga no seguinte, ou não ser paga.</li>
         <li>Cada estado publica de um jeito, e em vários a cidade foi tirada do texto da emenda. {cobertura} <a href="/emendas/estados/">Veja estado por estado.</a></li>
-        <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar; e o que foi para o estado inteiro, sem uma cidade, não entra.</li>
+        <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar{c.ibge !== 53 && "; e o que foi para o estado inteiro, sem uma cidade, não entra"}.</li>
         <li>Estas são as emendas ao orçamento {df ? "do Distrito Federal" : "do estado"}. As de deputados federais e senadores estão na seção acima.</li>
       </ul>
     </div>

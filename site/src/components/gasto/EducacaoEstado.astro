@@ -38,7 +38,7 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
       <thead><tr><th scope="col">Por aluno, {conta.ano}</th><th scope="col">Aqui</th><th scope="col">{ehDF ? "" : "Estados"}</th></tr></thead>
       <tbody>
         <tr>
-          <th scope="row">Educação básica<small>{moedaCurta(conta.basica)} no total{!ehDF && ` · ${conta.posicao}º de ${conta.de} estados`}</small></th>
+          <th scope="row">Educação básica<small>{moedaCurta(conta.basica)} no total{conta.posicao !== null && ` · ${conta.posicao}º de ${conta.de} estados`}</small></th>
           <td class="aq">{porPessoa(conta.porAluno)}</td>
           <td>{ehDF || conta.mediana === null ? "—" : porPessoa(conta.mediana)}</td>
         </tr>
@@ -54,7 +54,7 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
       A conta divide o gasto em educação pelas matrículas das escolas {ehDF ? "do Distrito Federal" : "estaduais"} no Censo Escolar
       de {conta.ano}, {ehDF ? "da creche ao ensino médio, porque no DF o governo cuida de todas as etapas" : "a maioria no ensino médio"}.{conta.superior > 0 && <> O gasto com universidades {ehDF ? "distritais" : "estaduais"} ({moedaCurta(conta.superior)}) fica de fora, porque os alunos delas não entram nessas matrículas.</>}
       {" "}Entram salários, merenda, transporte e, em alguns estados, aposentadorias de professores, o que aumenta o valor por aluno.
-      {!ehDF && 'A coluna "Estados" é a mediana dos estados.'}
+      {!ehDF && 'A coluna "Estados" é a mediana dos estados. O Distrito Federal fica fora da mediana e da posição.'}
     </p>
     {fundo && !fundo.dentro && <p class="menor" set:html={metodoFundo(fundo)} />}
   </section>
@@ -84,7 +84,7 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
     <div class="numeros-educ">
       <div><span>Por aluno</span><strong class="num">{porPessoa(conta.porAluno)}</strong></div>
       <div><span>Mediana dos estados</span><strong class="num muted">{conta.mediana === null ? "—" : porPessoa(conta.mediana)}</strong></div>
-      <div><span>Posição</span><strong class="num">{conta.posicao}º <small>de {conta.de}</small></strong></div>
+      <div><span>Posição</span><strong class="num">{conta.posicao === null ? "—" : <>{conta.posicao}º <small>de {conta.de}</small></>}</strong></div>
     </div>
   </section>
 )}

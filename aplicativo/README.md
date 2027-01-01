@@ -47,13 +47,20 @@ O dinheiro da cidade, do estado e do governo federal em telas feitas para o celu
 
 ## O que está desligado
 
-Está escrito e testado, mas não aparece para ninguém (`src/ligado.js`): nem botão, nem pedido de microfone, nem conversa com servidor. Ligar é decisão do dono do projeto. Para experimentar numa cópia de teste, monte com `VITE_LIGAR=conversa,vizinhos` e os endereços de um servidor de teste (`VITE_CONVERSA`, `VITE_CONVERSA_EMPRESA`, `VITE_VIZINHOS`). `teste/ligado.test.js` confere que tudo continua desligado.
+Está escrito e testado, mas não aparece para ninguém (`src/ligado.js`): nem botão, nem pedido de microfone, nem conversa com servidor. Ligar é decisão do dono do projeto. Para experimentar numa cópia de teste, monte com `VITE_LIGAR=conversa,ajudante,vizinhos` (ou só o que quiser ver) e os endereços de um servidor de teste (`VITE_CONVERSA`, `VITE_CONVERSA_EMPRESA`, `VITE_VIZINHOS`). `teste/ligado.test.js` confere que tudo continua desligado.
 
 - **Perguntar do seu jeito** (`src/conversa.js`): a pessoa escreve a pergunta e uma inteligência artificial responde com os nossos dados. O que o servidor recebe e devolve está no alto do arquivo. Quem escreve os números da resposta é o programa, com os que o servidor tirou dos dados; se a inteligência artificial escrever um por conta própria, a resposta não aparece. É só para maiores de 18 anos: quem pede a permissão diz isso, e tocar em "Pode mandar" vale como o sim. Falta:
   - o servidor, com a chave da empresa escolhida só nele;
   - decidir a empresa, quem paga e quantas perguntas por dia (`POR_DIA`);
   - escrever na página de privacidade quem recebe a pergunta e por quanto tempo guarda;
   - a voz: o pedido de microfone tem de vir escrito no aplicativo, e as lojas o mostram mesmo com a conversa desligada. Por isso ela ainda não foi feita.
+- **Perguntar sem servidor** (`src/ajudante.js`): a mesma conversa, mas quem entende a pergunta é um modelo pequeno que vem dentro do aplicativo (`src/ajudante.json`, 1,5 MB). Nada sai do telefone, e funciona em qualquer aparelho. Mesmo desligado, o modelo vai junto no aplicativo: 1,5 MB, ou 0,65 MB comprimido. Se os dois estiverem ligados, o botão do Início abre este. Como funciona:
+  - `src/sabe.js` é a lista fechada do que ele sabe responder e fazer, e do que ele recusa;
+  - `src/entende.js` acha o lugar, o ano e o político por regra, e o assunto pelo modelo. Com pouca certeza, mostra até três opções ou diz que não sabe;
+  - `src/responde.js` monta a resposta com a frase e o número que a própria tela mostra. Nenhum texto é inventado;
+  - `scripts/ajudante/exemplos.tsv` são as frases com que o modelo aprende. Depois de mudar uma, ou de criar uma pergunta nova no aplicativo, rode `node scripts/ajudante.mjs` (uns 10 segundos);
+  - `teste/ajudante/ajuste.jsonl` são perguntas para ajustar, e `reservada.jsonl`, para medir: não ajuste nada olhando para ela, senão a medida deixa de valer.
+  - A voz é o microfone do teclado do telefone, que não pede permissão ao aplicativo.
 - **O mapa dos vizinhos** (`src/vizinhos.js`, `src/meus.js`): o que os moradores apontaram, num mapa, a pergunta "ainda está assim?" e a lista do que a própria pessoa apontou, de onde ela tira um ponto do mapa ou vê por que a foto não entrou. Não há conta nem nome: o aparelho sorteia um código, que só vai no corpo dos pedidos. Falta:
   - o servidor que guarda os pontos e as fotos e cumpre o que as regras prometem (o que ele recebe e devolve está no alto de `src/vizinhos.js`);
   - quem confere cada foto antes de ela aparecer, e em quanto tempo;

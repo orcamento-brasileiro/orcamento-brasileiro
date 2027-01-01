@@ -191,6 +191,7 @@ async function navegar() {
   // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
   const quebrou = (e) => { semDados(lugar, mostrarSe, "Não deu para abrir esta página"); throw e; };
   if (nome === "perguntar" && LIGADO.conversa) return (await import("./conversa.js")).abrir([nome, ...resto], c, mostrarSe).catch(quebrou);
+  if (nome === "ajudante" && LIGADO.ajudante) return (await import("./ajudante.js")).abrir([nome, ...resto], c, mostrarSe).catch(quebrou);
   if (nome === "menu") return desviar("#/inicio");   // o endereço de antes
   if (nome === "tudo" && lugar) return inicio.abrirTudo(lugar, c, mostrarSe)?.catch(quebrou);
   const solta = { inicio, guardadas, comparar, mapa: mapas, participar, sugerir, apontar, ajustes }[nome];

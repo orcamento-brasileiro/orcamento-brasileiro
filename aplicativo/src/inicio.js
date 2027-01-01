@@ -74,7 +74,7 @@ export function telaDoLugar(lugar, c, dentro, pop) {
       <input class="busca lupa" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${diz}" style="--largo: ${largo}" aria-label="Procurar um assunto, uma cidade ou um político" enterkeyhint="search">
       <p class="nota" role="status"></p>
       <p class="so-leitor" role="status" id="quantos"></p>
-      ${LIGADO.conversa ? `<a class="pergunte" href="#/perguntar"><span>Ou pergunte do seu jeito</span></a>` : ""}
+      ${LIGADO.conversa || LIGADO.ajudante ? `<a class="pergunte" href="${LIGADO.ajudante ? "#/ajudante" : "#/perguntar"}"><span>Ou pergunte do seu jeito</span></a>` : ""}
       ${c || lugar.outra ? "" : `<a class="contorno" href="#/cidade">Escolher a minha cidade</a>`}
     </div>
     <div id="achados"></div>

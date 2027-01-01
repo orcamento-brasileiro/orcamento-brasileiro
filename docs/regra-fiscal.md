@@ -125,6 +125,7 @@ de 8 a 34 MB).
 |-------|-----------------------------------|------------------|
 | LC 101/2000 (LRF) | `leis/lcp/lcp101.htm` | art. 4º, § 1º (Anexo de Metas Fiscais), art. 4º, § 5º, IV (faixa de tolerância), art. 9º (contingenciamento), art. 65 (calamidade) |
 | LC 200/2023 | `leis/lcp/Lcp200.htm` | art. 3º (limites e o que fica fora), art. 4º (IPCA), art. 5º (crescimento real), art. 14 (crédito de 2024) |
+| EC 143/2026 | `constituicao/emendas/emc/emc143.htm` | art. 2º, § 2º (crescimento real de no máximo 1,80%), com o art. 166, § 21 e § 23, da Constituição (quando vale, e desde 2027) |
 | LDO 2024, Lei 14.791/2023 | `_ato2023-2026/2023/lei/L14791.htm` | art. 2º: meta e faixa |
 | LDO 2025, Lei 15.080/2024 | `_ato2023-2026/2024/lei/L15080.htm` | art. 2º |
 | LDO 2026, Lei 15.321/2025 | `_ato2023-2026/2025/lei/L15321.htm` | art. 2º; Anexo IV.1 (p. 28 a 31 do PDF de anexos): metas até 2029 e trajetória da dívida |
@@ -153,6 +154,12 @@ receita (a "receita líquida ajustada", 12 meses até junho) se a meta do ano an
 Se o IPCA do ano fechado ficar acima do IPCA até junho, a diferença pode ampliar o limite do Executivo
 por crédito (art. 4º, § 1º). Os limites valem "para cada exercício a partir de 2024" (art. 3º, caput);
 em 2023 ainda valeram os do teto (art. 12).
+
+**O máximo menor (EC 143/2026), desde 2027.** Se a dívida bruta cresceu em % do PIB, pela conta do Banco Central, no
+ano anterior ao da elaboração do projeto de orçamento (art. 166, § 21, da Constituição), o crescimento real fica em no
+máximo 1,80% (EC 143, art. 2º, § 2º). A redução não entra na base do limite seguinte, e no primeiro ano sem o freio a base é o limite
+reduzido do ano anterior (§ 3º). No arquivo é `regra.freio`; a página compara o fim de 2024 com o fim de 2025 para dizer se
+ele vale em 2027.
 
 | Ano | IPCA usado | Receita real | Crescimento real aplicado | Limite (R$ milhões) | Fonte |
 |-----|-----------|--------------|---------------------------|---------------------|-------|

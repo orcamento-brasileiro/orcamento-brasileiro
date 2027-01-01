@@ -14,7 +14,18 @@
     "parcela_sem_meta": 50,
     "piso": 0.6,
     "teto": 2.5,
-    "tolerancia_pib": 0.25
+    "tolerancia_pib": 0.25,
+    "freio": {
+      "emenda": "Emenda Constitucional 143, de 11 de dezembro de 2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc143.htm",
+      "data": "2026-12-11",
+      "desde": 2027,
+      "teto": 1.8,
+      "orcamento": {
+        "data": "2026-12-17",
+        "url": "https://www12.senado.leg.br/noticias/materias/2026/12/17/congresso-nacional-aprova-orcamento-2027"
+      }
+    }
   },
   "anos": [
     {
@@ -149,7 +160,8 @@
     {"ano": 2021, "marco": false, "texto": "R$ 44 bilhões de auxílio emergencial ficam fora; a conta da inflação muda; parte dos precatórios é adiada."},
     {"ano": 2022, "marco": false, "texto": "Benefícios de emergência ficam fora em julho; em dezembro, mais R$ 145 bilhões para 2023, e o teto ganha data para acabar."},
     {"ano": 2023, "marco": true, "texto": "Arcabouço fiscal: limite de gasto que cresce com a arrecadação, mais a meta. Vale desde 2024."},
-    {"ano": 2025, "marco": false, "texto": "Os precatórios saem do limite a partir de 2026."}
+    {"ano": 2025, "marco": false, "texto": "Os precatórios saem do limite a partir de 2026."},
+    {"ano": 2026, "marco": true, "texto": "Uma emenda à Constituição baixa o máximo do limite para 1,8% acima da inflação quando a dívida sobe."}
   ],
   "emendas_do_teto": 6,
   "divida_projetada": {

@@ -44,10 +44,10 @@
     ]
   },
   "minimo": {
-    "valores": [[2023, 1320], [2024, 1412], [2025, 1518], [2026, 1621]],
+    "valores": [[2023, 1320], [2024, 1412], [2025, 1518], [2026, 1621], [2027, 1743]],
     "nota_2023": "desde maio",
-    "decreto": "Decreto 12.797, de 23 de dezembro de 2025",
-    "decreto_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm",
+    "decreto": "Decreto 13.219, de 23 de dezembro de 2026",
+    "decreto_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm",
     "previsto": {
       "ano": 2027,
       "valor": 1741,
@@ -87,6 +87,14 @@
     "idade_mulher": 62,
     "bpc_idade": 65,
     "saude_minimo": 15,
-    "educacao_minimo": 18
+    "educacao_minimo": 18,
+    "bolsa_familia": {
+      "lei": "Lei 14.601, de 19 de junho de 2023",
+      "lei_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14601.htm",
+      "decreto": "Decreto 13.120, de 17 de setembro de 2026",
+      "decreto_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13120.htm",
+      "data": "2026-09",
+      "por_familia": [600, 691]
+    }
   }
 }

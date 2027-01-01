@@ -118,17 +118,31 @@ export function fatias<K extends string>(series: Record<K, (number | null)[]>, c
   return Object.fromEntries(chaves.map((k) => [k, (series[k][i] ?? 0) / total])) as Record<K, number>;
 }
 
+/** As subfunções em que o orçamento registra a dívida: a troca (841 e 842) e o que é pago com outras fontes (843 e 844). */
+const SUBFUNCOES_DIVIDA = ["841", "842", "843", "844"];
+/** A ação em que o Tesouro cobre o prejuízo do Banco Central. */
+const ACAO_BANCO_CENTRAL = "0669";
+
 /** Gasto pago (realizado) de um ano no orçamento federal: juros da dívida, saúde e educação, em reais. */
-export function gastoNoOrcamento(ano: number): { juros: number; saude: number; educacao: number; troca: number; devolvido: number; total: number } | null {
+export function gastoNoOrcamento(ano: number): {
+  juros: number; saude: number; educacao: number; troca: number; devolvido: number; total: number;
+  /** o que a linha de amortização do orçamento tem além da dívida devolvida, e a parte disso que foi para o Banco Central */
+  amortizacaoFora: number; bancoCentral: number;
+} | null {
   const doc = docs.find((d) => d.ano === ano);
   if (!doc) return null;
   const pago = (dim: "gnd" | "funcao", cod: string) => agrupar(doc, [{ dim, cod }], null).total.realizado;
   // "total" é tudo o que o orçamento pagou; "troca", o refinanciamento da dívida (títulos novos que pagam os que
-  // vencem): a diferença entre o total com e sem o refinanciamento, como no Explorer. "devolvido" é toda a
-  // amortização: a troca mais os títulos pagos com outras fontes.
+  // vencem): a diferença entre o total com e sem o refinanciamento, como no Explorer. "devolvido" é a troca mais a
+  // dívida paga com outras fontes. A linha inteira da amortização (grupo 6) é maior: tem também o que o Tesouro põe no
+  // Banco Central para cobrir prejuízo e a dívida antiga da casa própria, que não são devolução a quem emprestou.
   const total = agrupar(doc, [], null).total.realizado;
+  const amortizacao = pago("gnd", "6");
+  const devolvido = SUBFUNCOES_DIVIDA.reduce((t, cod) => t + agrupar(doc, [{ dim: "gnd", cod: "6" }, { dim: "subfuncao", cod }], null).total.realizado, 0);
   return {
     juros: pago("gnd", "2"), saude: pago("funcao", "10"), educacao: pago("funcao", "12"),
-    troca: total - agrupar(doc, [], null, true).total.realizado, devolvido: pago("gnd", "6"), total,
+    troca: total - agrupar(doc, [], null, true).total.realizado, devolvido, total,
+    amortizacaoFora: amortizacao - devolvido,
+    bancoCentral: agrupar(doc, [{ dim: "gnd", cod: "6" }, { dim: "acao", cod: ACAO_BANCO_CENTRAL }], null).total.realizado,
   };
 }

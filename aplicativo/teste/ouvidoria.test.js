@@ -36,3 +36,8 @@ test("o arquivo: só cidade com contato, endereço que não é página fica fora
     '1,MG,"Um, Dois",https://a.gov.br/o,(34) 3000-0000,,(34) 3000-0001,geral@a.gov.br,https://a.gov.br,2027-01-01', "2,MG,Nada,,,,,,,2027-01-01", "3,MG,Torta,javascript:x,,,(34) 3000-0002,,,2027-01-01"].join("\n");
   assert.deepEqual(contatos(csv), { 1: { p: "https://a.gov.br/o", t: "(34) 3000-0000", eg: "geral@a.gov.br", d: "2027-01-01" }, 3: { tg: "(34) 3000-0002", d: "2027-01-01" } });
 });
+test("o ramal aparece escrito, mas não entra na ligação", () => {
+  const r = contatosDaOuvidoria({ t: "(34) 3000-0000 ramal 211", d: "2027-01-01" }, pedido);
+  assert.ok(r.lista.includes("ramal 211"));
+  assert.equal(links(r)[0], "tel:+553430000000");
+});

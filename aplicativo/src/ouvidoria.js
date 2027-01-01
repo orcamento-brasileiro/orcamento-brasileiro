@@ -3,7 +3,7 @@
 import { escapar as x } from "./texto.js";
 import { FORA } from "./telas.js";
 
-const discar = (t) => { const n = t.replace(/\D/g, ""); return /^0|^1\d\d$/.test(n) ? n : `+55${n}`; };
+const discar = (t) => { const n = t.replace(/\bramal.*/i, "").replace(/\D/g, ""); return /^0|^1\d\d$/.test(n) ? n : `+55${n}`; };
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const dia = (d) => d.split("-").reverse().join("/");
 /** O e-mail já sai com o assunto e o texto. */

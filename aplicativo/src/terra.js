@@ -218,6 +218,7 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
     // Um pouco para dentro da divisa, para o lugar do meio ser um estado.
     const l = Math.hypot(m[0] - x, m[1] - y) || 1, k = Math.min(1, 60 / v.s / l);
     ir({ x: x + (m[0] - x) * k, y: y + (m[1] - y) * k, s: v.s }, 450);
+    return true;
   }
   const soltou = (e) => {
     if (!dedos.delete(e.pointerId)) return;
@@ -234,7 +235,7 @@ export function criarTerra(tela, { malha, cidades }, { corDe, pinos, ruas, mudou
     if (u.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return assentar();
     const dt = u.at(-1)[0] - u[0][0] || 16;
     let vx = ((u.at(-1)[1] - u[0][1]) / dt) * 16, vy = ((u.at(-1)[2] - u[0][2]) / dt) * 16;
-    const um = () => { vx *= 0.93; vy *= 0.93; v.x -= vx / v.s; v.y -= vy / v.s; avisar(true); if (Math.abs(vx) + Math.abs(vy) > 0.4) anda = requestAnimationFrame(um); else { anda = null; assentar(); } };
+    const um = () => { vx *= 0.93; vy *= 0.93; v.x -= vx / v.s; v.y -= vy / v.s; avisar(true); if (!lugarEm(v.x, v.y, true) && assentar()) return; if (Math.abs(vx) + Math.abs(vy) > 0.4) anda = requestAnimationFrame(um); else { anda = null; assentar(); } };
     if (Math.abs(vx) + Math.abs(vy) > 2) anda = requestAnimationFrame(um); else assentar();
   };
   tela.addEventListener("pointerup", soltou);

@@ -189,7 +189,7 @@ final class TestesDeTela: XCTestCase {
         sleep(2)
         foto("43-aproximado")
         lista.tap()
-        ver("As cidades de")
+        ver("As cidades d")   // "de", "do" ou "da"
         foto("44-lista")
         pagina.buttons["Fechar a lista"].firstMatch.tap()
         procurar.tap()

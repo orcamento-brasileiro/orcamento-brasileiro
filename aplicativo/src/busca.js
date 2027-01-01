@@ -11,7 +11,7 @@ const linha = (onde, nome, sub = "") => `<li><a href="${x(onde)}"><span><b>${x(n
 export const grupo = (titulo, linhas, mais = 0) => (linhas.length ? `<h2>${titulo}</h2><ul class="perguntas menores">${linhas.join("")}</ul>${mais ? `<p class="nota">E mais ${milhar(mais)}. Escreva o nome inteiro.</p>` : ""}` : "");
 
 /** O texto dentro do campo e a largura dele, em letras (--largo). Na tela estreita, ou com a letra do telefone maior, fica o curto: a lupa já diz "procurar". */
-export const dica = () => (innerWidth / (Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1) >= 340 ? (LIGADO.ajudante ? ["Pergunte ou procure", 9] : ["Assunto, cidade ou político", 11.9]) : ["Procurar", 4]);
+export const dica = () => (innerWidth / (Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1) >= 340 ? (LIGADO.ajudante ? ["Pergunte ou procure", 9] : ["Assunto, cidade ou político", 11.9]) : [LIGADO.ajudante ? "Pergunte" : "Procurar", 4]);
 
 const textos = new WeakMap();
 /** As linhas da lista cujo texto (`de`) tem as palavras da busca: primeiro as que começam com ela. */

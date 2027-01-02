@@ -12,6 +12,7 @@ import { arquivo, conversou, guardarConversa } from "./dados.js";
 import { desenho, desenhoDaArea, desenhoDaPergunta } from "./desenhos.js";
 import { LIGADO } from "./ligado.js";
 import { daCidade, doEstado, lugarDe, oBrasil } from "./lugar.js";
+import { calarVoz, ouvirOuParar, sabeFalar } from "./fala.js";
 import { deixarPergunta } from "./ouvir.js";
 import { abrirCartao, desviar, pintar, reais, seguirTeclado, SETA } from "./telas.js";
 import { aCidade, escapar as x } from "./texto.js";
@@ -110,7 +111,7 @@ function umaFala(f, i, ultima) {
   if (!f.resposta) return `${pergunta}<p class="texto" role="status">Procurando nos dados…</p>`;
   const { texto, ver, mais } = f.resposta;
   return `${pergunta}<div class="dela">${texto.map((t) => `<p>${escrita(t)}</p>`).join("")}${f.cartao ?? ""}
-    <div class="da-resposta">${globalThis.speechSynthesis ? `<button type="button" data-ouvir="${i}">${SOM}<span>Ouvir</span></button>` : ""}<a href="#/perguntar/errado-${i}">${BANDEIRA}<span>Avisar erro</span></a></div></div>
+    <div class="da-resposta">${sabeFalar() ? `<button type="button" data-ouvir="${i}">${SOM}<span>Ouvir</span></button>` : ""}<a href="#/perguntar/errado-${i}">${BANDEIRA}<span>Avisar erro</span></a></div></div>
     ${ver.length ? `<div class="dois">${ver.map(([nome, rota]) => `<a class="contorno" href="${x(rota)}">${x(nome)}</a>`).join("")}</div>` : ""}
     ${ultima && mais.length ? `<div class="dois">${mais.map((m) => `<button type="button" class="contorno" data-pergunta="${x(m)}">${x(m)}</button>`).join("")}</div>` : ""}`;
 }
@@ -154,18 +155,12 @@ function telaDaConversa(c) {
       const b = e.target.closest("button");
       if (b?.dataset.pergunta) perguntar(b.dataset.pergunta);
       else if (b?.dataset.deNovo) { const [f] = falas.splice(Number(b.dataset.deNovo), 1); perguntar(f.pergunta); }
-      else if (b?.dataset.ouvir) falar(falas[Number(b.dataset.ouvir)].resposta.texto.join(" "));
+      else if (b?.dataset.ouvir) ouvirOuParar(falas[Number(b.dataset.ouvir)].resposta.texto.join(" "));
     };
-    addEventListener("hashchange", () => globalThis.speechSynthesis?.cancel(), { once: true });
+    addEventListener("hashchange", calarVoz, { once: true });
     mostrar(false);
     if (guardada && conversou().pode) { const p = guardada; guardada = ""; perguntar(p); }
   } };
-}
-/** A voz é a do próprio telefone. O segundo toque para. */
-function falar(texto) {
-  const voz = globalThis.speechSynthesis;
-  if (voz.speaking) return voz.cancel();
-  voz.speak(Object.assign(new SpeechSynthesisUtterance(texto), { lang: "pt-BR" }));
 }
 
 /** Antes da primeira pergunta: diz quem recebe, o que vai e o que não vai, e espera o sim. Depois, é aqui que a pessoa volta atrás. */

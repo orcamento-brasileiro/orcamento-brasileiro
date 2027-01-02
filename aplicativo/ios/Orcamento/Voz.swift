@@ -9,12 +9,15 @@ final class Voz: NSObject {
     var ouviu: ((String, Bool) -> Void)?
     /// A força do som, de 0 a 1, umas dez vezes por segundo.
     var nivel: ((Double) -> Void)?
+    /// Quanto silêncio, em segundos, quer dizer que a pessoa terminou.
+    var pausa: TimeInterval = 1.5
     private let motor = AVAudioEngine()
     private let reconhece = SFSpeechRecognizer(locale: Locale(identifier: "pt-BR"))
     private var pedido: SFSpeechAudioBufferRecognitionRequest?
     private var tarefa: SFSpeechRecognitionTask?
     private var silencio: Timer?
     private var texto = ""
+    private var antes = ""
     private var vez = 0
     private(set) var ouvindo = false
 
@@ -35,7 +38,10 @@ final class Voz: NSObject {
     #if DEBUG
     /// O iPhone simulado não sabe ouvir: com "-voz-de-teste", a frase que vem depois chega como se alguém a falasse. Vazia, ninguém falou.
     private static let deTeste: [String]? = { let a = ProcessInfo.processInfo.arguments; return a.firstIndex(of: "-voz-de-teste").map { i in i + 1 < a.count ? a[i + 1].split(separator: " ").map(String.init) : [] } }()
-    private func fingir(_ palavras: [String]) -> Bool {
+    private var jaFingiu = false
+    private func fingir(_ frase: [String]) -> Bool {
+        let palavras = jaFingiu && pausa < 2 ? [] : frase   // na conversa por voz, a frase vem uma vez só: senão ela se perguntaria sem parar
+        jaFingiu = true
         vez += 1
         ouvindo = true
         texto = ""
@@ -86,6 +92,7 @@ final class Voz: NSObject {
             return false
         }
         texto = ""
+        antes = ""
         ouvindo = true
         vez += 1
         let minha = vez
@@ -94,10 +101,11 @@ final class Voz: NSObject {
             let dito = r?.bestTranscription.formattedString, fim = r?.isFinal ?? false
             Task { @MainActor in
                 guard let self, self.vez == minha else { return }
-                if let dito, !dito.isEmpty, dito != self.texto {
-                    self.texto = dito
-                    self.ouviu?(dito, false)
-                    if self.ouvindo { self.esperar(1.5) }
+                if let dito, !dito.isEmpty, self.antes + dito != self.texto {
+                    if Voz.recomecou(de: String(self.texto.dropFirst(self.antes.count)), para: dito) { self.antes = self.texto + " " }
+                    self.texto = self.antes + dito
+                    self.ouviu?(self.texto, false)
+                    if self.ouvindo { self.esperar(self.pausa) }
                 }
                 if fim || erro != nil { self.acabar() }
             }
@@ -115,6 +123,9 @@ final class Voz: NSObject {
             nivel(min(1, max(0, (10 * log10(Double(soma) / Double(b.frameLength) + 1e-9) + 55) / 35)))   // de -55 dB, o silêncio, a -20
         }
     }
+
+    /// Depois de uma pausa, o iPhone às vezes recomeça o texto do zero, sem o que já tinha ouvido. Uma correção nunca encurta tanto.
+    static func recomecou(de velho: String, para novo: String) -> Bool { velho.count >= 8 && novo.count * 2 < velho.count }
 
     private func esperar(_ segundos: TimeInterval) {
         silencio?.invalidate()

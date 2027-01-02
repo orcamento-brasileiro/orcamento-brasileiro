@@ -29,16 +29,18 @@ test("nomes iguais viram Cidade e Estado; Brasília já é o estado dela; sem ci
 });
 test("a faixa: as duas áreas maiores e o resto somam R$ 100, e ela abre a lista inteira", () => {
   const html = faixaDosCem(p, daCidade(mg));
-  assert.equal(texto(html), "De cada R$ 100 que a prefeitura gastou em 2025 R$ 30 Saúde R$ 21 Aposentadorias R$ 49 Todo o resto");
+  assert.equal(texto(html), "Para onde vai cada R$ 100 De cada R$ 100 que a prefeitura gastou em 2025: R$ 30 Saúde R$ 21 Aposentadorias R$ 49 Todo o resto Ver a lista inteira");
+  assert.match(html, /^<details class="faixa-dos-cem"><summary>/);   // recolhida, até a pessoa abrir
+  assert.match(faixaDosCem(p, daCidade(mg), true), /^<details class="faixa-dos-cem" open>/);
   assert.deepEqual(links(html), ["#/dinheiro"]);
   assert.match(texto(faixaDosCem(p, doEstado(mg))), /que o governo do estado gastou/);
   assert.match(texto(faixaDosCem(p, oBrasil)), /que o governo federal gastou/);
   assert.match(texto(faixaDosCem(p, daCidade(df))), /que o governo do DF gastou/);
-  assert.match(texto(faixaDosCem({ ...p, aviso: "Os números de 2025 podem estar errados." }, daCidade(mg))), /podem estar errados\.$/);
+  assert.match((faixaDosCem({ ...p, aviso: "Os números de 2025 podem estar errados." }, daCidade(mg))), /<small>[^<]*podem estar errados\.<\/small><\/summary>/);
 });
 test("numa conta com erro pode haver uma área só: a faixa abre assim mesmo", () => {
   const so = { ...p, aviso: "Os números de 2025 podem estar errados.", areas: [{ id: "aposentadorias", cod: "09", nome: "Aposentadorias dos servidores", n: 100 }] };
-  assert.equal(texto(faixaDosCem(so, daCidade(mg))), "De cada R$ 100 que a prefeitura gastou em 2025 R$ 100 Aposentadorias Os números de 2025 podem estar errados.");
+  assert.equal(texto(faixaDosCem(so, daCidade(mg))), "Para onde vai cada R$ 100 Os números de 2025 podem estar errados. De cada R$ 100 que a prefeitura gastou em 2025: R$ 100 Aposentadorias Ver a lista inteira");
 });
 test("os mais procurados primeiro; com a faixa, 'Para onde vai' é ela", () => {
   const ids = (...a) => emOrdem(d, daCidade(mg), ...a).map((k) => k.id);
@@ -63,14 +65,16 @@ test("nenhum assunto fica sozinho na última linha, e nada some", () => {
 });
 test("sem os números de um lugar, a tela diz isso e deixa tentar de novo", () => {
   assert.match(texto(miolo(null, null, doEstado(mg))), /^Não deu para abrir os números do estado de Minas Gerais\. .* Tentar de novo$/);
-  assert.match(texto(miolo(null, p, daCidade(mg))), /^De cada R\$ 100/);   // o que veio aparece
+  assert.match(texto(miolo(null, p, daCidade(mg))), /^Para onde vai cada R\$ 100/);   // o que veio aparece
 });
 test("sem cidade, o governo federal e o botão de escolher; em outra cidade, o botão de voltar", () => {
   const sem = telaDoLugar(oBrasil, null, ""), outra = telaDoLugar(deOutra(rio), mg, "", 100), minha = telaDoLugar(daCidade(mg), mg, "", 761835);
-  assert.match(texto(sem), /Ajustes Tudo sobre o governo federal Escolher a minha cidade$/);
+  assert.match(texto(sem), /^Brasil Governo federal Fechar Escolher a minha cidade Procurar$/);
+  assert.match(sem, /href="#\/ajustes" aria-label="Ajustes"/);
   assert.match(texto(outra), /^Início Tudo sobre o Rio de Janeiro Rio de Janeiro, 100 moradores$/);
-  assert.doesNotMatch(outra, /class="abas"|#\/ajustes/);
-  assert.match(texto(minha), /Tudo sobre Uberlândia 761\.835 moradores$/);
+  assert.doesNotMatch(outra, /class="abas"|#\/ajustes|lugares-embaixo/);
+  assert.match(texto(minha), /^Uberlândia 761\.835 moradores Fechar Uberlândia Minas Gerais Brasil$/);
+  assert.match(texto(telaDoLugar(doEstado(mg), mg, "", 21e6)), /^Minas Gerais Governo do estado, 21\.000\.000 moradores /);
   assert.doesNotMatch(minha, /Escolher a minha cidade|#\/menu/);
 });
 test("a busca junta os assuntos, as cidades, os políticos e as obras, o nome antes do texto", () => {

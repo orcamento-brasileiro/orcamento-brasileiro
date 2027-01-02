@@ -11,13 +11,13 @@ import { abaDoInicio } from "./inicio.js";
 import { deUf, emUf } from "./lugar.js";
 import { clara, nomesDasFaixas } from "./malha.js";
 import { abrirNota, escrita } from "./notas.js";
-import { abrirCartao, botaoVoltar, desviar, emLugar, esperar, ligarVoltar, milhar, pintar, reais, semDados, SETA } from "./telas.js";
+import { abrirCartao, botaoVoltar, desviar, emLugar, esperar, ligarVoltar, LUPA, milhar, pintar, reais, semDados, SETA } from "./telas.js";
 import { CIDADE, criarTerra, mundo, nivelDe, PAIS, zoomDe } from "./terra.js";
 import { buscador, emCidade, emDuasLinhas, emReais, escapar as x, paraBusca, procurar, simples, UFS } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
 const traco = (d, n = 24) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const LUPA = traco('<circle cx="10.5" cy="10.5" r="6.500"/><path d="M15.500 15.500L21 21"/>', 22), RUMO = traco('<path d="M20 4L3.500 11l7 2.500L13 20.500z"/>'), ALFINETE = traco('<path d="M12 21.500s7-6.500 7-11.500a7 7 0 0 0-14 0c0 5 7 11.500 7 11.500zM12 7v4M12 13.800h.01"/>', 22);
+const RUMO = traco('<path d="M20 4L3.500 11l7 2.500L13 20.500z"/>'), ALFINETE = traco('<path d="M12 21.500s7-6.500 7-11.500a7 7 0 0 0-14 0c0 5 7 11.500 7 11.500zM12 7v4M12 13.800h.01"/>', 22);
 
 // ---- Os assuntos ----
 /** Onde está cada número na linha de uma cidade (scripts/mapas.mjs). */
@@ -102,15 +102,16 @@ function aLista() {
 }
 
 // ---- A tela ----
-const q = (s) => m.el.querySelector(s), alto = () => q(".topo-do-mapa").offsetHeight, baixo = () => q(".parte-fixa").offsetHeight;
+const q = (s) => m.el.querySelector(s), alto = () => q(".topo-do-mapa").offsetHeight, baixo = () => q(".parte-fixa").offsetHeight + q(".lugares-embaixo").offsetHeight;
 function montar() {
   const el = document.createElement("div");
   el.className = "a-terra";
   el.innerHTML = `<div class="ruas-de-baixo" aria-hidden="true"></div><canvas role="img"></canvas>
-    <div class="topo-do-mapa"><span class="a-volta"></span><button type="button" class="procurar" aria-label="Procurar um lugar">${LUPA}<span>Procurar um lugar</span></button><nav class="abas" aria-label="Lugares"></nav></div>
+    <div class="topo-do-mapa"><span class="a-volta"></span></div>
     <div class="em-cima"><button type="button" class="redondo" data-eu aria-label="Ir para a minha cidade">${RUMO}</button><button type="button" class="apontar-aqui" hidden>${ALFINETE}<span>Apontar<em> um problema</em></span></button></div>
     <small class="credito" hidden>© OpenStreetMap</small>
-    <section class="folha-do-mapa" aria-label="O que o mapa mostra"><div class="parte-fixa"><button type="button" class="pega" aria-expanded="false"></button><div class="filtros" role="group" aria-label="O que ver no mapa"></div><div class="do-meio" aria-live="polite"></div><div class="faixas"></div></div><div class="lista-do-mapa"></div></section>`;
+    <section class="folha-do-mapa" aria-label="O que o mapa mostra"><div class="parte-fixa"><button type="button" class="pega" aria-expanded="false"></button><div class="filtros" role="group" aria-label="O que ver no mapa"></div><div class="do-meio" aria-live="polite"></div><div class="faixas"></div></div><div class="lista-do-mapa"></div></section>
+    <div class="lugares-embaixo"><nav class="abas" aria-label="Lugares"></nav><button type="button" class="procurar" aria-label="Procurar um lugar">${LUPA}<span>Procurar um lugar</span></button></div>`;
   m = { el, tema: "", sel: { tipo: "uf", id: "BR" }, tocado: false, nivel: -1, aberta: false, inteira: false, ponto: null, pontos: null, ruas: null, caiu: false, ligando: false, aba: "", c: null, d: null, fotos: null, lista: "" };
   const baixoDele = {
     get prontas() { return !!m.ruas; },
@@ -165,6 +166,7 @@ function medirFolha() {
   const p = baixo();
   m.el.style.setProperty("--h", `${m.aberta ? a - alto() - 10 : p}px`);
   m.el.style.setProperty("--p", `${p}px`);
+  m.el.style.setProperty("--pe", `${q(".lugares-embaixo").offsetHeight}px`);
   m.terra.folga(alto(), p);
 }
 const abaDoMapa = () => { const meu = meuLugar(m.sel); return meu || (m.nivel === 1 && m.c && m.c.uf !== "DF" && ufDe(m.sel) === m.c.uf ? "estado" : ""); };

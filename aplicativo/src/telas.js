@@ -188,6 +188,19 @@ export function leitura({ cor, volta, nomeDaVolta, quadros, rota, fim, lugar }) 
 const jaPassou = () => { try { return localStorage.getItem("de-lado") === "1"; } catch { return false; } };
 let site = "", quadroDaVez = null;
 /** O quadro que a pessoa está vendo (ou a tela inteira), para "de onde vem" e "mandar". */
+/** No iPhone, o teclado passa por cima da tela sem diminuí-la, e o telefone a empurra para mostrar o campo: o alto e o pé da conversa andam junto, para o X e o campo nunca saírem da vista. */
+export function seguirTeclado(main) {
+  const vv = globalThis.visualViewport;
+  if (!vv) return;
+  const seguir = () => {
+    if (!main.isConnected) return vv.removeEventListener("resize", seguir), vv.removeEventListener("scroll", seguir);
+    const de = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(vv.offsetTop));   // com a tela ampliada pelos dedos, cada coisa fica no lugar dela
+    main.style.setProperty("--subiu", `${de}px`);
+    main.style.setProperty("--teclado", `${vv.scale > 1.01 ? 0 : Math.max(0, Math.round(document.documentElement.clientHeight - vv.height - de))}px`);
+  };
+  vv.addEventListener("resize", seguir);
+  vv.addEventListener("scroll", seguir);
+}
 export const daVez = () => quadroDaVez;
 /** Onde esta tela rola para baixo: a página ou, numa leitura, a pergunta da vez. */
 const rolo = () => document.querySelector("#tela .quadro.vez") ?? document.documentElement;

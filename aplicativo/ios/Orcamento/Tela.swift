@@ -33,6 +33,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     private let meio = BotaoDoMeio()
     private var comMeio = false
     private lazy var meioNoNome = meio.centerXAnchor.constraint(equalTo: barra.centerXAnchor)
+    private lazy var meioNoAlto = meio.topAnchor.constraint(equalTo: barra.topAnchor, constant: -BotaoDoMeio.sobe)
     let voz = Voz()
     /// Cada pedido de ouvir: um novo, ou a pessoa desistir, cancela o que ainda esperava a permissão.
     private var pedidoDeOuvir = 0
@@ -210,7 +211,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         view.addSubview(meio)
         comBarra.constant = -BotaoDoMeio.sobe   // a página acaba acima do círculo: ele nunca cobre um botão dela
         NSLayoutConstraint.activate([
-            meioNoNome, meio.topAnchor.constraint(equalTo: barra.topAnchor, constant: -BotaoDoMeio.sobe),
+            meioNoNome, meioNoAlto,
             meio.widthAnchor.constraint(equalToConstant: 76), meio.bottomAnchor.constraint(equalTo: barra.bottomAnchor),
         ])
         meio.addTarget(self, action: #selector(conversar), for: .touchUpInside)
@@ -226,9 +227,26 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     /// Os lugares da barra não têm todos a mesma largura: o círculo fica em cima do nome dele, e não do meio da tela.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        acertarMeio()
+    }
+    /// A barra só arruma os nomes dela depois do giro.
+    override func viewWillTransition(to tamanho: CGSize, with giro: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: tamanho, with: giro)
+        giro.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.acertarMeio()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.acertarMeio() }
+        }
+    }
+    private func acertarMeio() {
         guard comMeio, let nome = BotaoDoMeio.nome(Aba.conversar.nome, em: barra) else { return }
-        let desvio = nome.convert(nome.bounds, to: barra).midX - barra.bounds.midX
-        if abs(desvio) < 20, abs(desvio - meioNoNome.constant) > 0.5 { meioNoNome.constant = desvio }
+        let onde = nome.convert(nome.bounds, to: barra), deitado = traitCollection.verticalSizeClass == .compact
+        guard abs(onde.midX - barra.bounds.midX) < 40, barra.bounds.contains(CGPoint(x: onde.midX, y: onde.midY)) else { return }   // no meio do giro, os nomes ainda estão fora do lugar
+        // Deitado, o nome fica ao lado do desenho, e o círculo, menor, no lugar do desenho: 16 é a metade do círculo, e 6, o espaço até o nome.
+        let desvio = (deitado ? onde.minX - 22 : onde.midX) - barra.bounds.midX, alto = deitado ? onde.midY - BotaoDoMeio.centro : -BotaoDoMeio.sobe, pe = deitado ? 0 : -BotaoDoMeio.sobe
+        meio.encolher(deitado)
+        if abs(desvio - meioNoNome.constant) > 0.5 { meioNoNome.constant = desvio }
+        if abs(alto - meioNoAlto.constant) > 0.5 { meioNoAlto.constant = alto }
+        if comBarra.constant != pe { comBarra.constant = pe }
     }
 
     /// Um toque, de qualquer tela. Quem começa a ouvir é a própria tela, quando já está aberta (../src/escuta.js).

@@ -28,6 +28,11 @@ test("os botões e as perguntas seguintes também não trazem número", () => {
   const r = conferida({ ...boa, ver: [["Ver os R$ 9 bilhões", "#/p/emendas"], ["Ver as emendas", "#/p/emendas"]], mais: ["Por que gastou R$ 9 bilhões?", "E em 2024?"] });
   assert.deepEqual([r.ver, r.mais], [[["Ver as emendas", "#/p/emendas"]], ["E em 2024?"]]);
 });
+test("as poucas palavras que também são número só passam quando vêm à parte, conferidas pelo servidor", () => {
+  assert.equal(conferida({ ...boa, texto: ["As {0} cidades gastam {1} a cada {2} nascidos."], numeros: ["duas", "7,9", "mil"] }).texto[0], "As duas cidades gastam 7,9 a cada mil nascidos.");
+  assert.ok(naoSei(conferida({ ...boa, texto: ["As duas cidades gastam {0}."] })));
+  for (const n of ["dois bilhões", "quase metade", "o dobro", "muito"]) assert.ok(naoSei(conferida({ ...boa, texto: ["Gastou {0}."], numeros: [n] })), n);
+});
 test("resposta vazia, torta ou de outra forma vira \"isso eu não sei\"", () => {
   for (const r of [null, {}, { texto: "solto" }, { texto: [] }, { texto: [3] }]) assert.ok(naoSei(conferida(r)));
 });
@@ -37,5 +42,6 @@ test("só passam endereços de telas do aplicativo e cartões que existem", () =
 });
 test("o texto entra sem HTML, com o dinheiro em negrito", () => {
   assert.equal(escrita("<i>Foram</i> R$ 1,4 bilhão."), "&lt;i&gt;Foram&lt;/i&gt; <b>R$ 1,4 bilhão</b>.");
+  assert.equal(escrita("Foram R$ 5,3 milhões e R$ 12 mil."), "Foram <b>R$ 5,3 milhões</b> e <b>R$ 12 mil</b>.");
   assert.equal(escrita("Isso eu não sei. Tente de outro jeito."), "<b>Isso eu não sei.</b> Tente de outro jeito.");
 });

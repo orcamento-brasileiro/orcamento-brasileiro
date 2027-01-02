@@ -919,7 +919,7 @@ a.fora { align-self: flex-start; }
 /* ---- a conversa (desligada) ---- */
 .pergunte { display: flex; align-items: center; min-height: 58px; margin-top: 14px; padding: 6px 18px; border: 1.5px solid var(--borda); border-radius: 30px; font-size: 18px; line-height: 1.2; color: var(--cinza); text-decoration: none; }
 .conversa { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 10px var(--lado) 0; }
-.conversa header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado); background: #fff; }
+.conversa header { position: sticky; top: var(--subiu, 0px); z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado); background: #fff; }
 .conversa header h1 { margin: 0; font-size: 19px; line-height: 1.2; }
 .fechar { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--suave); }
 .falas { flex: 1; display: flex; flex-direction: column; padding-bottom: 14px; }
@@ -933,6 +933,7 @@ a.fora { align-self: flex-start; }
 .minha { align-self: flex-end; max-width: 88%; margin-top: 18px; padding: 11px 16px; border-radius: 18px 18px 4px 18px; background: var(--suave); font-size: 18px; line-height: 1.25; overflow-wrap: break-word; scroll-margin-top: 70px; }
 .dela p { margin-top: 14px; font-size: 20px; line-height: 1.38; overflow-wrap: break-word; }
 .cartao-da-conversa { display: block; margin-top: 16px; padding: 14px 16px 4px; border: 1.5px solid var(--risco); border-radius: 18px; text-decoration: none; }
+.cartao-da-conversa + .cartao-da-conversa { margin-top: 10px; }
 .cartao-da-conversa .grande { margin: 0; }
 .cartao-da-conversa .cem { margin: 10px 0 12px; }
 .cartao-da-conversa .cem i { background: var(--cor); }
@@ -947,7 +948,7 @@ a.fora { align-self: flex-start; }
 .parada { margin: 22px 0; }
 .parada h2 { margin-top: 10px; font-size: 26px; line-height: 1.12; }
 .parada .botao { margin-top: 18px; }
-.pe-da-conversa { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado) 14px; background: #fff; }
+.pe-da-conversa { position: sticky; bottom: var(--teclado, 0px); margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado) 14px; background: #fff; }
 .pe-da-conversa:has(#pode) { position: static; }   /* quem diz sim passa antes por tudo o que está escrito, até a idade */
 .pe-da-conversa .contorno { margin: 0; }
 .pe-da-conversa .nomes { margin: 0 0 8px; max-height: 40vh; overflow-y: auto; }

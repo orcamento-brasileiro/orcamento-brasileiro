@@ -7,6 +7,8 @@ final class BotaoDoMeio: UIButton {
     static let sobe: CGFloat = 26
     /// Do tamanho dos desenhos da barra.
     static let vazio = UIGraphicsImageRenderer(size: CGSize(width: 26, height: 24)).image { _ in }
+    /// Com o telefone deitado, a barra é baixa e o nome fica ao lado do desenho: o círculo diminui e cabe no lugar dele.
+    static let deitado: CGFloat = 0.55
     private let circulo = UIView()
     private static let tinta = UIColor(red: 0x1E / 255, green: 0x1D / 255, blue: 0x1A / 255, alpha: 1)
 
@@ -35,6 +37,9 @@ final class BotaoDoMeio: UIButton {
         for s in v.subviews { if let l = nome(texto, em: s) { return l } }
         return nil
     }
+    /// O centro do círculo, que fica no alto do botão.
+    static let centro: CGFloat = 29
+    func encolher(_ sim: Bool) { circulo.transform = sim ? CGAffineTransform(scaleX: Self.deitado, y: Self.deitado) : .identity }
     required init?(coder: NSCoder) { nil }
 
     override var isHighlighted: Bool { didSet { circulo.backgroundColor = isHighlighted ? UIColor(red: 0x45 / 255, green: 0x42 / 255, blue: 0x3C / 255, alpha: 1) : Self.tinta } }

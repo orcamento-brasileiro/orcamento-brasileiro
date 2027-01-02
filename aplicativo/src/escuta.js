@@ -18,24 +18,24 @@ export const telaDeEscuta = () => `<section class="escuta" aria-labelledby="o-qu
     <button type="button" class="simples" data-escrever>Prefiro escrever</button>
   </section>`;
 /** O que se lê em cada momento. A última palavra ainda pode mudar: por isso fica mais clara. */
-export function dito(estado, texto = "") {
+export function dito(estado, texto = "", quem = "o próprio aplicativo") {
   if (estado === "nada") return `<h2 id="o-que-saber" tabindex="-1">Não ouvi nada.</h2><p role="status">Toque para falar de novo.</p>`;
-  if (estado !== "falando") return `<h2 id="o-que-saber" tabindex="-1">O que você quer saber?</h2><p>Pode falar. Quem responde é o próprio aplicativo.</p><p class="por-exemplo">Por exemplo:<br>“Quanto vai para a saúde?”</p>`;
+  if (estado !== "falando") return `<h2 id="o-que-saber" tabindex="-1">O que você quer saber?</h2><p>Pode falar. Quem responde é ${quem}.</p><p class="por-exemplo">Por exemplo:<br>“Quanto vai para a saúde?”</p>`;
   const palavras = texto.trim().split(/\s+/), ultima = palavras.pop();
   return `<p id="o-que-saber">Estou ouvindo</p><p class="falado">${x(palavras.join(" "))} <span>${x(ultima)}…</span></p>`;
 }
 /** A altura de cada traço, de 0 a 1, para a força da voz: alta no meio e baixa nas pontas. */
 export const alturas = (nivel) => Array.from({ length: TRACOS }, (_, i) => nivel * (0.35 + 0.65 * Math.sin((Math.PI * (i + 0.5)) / TRACOS)) * (i % 2 ? 0.62 : 1));
 
-/** `ouviu(texto)`: a pergunta; `escrever()`: a pessoa prefere o teclado; `sair()`: o X; `semVoz(recado)`: não dá para ouvir, e por quê. Devolve {abrir, fechar}. */
-export function ligarEscuta(painel, { ouviu, escrever, sair, semVoz }) {
+/** `ouviu(texto)`: a pergunta; `escrever()`: a pessoa prefere o teclado; `sair()`: o X; `semVoz(recado)`: não dá para ouvir, e por quê; `quem()`: quem vai responder. Devolve {abrir, fechar}. */
+export function ligarEscuta(painel, { ouviu, escrever, sair, semVoz, quem }) {
   const lugar = painel.querySelector(".dito"), tracos = [...painel.querySelectorAll(".onda i")], botao = painel.querySelector(".pronto-ou-falar");
   let estado = "", maior = 0;
   const onda = (nivel) => { maior = Math.max(maior * 0.97, nivel, 0.3); alturas(nivel / maior).forEach((h, i) => { tracos[i].style.height = `${Math.max(7, Math.round(h * 100))}px`; }); };
   const ficar = (novo, texto) => {
     const mudou = novo !== estado;
     painel.dataset.estado = estado = novo;
-    lugar.innerHTML = dito(novo, texto);
+    lugar.innerHTML = dito(novo, texto, quem?.());
     lugar.scrollTop = novo === "falando" ? lugar.scrollHeight : 0;   // numa pergunta comprida, o que se vê é o fim
     if (!mudou) return;
     botao.querySelector(".bola").innerHTML = novo === "nada" ? MICROFONE : PARAR;

@@ -1177,7 +1177,7 @@ a.fora { align-self: flex-start; }
 .acoes-do-pe button:active { background: var(--suave); } .acoes-do-pe button:disabled { opacity: .5; }
 .acoes-do-pe svg { flex: none; width: 25px; height: 25px; }
 .acoes-do-pe [aria-pressed="true"] .guarda, .o-que-guardou .guarda { fill: currentColor; }
-@media (max-height: 430px) { .acoes-do-pe { padding-block: 0; } .acoes-do-pe button { flex-direction: row; gap: 9px; min-height: 48px; font-size: 16px; } }   /* deitado, o nome vai ao lado do desenho */
+@media (max-height: 430px) { .acoes-do-pe { padding-block: 0; } .acoes-do-pe button { flex-direction: row; gap: 9px; min-height: 48px; font-size: 16px; } .lugares-embaixo { padding-block: 4px; } .abas { padding: 2px; } .abas > * { flex-direction: row; gap: 9px; min-height: 44px; padding-block: 2px; } .lugares-embaixo .procurar { min-height: 48px; } }   /* deitado, o nome vai ao lado do desenho */
 .recado-curto { position: fixed; z-index: 9; left: 50%; bottom: min(148px, 30dvh); translate: -50% 0; margin: 0; padding: 11px 18px; border-radius: 22px; background: var(--tinta); color: #fff; font-size: 16px; line-height: 1.25; font-weight: 600; text-align: center; width: max-content; max-width: calc(100vw - 40px); animation: aparece .2s; }
 @keyframes aparece { from { opacity: 0; } }
 .guardada { display: flex; align-items: center; } .guardada a { flex: 1; min-width: 0; }

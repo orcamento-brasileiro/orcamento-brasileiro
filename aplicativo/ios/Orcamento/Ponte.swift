@@ -55,9 +55,15 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
             tela?.comAjudante()
             return (["voz": tela?.voz.tem ?? false, "modelo": Modelo.estado], nil)
         case "ouvir":
-            return (["o": await tela?.ouvir() ?? "sem"], nil)
+            return (["o": await tela?.ouvir(ditando: corpo["ditando"] as? Bool ?? false) ?? "sem"], nil)
         case "parar":
             tela?.voz.parar()
+            return ([String: Any](), nil)
+        case "dizer":   // a resposta em voz alta; quando acaba, a tela recebe "falou"
+            tela?.dizer(corpo["texto"] as? String ?? "")
+            return ([String: Any](), nil)
+        case "calarFala":
+            tela?.fala.calar()
             return ([String: Any](), nil)
         case "calar":
             tela?.calar()

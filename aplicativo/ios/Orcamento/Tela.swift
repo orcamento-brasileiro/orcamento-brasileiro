@@ -35,6 +35,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     private lazy var meioNoNome = meio.centerXAnchor.constraint(equalTo: barra.centerXAnchor)
     private lazy var meioNoAlto = meio.topAnchor.constraint(equalTo: barra.topAnchor, constant: -BotaoDoMeio.sobe)
     let voz = Voz()
+    let fala = Fala()
     /// Cada pedido de ouvir: um novo, ou a pessoa desistir, cancela o que ainda esperava a permissão.
     private var pedidoDeOuvir = 0
     private var leu = false
@@ -217,6 +218,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         meio.addTarget(self, action: #selector(conversar), for: .touchUpInside)
         botoes[Aba.conversar.rawValue].accessibilityHint = "Abre e começa a ouvir a sua pergunta"
         voz.ouviu = { [weak self] texto, fim in self?.contar(["o": fim ? "fim" : "texto", "texto": texto]) }
+        fala.acabou = { [weak self] in self?.contar(["o": "falou"]) }
         voz.nivel = { [weak self] n in self?.contar(["o": "nivel", "nivel": n]) }
         let avisos = NotificationCenter.default
         avisos.addObserver(self, selector: #selector(acabouDeLer), name: UIAccessibility.announcementDidFinishNotification, object: nil)
@@ -249,15 +251,18 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if comBarra.constant != pe { comBarra.constant = pe }
     }
 
-    /// Um toque, de qualquer tela. Quem começa a ouvir é a própria tela, quando já está aberta (../src/escuta.js).
+    /// Um toque, de qualquer tela. Quem começa a ouvir é a própria conversa, quando já está aberta (../src/escuta.js).
     @objc private func conversar() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         abrir(Site.local("ajudante/ouvir"))
     }
 
     /// "ouvindo"; "negado": a pessoa não deixou usar o microfone; "sem": este iPhone não passa a fala para texto; "parou": ela desistiu antes de começar.
-    func ouvir() async -> String {
+    func ouvir(ditando: Bool) async -> String {
         pedidoDeOuvir += 1
+        fala.calar()
+        voz.pausa = ditando ? 4 : 1.5   // quem dita para um pouco para pensar
+        UIApplication.shared.isIdleTimerDisabled = true   // numa conversa por voz ninguém toca na tela, e ela se apagaria no meio
         let este = pedidoDeOuvir
         guard voz.tem else { return "sem" }
         if !voz.permitida { guard await voz.pedir() else { return "negado" } }   // na primeira vez, o iPhone pergunta; com o sim, já começa
@@ -273,6 +278,13 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     func calar() {
         pedidoDeOuvir += 1
         voz.cancelar()
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    func dizer(_ texto: String) {
+        voz.cancelar()
+        UIApplication.shared.isIdleTimerDisabled = true
+        fala.dizer(texto)
     }
 
     /// Com o VoiceOver, a pergunta só começa depois que ele acaba de ler: senão, o telefone ouviria a voz dele.
@@ -286,7 +298,8 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     @objc private func acabouDeLer() { leu = true }
 
     @objc private func saiu() {
-        guard voz.ouvindo else { return }
+        guard voz.ouvindo || fala.dizendo else { return }
+        fala.calar()
         calar()
         contar(["o": "fim", "texto": ""])
     }

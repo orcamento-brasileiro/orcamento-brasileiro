@@ -1,72 +1,91 @@
-// A tela que o botão "Conversar" abre, já ouvindo (ios/Orcamento/Tela.swift e Voz.swift): a pergunta aparece em letra grande enquanto a pessoa fala, e a resposta vem sozinha quando ela se
-// cala ou toca em "Pronto". Fica por cima da conversa (ajudante.js), e assim "Prefiro escrever" abre o teclado no mesmo toque, como o iPhone exige.
+// A barra de baixo da conversa (ajudante.js) enquanto a pessoa usa a voz. A conversa continua na tela: só o lugar de escrever muda. São dois jeitos:
+// - ditar (o microfone): a fala vira texto, e volta para o campo, para a pessoa arrumar, ou vai direto, com a seta;
+// - conversar (a onda, e o botão "Conversar" do iPhone): a pergunta vai sozinha quando a pessoa se cala, a resposta é lida em voz alta, e o telefone volta a ouvir, até ela encerrar ou ninguém falar.
+// O telefone nunca ouve enquanto fala: assim não responde à própria voz.
 import { calar, ouvir, parar } from "./avisos.js";
+import { calarVoz, dizer } from "./fala.js";
 import { escutar } from "./ouvir.js";
 import { escapar as x } from "./texto.js";
 
-const TRACOS = 16, FECHAR = `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg>`;
-export const MICROFONE = `<svg class="mic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.500" width="6" height="10.500" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>`;
-const PARAR = `<svg class="quadrado" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="currentColor"/></svg>`;
+const TRACOS = 44;
+const figura = (d) => `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const MICROFONE = figura(`<rect x="9" y="3.500" width="6" height="10.500" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>`), ONDA = figura(`<path d="M4 10.500v3M8 7.500v9M12 4v16M16 7.500v9M20 10.500v3"/>`);
+const PARAR = `<svg width="18" height="18" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="currentColor"/></svg>`, SETA = figura(`<path d="M12 19V5M6 11l6-6 6 6"/>`), FECHAR = figura(`<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>`);
 const NEGADO = "O telefone não deixou usar o microfone. Para mudar, abra os ajustes do telefone e procure Orçamento.", SEM = "Este telefone não passa a fala para texto sozinho. Use o microfone do teclado.";
 
-export const telaDeEscuta = () => `<section class="escuta" aria-labelledby="o-que-saber" hidden>
-    <button type="button" class="fechar" data-sair aria-label="Fechar">${FECHAR}</button>
-    <div class="dito"></div>
-    <div class="onda" aria-hidden="true">${`<i></i>`.repeat(TRACOS)}</div>
-    <p class="quando">Quando você parar de falar, a resposta aparece.</p>
-    <button type="button" class="pronto-ou-falar"><span class="bola"></span><b></b></button>
-    <button type="button" class="simples" data-escrever>Prefiro escrever</button>
+export const barraDaVoz = () => `<section class="escuta" aria-label="Voz" hidden>
+    <p class="dito" tabindex="-1"></p>
+    <div class="linha"><div class="onda" aria-hidden="true">${`<i></i>`.repeat(TRACOS)}</div><button type="button" class="segundo"></button><button type="button" class="primeiro"></button></div>
   </section>`;
 /** O que se lê em cada momento. A última palavra ainda pode mudar: por isso fica mais clara. */
-export function dito(estado, texto = "", quem = "o próprio aplicativo") {
-  if (estado === "nada") return `<h2 id="o-que-saber" tabindex="-1">Não ouvi nada.</h2><p role="status">Toque para falar de novo.</p>`;
-  if (estado !== "falando") return `<h2 id="o-que-saber" tabindex="-1">O que você quer saber?</h2><p>Pode falar. Quem responde é ${quem}.</p><p class="por-exemplo">Por exemplo:<br>“Quanto vai para a saúde?”</p>`;
-  const palavras = texto.trim().split(/\s+/), ultima = palavras.pop();
-  return `<p id="o-que-saber">Estou ouvindo</p><p class="falado">${x(palavras.join(" "))} <span>${x(ultima)}…</span></p>`;
+export function dito(estado, texto = "") {
+  if (estado === "falando") { const palavras = texto.trim().split(/\s+/), ultima = palavras.pop(); return `<i>${x(palavras.join(" "))} <span>${x(ultima)}…</span></i>`; }
+  return { pronta: "Pode falar", pensando: "Só um momento…", dizendo: "Respondendo…", nada: "Não ouvi nada. Toque no microfone para falar." }[estado];
 }
-/** A altura de cada traço, de 0 a 1, para a força da voz: alta no meio e baixa nas pontas. */
-export const alturas = (nivel) => Array.from({ length: TRACOS }, (_, i) => nivel * (0.35 + 0.65 * Math.sin((Math.PI * (i + 0.5)) / TRACOS)) * (i % 2 ? 0.62 : 1));
+/** O botão escuro da direita, em cada momento. */
+export const principal = (estado) => ({ dizendo: [PARAR, "Interromper e falar"], nada: [MICROFONE, "Falar"] }[estado] ?? [SETA, "Perguntar"]);
+/** A onda anda: o som de agora entra pela direita, e o de antes sai pela esquerda. */
+export const andar = (niveis, nivel) => [...niveis.slice(1), Math.min(1, Math.max(0, nivel))];
 
-/** `ouviu(texto)`: a pergunta; `escrever()`: a pessoa prefere o teclado; `sair()`: o X; `semVoz(recado)`: não dá para ouvir, e por quê; `quem()`: quem vai responder. Devolve {abrir, fechar}. */
-export function ligarEscuta(painel, { ouviu, escrever, sair, semVoz, quem }) {
-  const lugar = painel.querySelector(".dito"), tracos = [...painel.querySelectorAll(".onda i")], botao = painel.querySelector(".pronto-ou-falar");
-  let estado = "", maior = 0;
-  const onda = (nivel) => { maior = Math.max(maior * 0.97, nivel, 0.3); alturas(nivel / maior).forEach((h, i) => { tracos[i].style.height = `${Math.max(7, Math.round(h * 100))}px`; }); };
+/** `escrito(texto)`: o que foi ditado volta para o campo; `perguntou(texto)`: a pergunta vai, e a promessa traz o que ler em voz alta; `aberta(sim)`: esta barra está no lugar do campo; `semVoz(recado)`: não dá para
+ *  ouvir, e por quê. Devolve {abrir(modo), responder(pergunta), conversando(), fechar()}. */
+export function ligarEscuta(painel, { escrito, perguntou, aberta, semVoz }) {
+  const lugar = painel.querySelector(".dito"), tracos = [...painel.querySelectorAll(".onda i")], primeiro = painel.querySelector(".primeiro"), segundo = painel.querySelector(".segundo");
+  let estado = "", modo = "", vez = 0, maior = 0, mandar = false, niveis = tracos.map(() => 0);
+  const onda = (nivel) => { maior = Math.max(maior * 0.97, nivel, 0.3); niveis = andar(niveis, nivel / maior); niveis.forEach((n, i) => { tracos[i].style.height = `${Math.round(4 + n * 26)}px`; }); };
+  const quieta = () => { maior = 0; niveis = tracos.map(() => 0); tracos.forEach((t) => { t.style.height = ""; }); };
   const ficar = (novo, texto) => {
-    const mudou = novo !== estado;
     painel.dataset.estado = estado = novo;
-    lugar.innerHTML = dito(novo, texto, quem?.());
-    lugar.scrollTop = novo === "falando" ? lugar.scrollHeight : 0;   // numa pergunta comprida, o que se vê é o fim
-    if (!mudou) return;
-    botao.querySelector(".bola").innerHTML = novo === "nada" ? MICROFONE : PARAR;
-    botao.querySelector("b").textContent = novo === "nada" ? "Falar" : "Pronto";
-    if (novo !== "falando") onda(0);
-    // Na tela baixa com letra grande não cabe tudo: primeiro falta o exemplo; depois, o aviso de que a resposta vem sozinha.
-    const quando = painel.querySelector(".quando");
-    quando.hidden = false;
-    if (novo === "pronta") for (const e of [lugar.querySelector(".por-exemplo"), quando]) if (lugar.scrollHeight > lugar.clientHeight + 1) e.hidden = true;
+    lugar.innerHTML = dito(novo, texto);
+    lugar.scrollTop = lugar.scrollHeight;   // numa pergunta comprida, o que se vê é o fim
+    const [desenho, nome] = principal(novo);
+    if (primeiro.ariaLabel !== nome) { primeiro.innerHTML = desenho; primeiro.ariaLabel = nome; }
+    primeiro.disabled = novo === "pensando";
+    if (novo !== "falando") quieta();
   };
-  const fechar = () => { if (!painel.hidden) { painel.hidden = true; calar(); } };
+  const mostrar = (qual) => {
+    modo = qual;
+    segundo.innerHTML = qual === "ditar" ? PARAR : FECHAR;
+    segundo.ariaLabel = qual === "ditar" ? "Parar de ditar" : "Encerrar a voz";
+    if (painel.hidden) { painel.hidden = false; aberta(true); }
+  };
+  const fechar = () => { vez += 1; if (painel.hidden) return; painel.hidden = true; calarVoz(); calar(); aberta(false); };
   const comecar = async () => {
-    globalThis.speechSynthesis?.cancel();   // a resposta que estava sendo lida em voz alta
-    maior = 0;
+    const minha = ++vez;
+    mandar = false;
+    calarVoz();
     ficar("pronta");
-    lugar.querySelector("h2").focus({ preventScroll: true });
-    const o = await ouvir();
-    if (painel.hidden || !painel.isConnected || (o !== "negado" && o !== "sem")) return;
+    lugar.focus({ preventScroll: true });
+    const o = await ouvir(modo === "ditar");
+    if (minha !== vez || !painel.isConnected || (o !== "negado" && o !== "sem")) return;
     fechar();
     semVoz(o === "negado" ? NEGADO : SEM);
   };
+  /** A pergunta está indo; a resposta é lida, e depois o telefone volta a ouvir. */
+  const responder = async (pergunta) => {
+    const minha = ++vez;
+    calarVoz();
+    calar();
+    mostrar("conversar");
+    ficar("pensando");
+    const resposta = await pergunta();
+    if (minha !== vez || !painel.isConnected) return;
+    if (!resposta) return fechar();
+    ficar("dizendo");
+    dizer(resposta);
+  };
   const largar = escutar(({ o, texto, nivel }) => {
     if (painel.hidden || !painel.isConnected) return;
-    if (o === "nivel" && estado !== "nada") onda(nivel);
-    else if (o === "texto" && texto) ficar("falando", texto);
-    else if (o === "fim" && !texto) { ficar("nada"); lugar.querySelector("h2").focus({ preventScroll: true }); }
-    else if (o === "fim") { painel.hidden = true; ouviu(texto); }
+    const ouvindo = estado === "pronta" || estado === "falando";
+    if (o === "nivel" && ouvindo) onda(nivel);
+    else if (o === "texto" && texto && ouvindo) ficar("falando", texto);
+    else if (o === "falou" && estado === "dizendo") comecar();
+    else if (o === "fim" && modo === "ditar") { const vai = mandar; fechar(); if (texto) (vai ? perguntou : escrito)(texto); }
+    else if (o === "fim" && texto && ouvindo) responder(() => perguntou(texto));
+    else if (o === "fim" && estado !== "pensando") { calarVoz(); ficar("nada"); lugar.focus({ preventScroll: true }); }
   });
   addEventListener("hashchange", () => { largar(); fechar(); }, { once: true });
-  botao.onclick = () => (estado === "nada" ? comecar() : parar());
-  painel.querySelector("[data-sair]").onclick = () => { fechar(); sair(); };
-  painel.querySelector("[data-escrever]").onclick = () => { fechar(); escrever(); };
-  return { abrir() { painel.hidden = false; comecar(); }, fechar };
+  primeiro.onclick = () => { if (estado === "nada" || estado === "dizendo") return comecar(); mandar = true; parar(); };
+  segundo.onclick = () => (modo === "ditar" ? parar() : fechar());
+  return { abrir(qual) { mostrar(qual); comecar(); }, responder, conversando: () => !painel.hidden && modo === "conversar", fechar };
 }

@@ -255,7 +255,7 @@ final class TestesDeTela: XCTestCase {
         foto("36-copiado")
     }
 
-    /// "Conversar": um toque, sem segurar, abre a tela que já ouve, e a resposta vem quando a pessoa se cala. Só na cópia que tem a conversa ligada (README.md, "O que está desligado").
+    /// "Conversar": um toque, sem segurar, abre a conversa já ouvindo; a resposta vem quando a pessoa se cala, é lida em voz alta, e o iPhone volta a ouvir. A conversa fica sempre na tela. Só na cópia que tem a conversa ligada (README.md, "O que está desligado").
     func testUsarOConversar() throws {
         app.launchArguments = ["-voz-de-teste", "Quanto vai para a saúde?"]
         app.launch()
@@ -280,16 +280,21 @@ final class TestesDeTela: XCTestCase {
 
         tocarEmConversar()
         ver("O que você quer saber?", espera: 5)
+        ver("Pode falar", espera: 5)
         foto("63-abre-ouvindo")
-        ver("Estou ouvindo", espera: 8)
-        foto("64-falando")
-        XCTAssertTrue(pagina.textFields["A sua pergunta"].waitForExistence(timeout: 20), "a resposta não veio")   // ninguém tocou em mais nada
+        ver("Respondendo", espera: 60)   // ninguém tocou em mais nada
         XCTAssertFalse(app.tabBars.firstMatch.isHittable, "na conversa, a barra dá lugar ao campo")
         sleep(3)
         foto("65-resposta")
-        pagina.buttons["Falar"].tap()
-        ver("O que você quer saber?", espera: 5)
-        pagina.buttons["Prefiro escrever"].tap()
+        pagina.buttons["Interromper e falar"].tap()
+        ver("Pode falar", espera: 5)
+        XCTAssertTrue(pagina.staticTexts["Quanto vai para a saúde?"].exists, "a conversa continua na tela")
+        pagina.buttons["Encerrar a voz"].tap()
+        pagina.buttons["Ditar a pergunta"].tap()
+        XCTAssertTrue(pagina.textFields["A sua pergunta"].waitForExistence(timeout: 20), "o que foi ditado não voltou para o campo")
+        XCTAssertEqual(pagina.textFields["A sua pergunta"].value as? String, "Quanto vai para a saúde?")
+        foto("65-ditado")
+        pagina.textFields["A sua pergunta"].tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "o teclado não abriu")
         foto("66-escrever")
         pagina.buttons["Fechar"].firstMatch.tap()
@@ -305,7 +310,7 @@ final class TestesDeTela: XCTestCase {
         ver("Não ouvi nada.", espera: 15)
         foto("67-nao-ouvi")
         pagina.buttons["Falar"].tap()
-        ver("O que você quer saber?", espera: 5)
+        ver("Pode falar", espera: 5)
         pagina.buttons["Fechar"].firstMatch.tap()
         ver("Tudo sobre")
 

@@ -13,10 +13,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
 
 /**
  * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda aqui.
- * Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (src/main.js), porque têm de funcionar sem rede.
+ * São do aplicativo (src/main.js) as boas-vindas, as escolhas, o Início, a tela sem internet e as telas da cidade, do estado e de Brasília; o resto é o site.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -25,8 +26,10 @@ public class MainActivity extends BridgeActivity {
     /** Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. */
     private boolean comecando;
     private boolean teclado;
-    /** Sobe a cada pedido: a resposta de uma página que demora não desfaz um toque mais novo. */
-    private int vez;
+    /** A tela do aplicativo que está aberta é a das perguntas, que tem as ações dela no lugar da barra. Numa página do site, não vale. */
+    private boolean lendo;
+    /** O botão marcado na barra: "inicio", "mapa" ou "participar". */
+    private String marcada = "inicio";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (getBridge() == null) return;   // aparelho sem WebView: o Capacitor já mostrou a tela dele
         EdgeToEdge.enable(this);
+        if (savedInstanceState == null) apagarFotosDeAntes();   // senão, a câmera pode estar aberta
         pagina = getBridge().getWebView();
         WebSettings ajustes = pagina.getSettings();
         ajustes.setUserAgentString(ajustes.getUserAgentString() + " OrcamentoApp/" + BuildConfig.VERSION_NAME);   // o site sabe que está no aplicativo
@@ -75,7 +79,20 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void mostrarBarra() {
-        findViewById(R.id.barra).setVisibility(teclado || comecando ? View.GONE : View.VISIBLE);
+        findViewById(R.id.barra).setVisibility(teclado || comecando || (lendo && !eDoSite(pagina.getUrl())) ? View.GONE : View.VISIBLE);
+    }
+
+    /** O recado da tela (src/main.js) chega depois de o endereço mudar: a barra se acerta de novo com ele. */
+    void semBarraNasTelas(boolean sim) {
+        lendo = sim;
+        if (pagina != null) mostrarBarra();
+    }
+
+    /** O que sobrou de "Apontar um problema": a foto inteira de quem desistiu no meio, e a cópia que foi na mensagem. Esta espera um dia, porque o correio pode ainda estar lendo. */
+    private void apagarFotosDeAntes() {
+        AvisosPlugin.apagarOriginais(this);
+        File copia = new File(getCacheDir(), "foto.jpg");
+        if (copia.lastModified() < System.currentTimeMillis() - 86_400_000L) copia.delete();
     }
 
     /** false enquanto o Capacitor ainda monta a tela, dentro de super.onCreate. */
@@ -84,50 +101,39 @@ public class MainActivity extends BridgeActivity {
     }
 
     void abrir(String url) {
-        vez++;
         paginas.abrir(pagina, url);
     }
 
-    /** Quantas páginas voltar: de uma página do site, para a anterior ou para "Para você"; de uma escolha, para a tela de antes. */
+    /** Quantas páginas voltar: de uma página do site, para a anterior ou para o Início; de uma tela de dentro, para a de antes. */
     private int passosParaTras() {
         WebBackForwardList lista = pagina.copyBackForwardList();
         int aqui = lista.getCurrentIndex();
         String url = pagina.getUrl();
         if (Site.eTela(url, "inicio") || Site.eTela(url, "boas-vindas")) return 0;   // o começo: voltar sai do aplicativo
-        if (Site.eDaCidade(url) || Site.eTela(url, "assuntos") || Site.eTela(url, "avisos")) return aqui > 0 ? -1 : 0;
+        if (Site.eDeDentro(url)) return aqui > 0 ? -1 : 0;
         for (int i = aqui - 1; i >= 0; i--) {
             String antes = lista.getItemAtIndex(i).getUrl();
-            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eDaCidade(antes)) return i - aqui;
+            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eDeDentro(antes)) return i - aqui;
         }
         return 0;
     }
 
     private void barra() {
-        findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.local("inicio")));
-        findViewById(R.id.aba_cidade).setOnClickListener(v -> {
-            abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));   // Brasília passa direto para o site
-        });
-        findViewById(R.id.aba_avisos).setOnClickListener(v -> abrir(Site.local(Site.cidade(this) == null ? "cidade" : "avisos")));
-        // O menu é o ☰ do próprio site: um item novo lá aparece aqui sozinho.
-        findViewById(R.id.aba_menu).setOnClickListener(v -> {
-            int esta = ++vez;
-            pagina.evaluateJavascript(
-                "(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()",
-                tem -> { if (!"true".equals(tem) && esta == vez) abrir(Site.INICIO + "#menu"); });
-        });
-        findViewById(R.id.aba_enviar).setOnClickListener(v -> {
-            String url = pagina.getUrl();
-            boolean doSite = url != null && Site.eDoSite(Uri.parse(url));
-            if (doSite) {
-                enviar(url);
-                return;
-            }
-            // Numa tela do aplicativo, vai o endereço da mesma coisa no site (src/telas.js).
-            pagina.evaluateJavascript("document.documentElement.dataset.site||''", valor -> {
-                String endereco = valor == null ? "" : valor.replace("\"", "");
-                enviar(Site.eDoSite(Uri.parse(endereco)) ? endereco : Site.INICIO);
-            });
-        });
+        findViewById(R.id.aba_inicio).setOnClickListener(v -> tocar("inicio"));
+        findViewById(R.id.aba_mapa).setOnClickListener(v -> tocar("mapa"));
+        findViewById(R.id.aba_participar).setOnClickListener(v -> tocar("participar"));
+        findViewById(R.id.aba_enviar).setOnClickListener(v -> enviar(eDoSite(pagina.getUrl()) ? pagina.getUrl() : Site.INICIO));
+    }
+
+    /** No botão em que já se está, a tela volta ao começo (src/main.js). */
+    private void tocar(String tela) {
+        String para = Site.local(tela);
+        if (para.equals(pagina.getUrl())) pagina.evaluateJavascript("dispatchEvent(new Event('alto'))", null);
+        abrir(para);
+    }
+
+    private static boolean eDoSite(String url) {
+        return url != null && Site.eDoSite(Uri.parse(url));
     }
 
     private void enviar(String endereco) {
@@ -140,8 +146,12 @@ public class MainActivity extends BridgeActivity {
         String limpa = url.replaceFirst("[?#].*$", "").replaceFirst("/$", "");
         comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
         mostrarBarra();
-        findViewById(R.id.aba_inicio).setSelected(Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
-        findViewById(R.id.aba_cidade).setSelected(Site.eDaCidade(url) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
-        findViewById(R.id.aba_avisos).setSelected(url.startsWith(Site.local("avisos")));
+        String botao = Site.botao(url);
+        if (!botao.isEmpty()) marcada = botao;
+        else if (limpa.equals(Site.ORIGEM) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", "")))) marcada = "inicio";   // nas outras páginas do site, a marca fica em quem as abriu
+        findViewById(R.id.aba_inicio).setSelected(marcada.equals("inicio"));
+        findViewById(R.id.aba_mapa).setSelected(marcada.equals("mapa"));
+        findViewById(R.id.aba_participar).setSelected(marcada.equals("participar"));
+        findViewById(R.id.aba_enviar).setVisibility(eDoSite(url) ? View.VISIBLE : View.GONE);   // as telas do aplicativo têm o botão delas, no alto
     }
 }

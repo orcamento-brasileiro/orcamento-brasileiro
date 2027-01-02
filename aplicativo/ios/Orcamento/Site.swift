@@ -9,13 +9,19 @@ enum Site {
 
     static func local(_ tela: String) -> String { telas + tela }
 
-    /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez.
-    static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") }
+    /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/estado").
+    static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") || url.hasPrefix(local(tela) + "/") }
 
-    /// Uma tela com os números da cidade: todas as do aplicativo, menos as de escolher e a de sem internet.
-    static func eDaCidade(_ url: String) -> Bool {
-        guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return false }
-        return !["inicio", "boas-vindas", "assuntos", "avisos", "sem-rede"].contains(nome)
+    /// O botão de baixo de uma tela do aplicativo: "inicio", "mapa", "ajustes" ou "participar"; nil se a marca fica onde estava.
+    static func botao(_ url: String) -> String? {
+        guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return nil }
+        switch nome {
+        case "boas-vindas", "sem-rede", "de", "ajudante": return nil   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
+        case "mapa": return "mapa"
+        case "ajustes", "assuntos", "avisos", "cidade": return "ajustes"
+        case "participar", "sugerir", "apontar", "perguntar": return "participar"
+        default: return "inicio"
+        }
     }
 
     /// Links antigos têm o endereço de antes, que leva à mesma página no de agora.

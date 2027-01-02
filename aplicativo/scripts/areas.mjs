@@ -1,6 +1,7 @@
 // A pilha de R$ 100 da prefeitura e cada área aberta: em que gasta, se é muito ou pouco, o resultado, quem recebe, onde fica e o que mudou com os
 // anos (src/dinheiro.js). As contas são as do site: se um número daqui ficar diferente do da página da cidade, é erro. As frases já saem prontas,
 // para dar para acertar um texto sem versão nova do aplicativo.
+import { FALAS } from "../src/lugar.js";
 import { curta } from "../src/texto.js";
 import { acentuar, nomeDeEntidade } from "./nomes.mjs";
 
@@ -9,10 +10,10 @@ const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }), nf2 = n
 const certo = (v) => (v < 10 ? Math.round(100 * v) / 100 : Math.round(v));
 const reais = (v) => `R$\u00a0${Number.isInteger(certo(v)) ? nf.format(certo(v)) : nf2.format(certo(v))}`;
 export const juntar = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
-const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const soma = (xs) => xs.reduce((s, x) => s + x, 0);
+export const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export const soma = (xs) => xs.reduce((s, x) => s + x, 0);
 /** Reparte n reais inteiros entre as partes. */
-const repartir = (n, partes) => {
+export const repartir = (n, partes) => {
   const total = soma(partes) || 1, bruto = partes.map((x) => (x / total) * n), r = bruto.map(Math.floor);
   bruto.map((x, i) => [x - r[i], i]).sort((a, b) => b[0] - a[0]).slice(0, n - soma(r)).forEach(([, i]) => r[i]++);
   return r;
@@ -20,7 +21,7 @@ const repartir = (n, partes) => {
 
 // ---- As áreas ----
 /** [endereço, como se fala dela, "da…", mais de uma coisa?, o capítulo da página da cidade com os outros números, o nome quando o do site não serve] */
-const AREAS = {
+export const AREAS = {
   "01": ["camara", "a Câmara de Vereadores", "da Câmara", 0, "servidores"], "02": ["justica", "os processos na Justiça", "dos processos na Justiça", 1, "cuida-bem", "Processos na Justiça"], "03": ["procuradoria", "a procuradoria", "da procuradoria", 0, "servidores"],
   "04": ["administracao", "a administração", "da administração", 0, "servidores"], "05": ["defesa", "a defesa nacional", "da defesa nacional", 0, null, "Defesa nacional"], "06": ["seguranca", "a segurança", "da segurança", 0, "nao-e-da-prefeitura"],
   "07": ["exterior", "a área de relações exteriores", "das relações exteriores", 0, null, "Relações exteriores"], "08": ["assistencia", "a assistência social", "da assistência social", 0, "trabalho"], "09": ["aposentadorias", "as aposentadorias dos servidores", "das aposentadorias", 1, "servidores"],
@@ -63,7 +64,7 @@ const PARTES = {
   "27.811": ["Esporte de competição", "competição"], "27.812": ["Esporte para todos", "esporte para todos"], "27.813": ["Lazer", "lazer"],
   "28.841": ["Troca de dívidas", "troca de dívidas"], "28.842": ["Troca de empréstimos de fora do Brasil", "troca de empréstimos de fora"], "28.843": ["Pagamento de dívidas", "dívidas"], "28.844": ["Empréstimos de fora do Brasil", "empréstimos de fora"], "28.845": ["Repasses", "repasses"], "28.846": ["Outros compromissos", "outros compromissos"], "28.847": ["Repasses para a educação", "repasses para a educação"],
 };
-const parte = (cod) => PARTES[cod] ?? (cod.endsWith(".122") ? (cod === "10.122" ? ["Administração da saúde", "administração"] : ["Administração", "administração"]) : null);
+export const parte = (cod) => PARTES[cod] ?? (cod.endsWith(".122") ? (cod === "10.122" ? ["Administração da saúde", "administração"] : ["Administração", "administração"]) : null);
 
 /** As partes de pelo menos R$ 2, no máximo quatro; as outras viram uma só, com o nome delas. Tudo soma n. */
 function fatias(n, partes) {
@@ -168,17 +169,11 @@ export function avisosDasContas(avisosDe, c, naoFecha) {
   return { suspeitos, semEntregar, texto: [dado?.anos.some((a) => a.ano === c.ano) ? `Os números de ${c.ano} podem estar errados nas contas que a prefeitura entregou.` : "", semEntregar].filter(Boolean).join(" ") };
 }
 
-/** Prepara a conta para todas as cidades; devolve a função que faz o arquivo de uma. `pagina` é o que o converter.mjs leu da página dela;
- *  `porAno`, quanto cada cidade gastou em cada ano: {ano: {ibge: [total, {área: valor}]}}; `enderecos`, o de cada unidade de saúde (enderecos.py). */
-export async function areas({ lib }, porAno, enderecos = {}) {
-  const { docCidades, medianaDa } = await lib("cidades"), { cidadeHistoria } = await lib("cidade-historia"), { cidadeSimples } = await lib("cidade-simples"), { NOME_AREA } = await lib("ficha-html");
-  const { destinoDe, G } = await lib("destino"), { unidadesSaudeDe, escolasDe } = await lib("indicadores"), { nomeDoCadastro, moedaCurta } = await lib("formato"), { avisosDe } = await lib("avisos");
-  const nome = (texto, c) => acentuar(nomeDoCadastro(texto ?? ""), c.nome);
-  const comContas = docCidades.cidades.filter((c) => c.ibge !== 53 && c.f && c.total?.[0] > 0);
-  // O cadastro do SUS põe a ambulância junto da urgência, como se fosse um lugar: o site separa pelo tipo do cadastro.
-  if (!comContas.some((c) => unidadesSaudeDe(c)?.unidades.some((x) => x.grupo === "Ambulância"))) throw new Error("as ambulâncias vieram junto da urgência: carga antiga das unidades de saúde");
-
-  /** Em que gasta: em reais de cada R$ 100 da prefeitura ou, na área pequena, em reais do ano. */
+// ---- As contas de uma área, que servem para a prefeitura e para o estado (estados.mjs) ----
+/** `dono`: as palavras de quem gasta (src/lugar.js); `AREAS`, o nome de cada área; `parte`, o de cada pedaço dela; `meioDe`, o gasto do meio entre as comparadas;
+ *  `porAno`, quanto foi para cada área em cada ano: {ano: {ibge: [total, {área: valor}]}}; `minimo`, a parte da saúde e da educação abaixo da qual a conta está errada. */
+export function contasDaArea({ dono, AREAS, parte, meioDe, moedaCurta, porAno, minimo = 0.05 }) {
+  /** Em que gasta: em reais de cada R$ 100 ou, na área pequena, em reais do ano. */
   function dentro(c, cod, n) {
     const valor = {};
     for (const [sub, v] of Object.entries(c.s ?? {})) if (sub.startsWith(`${cod}.`) && v > 0) { const k = parte(sub) ? sub : "x"; valor[k] = (valor[k] ?? 0) + v; }
@@ -190,15 +185,60 @@ export async function areas({ lib }, porAno, enderecos = {}) {
 
   /** É muito ou pouco? O gasto por morador no ano, ao lado do da cidade do meio das parecidas. */
   function muito(c, cod, parecidas, errado) {
-    const [, quem] = AREAS[cod], aqui = c.f[cod][0] / c.pop, meio = errado ? undefined : medianaDa(c, cod), par = meio && certo(meio) > 0 ? meio : null;   // conta que pode estar errada não se compara
+    const [, fala] = AREAS[cod], aqui = c.f[cod][0] / c.pop, meio = errado ? undefined : meioDe(c, cod), par = meio && certo(meio) > 0 ? meio : null;   // conta que pode estar errada não se compara
     if (certo(aqui) === 0) return null;   // menos de um centavo por morador: não há o que comparar
     // "A água aqui custa mais" pareceria a conta de água da pessoa: quem gasta é a prefeitura.
-    const gasta = (quanto) => (cod === "01" ? `A Câmara de Vereadores custa ${quanto}.` : `A prefeitura gasta ${quanto} com ${quem}.`);
+    const camara = cod === "01" && dono.camara, gasta = (quanto) => (camara ? `${dono.camara} ${quanto}.` : `${maiuscula(dono.quem)} gasta ${quanto} com ${fala}.`);
     const r = par ? aqui / par : null, dif = par ? certo(Math.abs(certo(aqui) - certo(par))) : 0;   // a conta que a pessoa consegue refazer com os dois números da tela
-    const igual = r !== null && (Math.abs(r - 1) < 0.05 || dif === 0), semMeio = errado || meio === null || meio === undefined ? "" : `Mais da metade das cidades parecidas ${meio > 0 ? "gastou quase nada" : "não declarou gasto"} com isto.`;
-    const frase = r === null ? gasta(`${reais(aqui)} por morador no ano`) : igual ? (cod === "01" ? "A Câmara de Vereadores custa quase o mesmo que nas cidades parecidas." : `A prefeitura gasta com ${quem} quase o mesmo que as cidades parecidas.`) : gasta(`${reais(dif)} a ${r > 1 ? "mais" : "menos"} por morador no ano`);
-    return { frase, curta: r === null ? `${reais(aqui)} por morador` : igual ? "Quase o mesmo que nas parecidas" : `${r > 1 ? "Mais" : "Menos"} que nas cidades parecidas`, aqui: certo(aqui), par: par ? certo(par) : null, nota: par ? parecidas : semMeio };
+    const igual = r !== null && (Math.abs(r - 1) < 0.05 || dif === 0), semMeio = errado || meio === null || meio === undefined ? "" : `Mais da metade ${dono.dos} ${meio > 0 ? "gastou quase nada" : "não declarou gasto"} com isto.`;
+    const frase = r === null ? gasta(`${reais(aqui)} por morador no ano`) : igual ? (camara ? `${camara} quase o mesmo que ${dono.nos}.` : `${maiuscula(dono.quem)} gasta com ${fala} quase o mesmo que ${dono.os}.`) : gasta(`${reais(dif)} a ${r > 1 ? "mais" : "menos"} por morador no ano`);
+    return { frase, curta: r === null ? `${reais(aqui)} por morador` : igual ? `Quase o mesmo que ${dono.curto}` : `${r > 1 ? "Mais" : "Menos"} que ${dono.nos}`, aqui: certo(aqui), par: par ? certo(par) : null, nota: par ? parecidas : semMeio };
   }
+
+  /** Mudou com os anos? Quanto a área levou de cada R$ 100 em cada ano com contas. */
+  function mudou(c, cod, n, suspeitos) {
+    const [, fala, , varios] = AREAS[cod], achados = new Map(), sempre = ["01", "04", "10", "12"].includes(cod);   // todo governo gasta com estas: zero é falta de dado; e menos de R$ 5 em saúde ou em escola é conta mal separada
+    for (const [ano, cidades] of Object.entries(porAno)) {
+      const conta = cidades[c.ibge];
+      if (!conta) continue;
+      const [total, areas] = conta, certas = Object.values(areas).filter((v) => v > 0), todas = soma(certas), v = Math.max(0, areas[cod] ?? 0), negativo = soma(Object.values(areas).filter((x) => x < 0));
+      const estranho = suspeitos.has(Number(ano)) || ["10", "12"].some((k) => !(areas[k] > minimo * todas)) || Math.abs(todas / total - 1) > 0.1 || -negativo > 0.02 * total || (sempre && v === 0);
+      achados.set(Number(ano), [Number(ano), todas ? (100 * v) / todas : 0, estranho ? 1 : 0]);
+    }
+    const existem = [...achados.keys()], anos = existem.length ? Array.from({ length: existem.at(-1) - existem[0] + 1 }, (_, i) => achados.get(existem[0] + i) ?? [existem[0] + i, 0, c.hist?.[existem[0] + i] !== undefined ? 1 : 2]) : [];   // 2: as contas não foram entregues
+    const bons = anos.filter(([, , s]) => !s);
+    if (bons.length < 3 || Math.max(...bons.map(([, v]) => v)) < 0.2) return null;   // de menos de 20 centavos não há história para contar
+    const miudo = Math.max(...bons.map(([, v]) => v)) < 5, t = (v) => (v < 0.005 ? "menos de R$\u00a00,01" : miudo ? `R$\u00a0${nf2.format(v)}` : v < 0.5 ? "menos de R$\u00a01" : `R$\u00a0${nf.format(Math.round(v))}`);
+    const vazio = dono.nada ?? "nada declarado", valor = ([ano, v, s]) => (s === 2 ? "sem as contas" : v === 0 ? (s ? "não separou" : vazio) : ano === c.ano && !miudo && n > 0 && !s ? `R$\u00a0${n}` : t(v));   // no ano da pilha, o mesmo número dela
+    const dito = (v) => (/^menos/.test(v) ? 0 : numero(v)), a = bons[0], b = bons.at(-1), [x, y] = [valor(a), valor(b)], perto = (p, q) => Math.abs(p - q) < 0.05 * Math.max(p, q) && Math.abs(Math.round(p) - Math.round(q)) < 2, contra = (dito(y) - dito(x)) * (b[1] - a[1]) < 0, igual = a[1] > 0 && b[1] > 0 && (x === y || contra || perto(a[1], b[1])), agora = b[0] === c.ano;   // contra: pelos números da tela subiu, pelos exatos caiu
+    const [leva, levava] = varios ? ["levam", "levavam"] : ["leva", "levava"], cem = "R$\u00a0100", pico = bons.reduce((p, q) => (q[1] > p[1] ? q : p));
+    const nada = (ano) => `Em ${ano}, ${dono.semGasto ?? `${dono.quem} não declarou gasto com`} ${fala}.`;
+    const [frase, curta] = a[1] < 0.05 && b[1] < 0.05 ? [`O ano em que ${fala} mais ${varios ? "levaram" : "levou"} foi ${pico[0]}: ${valor(pico)} de cada ${cem}. Em ${b[0]}, ${b[1] > 0 ? y : vazio}.`, `O maior ano foi ${pico[0]}`]
+      : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, ${/^menos|^R\$\u00a0[01](,|$)/.test(y) ? "foi" : "foram"} ${y} de cada ${cem}.`, `${maiuscula(vazio)} em ${a[0]}; em ${b[0]}, ${y}`]
+      : b[1] === 0 ? [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. ${nada(b[0])}`, `${maiuscula(x)} em ${a[0]}; em ${b[0]}, ${vazio}`]
+      : igual && !agora ? [`Em ${b[0]}, ${fala} ${levava} quase o mesmo que em ${a[0]}: ${y} de cada ${cem}.`, `Quase o mesmo de ${a[0]} a ${b[0]}`]
+      : igual ? [`De cada ${cem}, ${fala} ${leva} quase o mesmo que em ${a[0]}: ${y}.`, `Quase o mesmo desde ${a[0]}`]
+      : [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. Em ${b[0]}, ${y}.`, agora ? `${b[1] > a[1] ? "Subiu" : "Caiu"} de ${x} para ${y} desde ${a[0]}` : `De ${x} em ${a[0]} para ${y} em ${b[0]}`];
+    const faltam = anos.filter(([, , s]) => s === 2).map(([ano]) => ano), trechos = faltam.reduce((l, ano) => { if (l.at(-1)?.[1] === ano - 1) l.at(-1)[1] = ano; else l.push([ano, ano]); return l; }, []);
+    const notas = [
+      anos.some(([, , s]) => s === 1) ? `Nos anos riscados, a conta que ${dono.quem} entregou não separa os gastos direito ou pode estar errada.` : "",
+      faltam.length ? `Faltam as contas de ${juntar(trechos.map(([de, ate]) => (de === ate ? `${de}` : ate === de + 1 ? `${de} e ${ate}` : `${de} a ${ate}`)))}.` : "",
+      miudo && n > 0 && b[0] === c.ano && Math.abs(b[1] - n) > 0.005 ? "Na pilha, os valores aparecem em reais inteiros." : "",
+    ];
+    return { frase, curta, anos: anos.map((k) => [k[0], Math.round(100 * k[1]) / 100, valor(k), ...(k[2] ? [k[2]] : [])]), nota: notas.filter(Boolean).join(" "), de: AREAS[cod][2] };
+  }
+  return { dentro, muito, mudou };
+}
+
+/** Prepara a conta para todas as cidades; devolve a função que faz o arquivo de uma. `pagina` é o que o converter.mjs leu da página dela;
+ *  `porAno`, quanto cada cidade gastou em cada ano: {ano: {ibge: [total, {área: valor}]}}; `enderecos`, o de cada unidade de saúde (enderecos.py). */
+export async function areas({ lib }, porAno, enderecos = {}) {
+  const { docCidades, medianaDa } = await lib("cidades"), { cidadeHistoria } = await lib("cidade-historia"), { cidadeSimples } = await lib("cidade-simples"), { NOME_AREA } = await lib("ficha-html");
+  const { destinoDe, G } = await lib("destino"), { unidadesSaudeDe, escolasDe } = await lib("indicadores"), { nomeDoCadastro, moedaCurta } = await lib("formato"), { avisosDe } = await lib("avisos");
+  const nome = (texto, c) => acentuar(nomeDoCadastro(texto ?? ""), c.nome), { dentro, muito, mudou } = contasDaArea({ dono: FALAS.cidade, AREAS, parte, meioDe: medianaDa, moedaCurta, porAno });
+  const comContas = docCidades.cidades.filter((c) => c.ibge !== 53 && c.f && c.total?.[0] > 0);
+  // O cadastro do SUS põe a ambulância junto da urgência, como se fosse um lugar: o site separa pelo tipo do cadastro.
+  if (!comContas.some((c) => unidadesSaudeDe(c)?.unidades.some((x) => x.grupo === "Ambulância"))) throw new Error("as ambulâncias vieram junto da urgência: carga antiga das unidades de saúde");
 
   /** Quem recebe o dinheiro? Os mesmos reais da área, agora por quem recebe. */
   function quem(c, cod, n) {
@@ -249,46 +289,13 @@ export async function areas({ lib }, porAno, enderecos = {}) {
     };
   }
 
-  /** Mudou com os anos? Quanto a área levou de cada R$ 100 em cada ano com contas. */
-  function mudou(c, cod, n, suspeitos) {
-    const [, fala, , varios] = AREAS[cod], achados = new Map(), sempre = ["01", "04", "10", "12"].includes(cod);   // toda prefeitura gasta com estas: zero é falta de dado; e menos de R$ 5 em saúde ou em escola é conta mal separada
-    for (const [ano, cidades] of Object.entries(porAno)) {
-      const conta = cidades[c.ibge];
-      if (!conta) continue;
-      const [total, areas] = conta, certas = Object.values(areas).filter((v) => v > 0), todas = soma(certas), v = Math.max(0, areas[cod] ?? 0), negativo = soma(Object.values(areas).filter((x) => x < 0));
-      const estranho = suspeitos.has(Number(ano)) || ["10", "12"].some((k) => !(areas[k] > 0.05 * todas)) || Math.abs(todas / total - 1) > 0.1 || -negativo > 0.02 * total || (sempre && v === 0);
-      achados.set(Number(ano), [Number(ano), todas ? (100 * v) / todas : 0, estranho ? 1 : 0]);
-    }
-    const existem = [...achados.keys()], anos = existem.length ? Array.from({ length: existem.at(-1) - existem[0] + 1 }, (_, i) => achados.get(existem[0] + i) ?? [existem[0] + i, 0, c.hist?.[existem[0] + i] !== undefined ? 1 : 2]) : [];   // 2: a prefeitura não entregou as contas
-    const bons = anos.filter(([, , s]) => !s);
-    if (bons.length < 3 || Math.max(...bons.map(([, v]) => v)) < 0.2) return null;   // de menos de 20 centavos não há história para contar
-    const miudo = Math.max(...bons.map(([, v]) => v)) < 5, t = (v) => (v < 0.005 ? "menos de R$\u00a00,01" : miudo ? `R$\u00a0${nf2.format(v)}` : v < 0.5 ? "menos de R$\u00a01" : `R$\u00a0${nf.format(Math.round(v))}`);
-    const valor = ([ano, v, s]) => (s === 2 ? "sem as contas" : v === 0 ? (s ? "não separou" : "nada declarado") : ano === c.ano && !miudo && n > 0 && !s ? `R$\u00a0${n}` : t(v));   // no ano da pilha, o mesmo número dela
-    const dito = (v) => (/^menos/.test(v) ? 0 : numero(v)), a = bons[0], b = bons.at(-1), [x, y] = [valor(a), valor(b)], perto = (p, q) => Math.abs(p - q) < 0.05 * Math.max(p, q) && Math.abs(Math.round(p) - Math.round(q)) < 2, contra = (dito(y) - dito(x)) * (b[1] - a[1]) < 0, igual = a[1] > 0 && b[1] > 0 && (x === y || contra || perto(a[1], b[1])), agora = b[0] === c.ano;   // contra: pelos números da tela subiu, pelos exatos caiu
-    const [leva, levava] = varios ? ["levam", "levavam"] : ["leva", "levava"], cem = "R$\u00a0100", pico = bons.reduce((p, q) => (q[1] > p[1] ? q : p));
-    const nada = (ano) => `Em ${ano}, a prefeitura não declarou gasto com ${fala}.`;
-    const [frase, curta] = a[1] < 0.05 && b[1] < 0.05 ? [`O ano em que ${fala} mais ${varios ? "levaram" : "levou"} foi ${pico[0]}: ${valor(pico)} de cada ${cem}. Em ${b[0]}, ${b[1] > 0 ? y : "nada declarado"}.`, `O maior ano foi ${pico[0]}`]
-      : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, ${/^menos|^R\$\u00a0[01](,|$)/.test(y) ? "foi" : "foram"} ${y} de cada ${cem}.`, `Nada declarado em ${a[0]}; em ${b[0]}, ${y}`]
-      : b[1] === 0 ? [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. ${nada(b[0])}`, `${maiuscula(x)} em ${a[0]}; em ${b[0]}, nada declarado`]
-      : igual && !agora ? [`Em ${b[0]}, ${fala} ${levava} quase o mesmo que em ${a[0]}: ${y} de cada ${cem}.`, `Quase o mesmo de ${a[0]} a ${b[0]}`]
-      : igual ? [`De cada ${cem}, ${fala} ${leva} quase o mesmo que em ${a[0]}: ${y}.`, `Quase o mesmo desde ${a[0]}`]
-      : [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. Em ${b[0]}, ${y}.`, agora ? `${b[1] > a[1] ? "Subiu" : "Caiu"} de ${x} para ${y} desde ${a[0]}` : `De ${x} em ${a[0]} para ${y} em ${b[0]}`];
-    const faltam = anos.filter(([, , s]) => s === 2).map(([ano]) => ano), trechos = faltam.reduce((l, ano) => { if (l.at(-1)?.[1] === ano - 1) l.at(-1)[1] = ano; else l.push([ano, ano]); return l; }, []);
-    const notas = [
-      anos.some(([, , s]) => s === 1) ? "Nos anos riscados, a conta que a prefeitura entregou não separa os gastos direito ou pode estar errada." : "",
-      faltam.length ? `Faltam as contas de ${juntar(trechos.map(([de, ate]) => (de === ate ? `${de}` : ate === de + 1 ? `${de} e ${ate}` : `${de} a ${ate}`)))}.` : "",
-      miudo && n > 0 && b[0] === c.ano && Math.abs(b[1] - n) > 0.005 ? "Na pilha, os valores aparecem em reais inteiros." : "",
-    ];
-    return { frase, curta, anos: anos.map((k) => [k[0], Math.round(100 * k[1]) / 100, valor(k), ...(k[2] ? [k[2]] : [])]), nota: notas.filter(Boolean).join(" "), de: AREAS[cod][2] };
-  }
-
   const naoFecha = await naoFechaDe(lib);
   return async function (c, pagina) {
     if (!comContas.includes(c)) return null;
     const h = await cidadeHistoria(c), linhas = new Map((await cidadeSimples(c)).linhas.map((l) => [l.curto, l])), { suspeitos, texto: aviso } = avisosDasContas(avisosDe, c, naoFecha(c.ibge));
     const faixa = docCidades.faixas[c.faixa], parecidas = `Parecidas são as ${nf.format(docCidades.medianas[c.ano][c.faixa].n)} cidades ${/^de /.test(faixa) ? faixa : `com ${faixa}`} que entregaram as contas de ${c.ano}. O número delas é o da cidade do meio.`;
     const emCem = (n) => (n ? {} : { texto: "menos de R$\u00a01" }), nomeDa = (cod) => AREAS[cod]?.[5] ?? h.areas.find((a) => a.cod === cod)?.nome ?? NOME_AREA[cod] ?? docCidades.funcoes[cod];
-    const doc = { ibge: c.ibge, ano: c.ano, ...(aviso ? { aviso } : {}), areas: h.areas.map((a) => ({ cod: a.cod, id: a.cod === "outras" ? "outras" : AREAS[a.cod][0], nome: AREAS[a.cod]?.[5] ?? a.nome, sub: a.cod === "02" ? "advogados da prefeitura e ações na Justiça" : a.sub, n: a.n, ...emCem(a.n) })) };
+    const doc = { ibge: c.ibge, ano: c.ano, total: Math.round(soma(Object.values(c.f).map(([v]) => v))), ...(aviso ? { aviso } : {}), areas: h.areas.map((a) => ({ cod: a.cod, id: a.cod === "outras" ? "outras" : AREAS[a.cod][0], nome: AREAS[a.cod]?.[5] ?? a.nome, sub: a.cod === "02" ? "advogados da prefeitura e ações na Justiça" : a.sub, n: a.n, ...emCem(a.n) })) };
     const total = soma(doc.areas.map((a) => a.n));
     if (total !== 100) throw new Error(`${c.nome}: as áreas somam ${total}`);
     // As que a pilha junta em "Outras": os reais dela, repartidos.

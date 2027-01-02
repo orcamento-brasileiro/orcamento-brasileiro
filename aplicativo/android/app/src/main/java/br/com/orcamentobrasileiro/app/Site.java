@@ -18,16 +18,29 @@ final class Site {
         return LOCAL + tela;
     }
 
-    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("saude/quem"). */
+    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/estado"). */
     static boolean eTela(String url, String tela) {
         return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?") || url.startsWith(local(tela) + "/"));
     }
 
-    /** Uma tela com os números da cidade: todas as do aplicativo, menos as de escolher e a de sem internet. */
-    static boolean eDaCidade(String url) {
-        if (url == null || !url.startsWith(LOCAL)) return false;
-        String nome = url.substring(LOCAL.length()).split("[/?]", 2)[0];
-        return !nome.isEmpty() && !Arrays.asList("inicio", "boas-vindas", "assuntos", "avisos", "sem-rede").contains(nome);
+    /** O começo do endereço de uma tela do aplicativo ("area", "estado", "mapa"); vazio numa página do site. */
+    private static String nome(String url) {
+        return url == null || !url.startsWith(LOCAL) ? "" : url.substring(LOCAL.length()).split("[/?]", 2)[0];
+    }
+
+    /** Uma tela de onde voltar leva à anterior, uma por uma: todas as do aplicativo, menos o Início, as boas-vindas e a de sem internet. */
+    static boolean eDeDentro(String url) {
+        return !nome(url).isEmpty() && !Arrays.asList("inicio", "boas-vindas", "sem-rede").contains(nome(url));
+    }
+
+    /** O botão de baixo de uma tela do aplicativo: "inicio", "mapa" ou "participar"; vazio se a marca fica onde estava. */
+    static String botao(String url) {
+        switch (nome(url)) {
+            case "": case "boas-vindas": case "sem-rede": case "de": return "";   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
+            case "mapa": return "mapa";
+            case "participar": case "sugerir": case "apontar": case "perguntar": return "participar";
+            default: return "inicio";
+        }
     }
 
     /** Links antigos têm o endereço de antes, que leva à mesma página no de agora. */

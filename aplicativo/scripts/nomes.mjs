@@ -29,3 +29,19 @@ export function nomeDeEntidade(nome, cidade = "") {
     return i && PEQUENAS.has(junto) ? junto : junto.charAt(0).toUpperCase() + junto.slice(1);
   }).join(" "), cidade);
 }
+
+/** O nome de um posto ou de uma escola: "UBSF SHOPPING PARK VII" → "UBSF Shopping Park VII"; "E M PROF DOMINGOS PIMENTEL" → "E. M. Prof. Domingos Pimentel". As siglas ficam em maiúsculas. */
+const SIGLA_DE_LUGAR = /^(UBS|UBSF|USF|ESF|PSF|UPA|UAI|UAPS|UAPSF|UMS|USB|UBASF|UNIFESP|UFU|UFMG|CAPS|CAIC|CEI|CEU|CEMEI|CMEI|CMEIS|EMEI|EMEF|EMEB|EMEIEF|EMEFEI|EMEIF|EMEFM|EEF|EEFM|EEEF|EEEM|EEEFM|EEB|EEM|EEEP|EEI|EEIEF|UEB|UI|UE|CE|EE|EM|ETEC|ETE|FATEC|CIEP|CIEM|CEM|CEF|CED|CIL|JI|NEI|NEIM|CEMAE|IFTM|IFMG|IFSP|IFBA|CEFET|APAE|EJA|CEEBJA|AMA|AME|UCCI|PA|PS|PSE|HU|HC|HMMDOLC|SESI|SENAI|II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XX|XXIII)$/;
+/** As palavras curtas que começam um nome e não são sigla. */
+const CURTAS = new Set("ana eva lar sao rui ruy ema ada ivo bom casa polo vila nova jose joao luiz luis sede ilha zona rosa vera alto novo casi unid esc cent hosp post santa aldo ary caio davi dora elza enio eloi elsa igor ines iris ivan jair jean joel lais lara lea leia leo levi lia lino lucy luzi mara nair noe olga oto otto paul raul rita ruth saul sara tito yara zelia zeca alba alda alma aida anna ayrton cora dom frei irma dona arco mini anjo vovo nucl raio hugo diva vo ida rio ouro edna mae pio leda doce anto boa nilo meu bela flor tome geny nice abel mary pre col inst sala pref jd tia tio sol luz paz amor".split(" "));
+const ABREVIA = { prof: "Prof.", profa: "Profa.", profª: "Profª", dr: "Dr.", dra: "Dra.", sta: "Sta.", sto: "Sto.", pe: "Pe.", sgt: "Sgt.", cel: "Cel.", cap: "Cap.", gov: "Gov.", dep: "Dep.", ver: "Ver.", d: "D.", n: "N.", s: "S." };
+export function nomeDoLugar(nome, cidade = "") {
+  const limpo = nome.trim().replace(/ª(?=\p{L})/gu, "ª ").replace(/\s+/g, " ").replace(/^E\.? ?M\.? (?=\S{3})/, "E. M. ").replace(/^E\.? ?E\.? (?=\S{3})/, "E. E. ").replace(/^(E\. [ME]\. )(?:E\.? ?[FMI]\.? )/, "$1");
+  return acentuar(limpo.split(" ").map((p, i, todas) => {
+    const so = p.replace(/[.,()-]/g, ""), junto = p.toLowerCase();
+    if (i && i < todas.length - 1 && PEQUENAS.has(junto)) return junto;
+    if (SIGLA_DE_LUGAR.test(so) || /^IF[A-Z]{1,4}$/.test(so) || /^[A-Z]\.$/.test(p) || /\d/.test(p) || (/^[B-DF-HJ-NP-TV-Z]{3,}$/.test(so) && !ABREVIA[junto]) || (!i && /^[A-Z]{2,4}$/.test(so) && !CURTAS.has(junto))) return p;
+    if (i && ABREVIA[so.toLowerCase()] && so.length === p.replace(".", "").length) return ABREVIA[so.toLowerCase()];
+    return junto.replace(/(^|[-('"/.])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+  }).join(" "), cidade);
+}

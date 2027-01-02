@@ -1,38 +1,40 @@
-// Os assuntos que a pessoa pode escolher e onde cada um está: na cidade, uma tela do aplicativo; no estado e no governo federal, uma página do
-// site. Sem nada da tela, para dar para testar sozinho (teste/assuntos.test.js).
-import { caminho } from "./dados.js";
+// Os assuntos que se comparam (comparar.js) e a tela em que cada um abre: na cidade, no estado e no governo federal. Os que a pessoa escolheu vêm primeiro no Início. Sem nada da tela, para dar para testar sozinho
+// (teste/assuntos.test.js).
 
-/** [código, nome, na cidade, no estado, no governo federal]; cada lugar é [nome do botão, endereço]. */
+/** [código, nome, na cidade, no estado, no governo federal]; cada lugar é [o que se vê lá, endereço]. */
 export const ASSUNTOS = [
-  ["saude", "Saúde", ["Saúde", "#/area/saude"], ["Saúde", "#saude"], ["Saúde", "/explorer?ano=ANO&f=funcao:10&por=subfuncao&refin=0"]],
-  ["educacao", "Educação", ["Educação", "#/area/educacao"], ["Educação", "#educacao"], ["Educação", "/explorer?ano=ANO&f=funcao:12&por=subfuncao&refin=0"]],
-  ["obras", "Obras", ["Ruas e obras", "#/area/ruas"], ["Obras paradas", "#obras-paradas"], ["Obras", "/obras"]],
-  ["emendas", "Emendas", ["Emendas", "#/cap/emendas"], ["Emendas", "#emendas"], ["Emendas", "/emendas"]],
-  ["salarios", "Salários", ["Servidores", "#/cap/servidores"], ["Servidores", "#servidores"], ["Salários acima do teto", "/supersalarios"]],
-  ["impostos", "Impostos", ["De onde vem", "#/cap/de-onde"], ["De onde vem", "#de-onde"], ["Impostos", "/impostos"]],
-  ["compras", "Compras", ["Compras", "#/cap/compras"], ["Contratos", "#contratos"], ["Contratos", "/contratos"]],
-  ["contas", "Dívidas e contas", ["Sobrou ou faltou", "#/p/prefeitura"], ["Dívidas e contas", "#contas"], ["A dívida", "/divida"]],
+  ["saude", "Saúde", ["o gasto da prefeitura", "#/area/saude"], ["o gasto do estado", "#/estado/area/saude"], ["o gasto do governo federal", "#/brasil/area/saude"]],
+  ["educacao", "Educação", ["o gasto da prefeitura", "#/area/educacao"], ["o gasto do estado", "#/estado/area/educacao"], ["o gasto do governo federal", "#/brasil/area/educacao"]],
+  ["obras", "Obras", ["obras federais paradas", "#/p/obras-paradas"], ["obras federais paradas", "#/estado/p/obras-paradas"], ["as obras e as que pararam", "#/brasil/cap/obras"]],
+  ["emendas", "Emendas", ["o que chegou à cidade", "#/p/emendas"], ["o que chegou ao estado", "#/estado/p/emendas"], ["quem manda e para onde vai", "#/brasil/cap/emendas"]],
+  ["salarios", "Salários", ["quem trabalha na prefeitura", "#/cap/servidores"], ["quem trabalha no estado", "#/estado/cap/servidores"], ["quem trabalha no governo federal", "#/brasil/cap/salarios"]],
+  ["impostos", "Impostos", ["de onde vem o dinheiro", "#/cap/de-onde"], ["que impostos ele cobra", "#/estado/p/impostos"], ["que impostos ele cobra", "#/brasil/cap/de-onde"]],
+  ["compras", "Compras", ["o que a prefeitura compra", "#/cap/compras"], ["o que o estado compra", "#/estado/cap/compras"], ["o que o governo federal compra", "#/brasil/cap/compras"]],
+  ["contas", "Dívidas e contas", ["se sobrou ou faltou", "#/p/prefeitura"], ["a dívida e as contas", "#/estado/cap/contas"], ["a dívida do governo federal", "#/brasil/p/divida-conta"]],
 ];
-/** Brasília é cidade e estado, e a página dela no site junta os dois: cada assunto fica noutro lugar. */
-export const BRASILIA = { saude: "#saude-g", educacao: "#educacao-g", obras: "#rua-g", ruas: "#rua-g", emendas: "#de-onde", salarios: "#servidores", servidores: "#servidores", impostos: "#de-onde", "de-onde": "#de-onde", compras: "#compras", contas: "#contas", prefeitura: "#contas" };
-/** Quem não escolheu nada vê estes. */
-export const COMUNS = ["saude", "educacao", "emendas", "contas"];
-export const LUGARES = ["cidade", "estado", "uniao"];
-
-/** A cidade é toda daqui, menos Brasília: ela é cidade e estado ao mesmo tempo, e a página dela no site é outra. */
-export const daqui = (cidade) => !!cidade && cidade.uf !== "DF";
-/** O que aparece em "Para você": cada lugar com a tela dele e os botões dos assuntos. Sem cidade, só o governo federal. */
-export function paraVoce(cidade, gosta, estados, ano = new Date().getFullYear() - 1) {
-  const lugares = LUGARES.filter((l) => gosta.lugares.includes(l) && (l === "uniao" || (cidade && !(l === "estado" && cidade.uf === "DF"))));
-  if (!lugares.length) lugares.push(cidade ? "cidade" : "uniao");
-  const escolhidos = ASSUNTOS.filter(([cod]) => (gosta.assuntos.length ? gosta.assuntos : COMUNS).includes(cod));
-  return lugares.map((l) => {
-    const base = l === "cidade" ? cidade.caminho ?? caminho([cidade.nome, cidade.uf, cidade.ibge]) : l === "estado" ? `/estados/${cidade.uf.toLowerCase()}` : "";
-    return {
-      lugar: l,
-      nome: l === "cidade" ? cidade.nome : l === "estado" ? estados[cidade.uf] : "Governo federal",
-      endereco: l === "cidade" && daqui(cidade) ? "#/dinheiro" : base ? `${base}/` : "/explorer",
-      botoes: escolhidos.map((a) => { const [nome, onde] = a[2 + LUGARES.indexOf(l)]; return [nome, l === "cidade" ? (daqui(cidade) ? onde : `${base}/${BRASILIA[a[0]]}`) : base ? `${base}/${onde}` : onde.replace("ANO", ano), a[0]]; }),
-    };
+/** Os capítulos (perguntas.js) que falam de cada assunto, em qualquer um dos lugares. */
+export const CAPITULOS = {
+  saude: ["saude"], educacao: ["educacao"], obras: ["obras"], emendas: ["emendas"], salarios: ["servidores", "salarios"], impostos: ["de-onde", "carga"], compras: ["compras"], contas: ["cuida-bem", "contas", "divida"],
+};
+/** Brasília é cidade e estado ao mesmo tempo: as telas dela têm os assuntos dos dois (scripts/estados.mjs), alguns noutro lugar. */
+const BRASILIA = {
+  saude: ["o gasto do governo do DF"], educacao: ["o gasto do governo do DF"], emendas: ["o que chegou ao DF"], salarios: ["quem trabalha no governo do DF"], impostos: ["que impostos ele cobra", "#/p/impostos"],
+  compras: ["o que o governo do DF compra"], contas: ["a dívida e as contas", "#/cap/contas"],
+};
+/** Os lugares de quem escolheu `cidade`: ela, o estado e o país. Brasília já é o estado dela; sem cidade, só o país. */
+export function lugares(cidade, estados) {
+  const df = cidade?.uf === "DF";
+  return [
+    ...(cidade ? [{ lugar: "cidade", nome: cidade.nome, endereco: "#/inicio" }] : []),
+    ...(cidade && !df ? [{ lugar: "estado", nome: estados[cidade.uf], endereco: "#/inicio/estado" }] : []),
+    { lugar: "uniao", nome: "Brasil", endereco: "#/inicio/brasil" },
+  ];
+}
+/** Onde o assunto abre em cada lugar: [{lugar, nome, ve, endereco}]. */
+export function aberturas(cod, cidade, estados) {
+  const [, , ...onde] = ASSUNTOS.find(([c]) => c === cod), df = cidade?.uf === "DF" ? BRASILIA[cod] ?? [] : [];
+  return lugares(cidade, estados).map(({ lugar, nome }) => {
+    const [ve, endereco] = onde[["cidade", "estado", "uniao"].indexOf(lugar)];
+    return { lugar, nome, ve: (lugar === "cidade" && df[0]) || ve, endereco: (lugar === "cidade" && df[1]) || endereco };
   });
 }

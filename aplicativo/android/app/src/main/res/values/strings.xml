@@ -7,9 +7,8 @@
     <string name="canal_novidades">Novidades da cidade</string>
     <string name="canal_descricao">Quando chega emenda ou saem as contas da prefeitura. No máximo um aviso por semana.</string>
     <string name="aba_inicio">Início</string>
-    <string name="aba_cidade">Cidade</string>
-    <string name="aba_menu">Menu</string>
-    <string name="aba_avisos">Avisos</string>
+    <string name="aba_mapa">Mapa</string>
+    <string name="aba_participar">Participar</string>
     <string name="aba_enviar">Enviar</string>
     <string name="enviar_titulo">Enviar esta página</string>
     <string name="mandar_titulo">Mandar para alguém</string>

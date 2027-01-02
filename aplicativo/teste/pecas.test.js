@@ -1,16 +1,17 @@
-// Cada pedaço que o scripts/converter.mjs faz tem um desenho aqui: node --test
+// Cada pedaço que os programas de scripts/ fazem tem um desenho aqui: node --test
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 globalThis.location ??= { hash: "" };
 globalThis.addEventListener ??= () => {};
-const { desenhar, numero, TIPOS } = await import("../src/pecas.js");
+const { comFigura, desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js"), { lido } = await import("../src/telas.js");
 
 test("todo tipo de pedaço que sai da página tem desenho", () => {
-  const fonte = readFileSync(new URL("../scripts/converter.mjs", import.meta.url), "utf8");
+  const federal = readdirSync(new URL("../scripts/federal/", import.meta.url)).filter((f) => f.endsWith(".mjs")).map((f) => `federal/${f}`);
+  const fonte = ["converter.mjs", "paginas.mjs", "federal.mjs", ...federal].map((f) => readFileSync(new URL(`../scripts/${f}`, import.meta.url), "utf8")).join("\n");
   const feitos = new Set([...fonte.matchAll(/\bt: "([a-z]+)"/g)].map(([, t]) => t));
-  feitos.delete("legenda");   // vira lista antes de sair
+  ["legenda", "resp"].forEach((t) => feitos.delete(t));   // viram lista e a resposta da pergunta antes de sair
   assert.deepEqual([...feitos].filter((t) => !TIPOS.includes(t)), []);
 });
 
@@ -25,16 +26,43 @@ test("a lista comprida mostra cinco e abre inteira em outra tela; a que o site c
   assert.match(cortada, /#\/emendas\/empresas/);
 });
 
+test("a linha destacada aparece mesmo no fim da lista comprida, com a posição dela", () => {
+  const l = Array.from({ length: 30 }, (_, i) => ({ n: i === 24 ? "Brasil" : `País ${i + 1}`, v: `${99 - i}`, ...(i === 24 ? { aqui: 1, s: "em 2025" } : {}) })), html = desenhar([{ t: "lista", l }], () => true, "#/p/paises");
+  assert.equal(html.match(/<li/g).length, 5);
+  assert.match(html, /Brasil[\s\S]*25º de 30 · em 2025/);
+});
+
+test("o valor abaixo de zero desce da linha", () => {
+  const html = desenhar([{ t: "anos", l: [["2012", "sobrou 1%", "", 50], ["2013", "faltou 2%", "", -100], ["2014", "sobrou 1%", "", 50]] }], () => true, "#/p/contas");
+  assert.match(html, /com-zero/);
+  assert.equal(html.match(/class="[^"]*desce/g)?.length, 1);
+});
+
+test("em cima das colunas, o valor do ano e as partes dele embaixo", () => {
+  assert.deepEqual(lido("R$ 31,4 bi · R$ 10,6 bi por causa do limite · R$ 20,8 bi por causa da meta"), ["R$ 31,4 bi", "R$ 10,6 bi por causa do limite · R$ 20,8 bi por causa da meta"]);
+  assert.deepEqual(lido("R$ 5,8 mil"), ["R$ 5,8 mil", ""]);
+});
+
 test("com muita gente apoiando, os nomes todos abrem num toque", () => {
   const html = desenhar([{ t: "lista", l: [{ n: "Obras", v: "R$\u00a01\u00a0mi", s: "Comissão <1>", x: ["<b>6 apoiaram:</b> A, B, C e mais 3"], g: ["Ver os 6 nomes", "A, B, C, D, E, F"] }] }], () => true, "#/p/emendas-apoio");
   assert.match(html, /<details><summary>Ver os 6 nomes<\/summary><p>A, B, C, D, E, F<\/p><\/details>/);
   assert.match(html, /Comissão &lt;1&gt;/);
 });
 
+test("a ligação da comissão, em quem mais mandou, é tocável e leva à tela deste lugar", () => {
+  const q = { id: "emendas", r: ["Chegaram R$ 2 mi."], b: [{ t: "h", x: "Quem mais mandou" }, { t: "lista", l: [{ n: "Fulana <1>", v: "R$\u00a01\u00a0mi", s: "deputada federal", p: 100 }, { n: "Comissão de Saúde", v: "R$\u00a0474\u00a0mil", s: "emenda de comissão: <r #/p/emendas-apoio>veja quem apoiou</r>", p: 47 }] }] };
+  const tela = (tem) => desenhar(comFigura(q, tem), tem, "#/p/emendas");
+  assert.match(tela(() => "#/de/1/p/emendas-apoio"), /emenda de comissão: <a href="#\/de\/1\/p\/emendas-apoio">veja quem apoiou<\/a>/);
+  assert.doesNotMatch(tela(() => false), /&lt;r|<a /);   // onde a outra tela não existe, fica só o texto
+  assert.match(tela(() => false), /Fulana &lt;1&gt;/);
+});
+
 test("a altura da coluna vem do valor escrito", () => {
   assert.equal(numero("8,6"), 8.6);
   assert.equal(numero("R$\u00a01.242"), 1242);
   assert.equal(numero("R$\u00a04,6\u00a0bi"), 4.6e9);
+  assert.equal(numero("R$\u00a01,2\u00a0tri"), 1.2e12);   // ao lado de bilhões, a coluna do trilhão é a maior
+  assert.equal(numero("3,7\u00a0milhões"), 3.7e6);
 });
 
 test("a barra vai até onde o número diz, quando ele é uma parte de cem", () => {
@@ -71,4 +99,22 @@ test("quem não tem letra diz isso por escrito, e a linha só com traços some",
   const html = desenhar([{ t: "portal", letra: "—", x: "", quem: [{ n: "Prefeitura", l: "" }, { n: "Câmara", l: "B−" }], l: [{ n: "Aviso", c: [cel("Pede captcha"), cel("—")] }, { n: "Está em dia?", c: [cel("—"), cel("—")] }] }], () => true, "#/p/x");
   assert.equal(html.match(/sem letra/g).length, 2);
   assert.match(html, /B−/); assert.match(html, /Aviso/); assert.doesNotMatch(html, /Está em dia/);
+});
+
+test("na lista, o valor de um nome comprido vai para baixo dele", () => {
+  const igual = (t) => t;
+  assert.match(linhaDaLista({ n: "a".repeat(46), v: "1" }, igual), /comprida/);
+  assert.doesNotMatch(linhaDaLista({ n: "Saúde", v: "1" }, igual), /comprida/);
+});
+
+test("o que mais conferimos no portal mostra a resposta e a nota", () => {
+  const mais = { n: "O que mais conferimos", l: [{ p: "O governo diz quanto gasta em cada cidade?", q: "", v: "Em parte", l: "C", x: "" }] };
+  assert.match(desenhar([{ t: "portal", letra: "B", x: "", quem: [{ n: "Governo", l: "A" }], l: [], mais }], (t) => t), /Em parte · nota C/);
+});
+
+test("na página de outra cidade, as listas que se abrem são as dela", () => {
+  const repasse = { n: "Praça", v: "R$\u00a01\u00a0mi" }, blocos = [{ t: "medida", n: "Diz o que faz com as emendas", ir: "#/emendas/sem" }, { t: "lista", l: [{ n: "Empresa", v: "R$\u00a01" }] }, { t: "resto", x: "E mais 740 empresas." }, { t: "repasses", quais: "com", l: [repasse, repasse, repasse] }];
+  const links = (onde) => [...desenhar(blocos, () => true, onde).matchAll(/href="([^"]*emendas[^"]*)"/g)].map(([, h]) => h);
+  assert.deepEqual(links("#/p/emendas-pagou"), ["#/emendas/sem", "#/emendas/empresas", "#/emendas/com"]);
+  assert.deepEqual(links("#/de/4106902/p/emendas-pagou"), ["#/de/4106902/emendas/sem", "#/de/4106902/emendas/empresas", "#/de/4106902/emendas/com"]);
 });

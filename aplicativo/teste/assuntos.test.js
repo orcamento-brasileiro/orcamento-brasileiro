@@ -1,37 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ASSUNTOS, COMUNS, paraVoce } from "../src/assuntos.js";
+import { aberturas, ASSUNTOS, CAPITULOS, lugares } from "../src/assuntos.js";
 
 const UFS = { MG: "Minas Gerais", DF: "Distrito Federal" };
-const uberlandia = { nome: "Uberlândia", uf: "MG", ibge: 3170206 }, tudo = ["cidade", "estado", "uniao"];
+const uberlandia = { nome: "Uberlândia", uf: "MG", ibge: 3170206 }, brasilia = { nome: "Brasília", uf: "DF", ibge: 5300108 };
 
-test("sem escolher nada, os três lugares com os quatro assuntos mais comuns", () => {
-  const p = paraVoce(uberlandia, { assuntos: [], lugares: tudo }, UFS, 2025);
-  assert.deepEqual(p.map((x) => x.nome), ["Uberlândia", "Minas Gerais", "Governo federal"]);
-  assert.deepEqual(p.map((x) => x.endereco), ["#/dinheiro", "/estados/mg/", "/explorer"]);
-  assert.ok(p.every((x) => x.botoes.length === 4));
-  assert.deepEqual(p[0].botoes.map(([, , cod]) => cod), COMUNS);   // os que "O que você quer ver?" mostra marcados
-  assert.deepEqual(p[0].botoes[0], ["Saúde", "#/area/saude", "saude"]);
-  assert.deepEqual(p[1].botoes[0], ["Saúde", "/estados/mg/#saude", "saude"]);
-  assert.deepEqual(p[2].botoes[0], ["Saúde", "/explorer?ano=2025&f=funcao:10&por=subfuncao&refin=0", "saude"]);
+test("todo assunto tem os capítulos dele, e nenhum capítulo é de dois", () => {
+  assert.deepEqual(Object.keys(CAPITULOS).sort(), ASSUNTOS.map(([cod]) => cod).sort());
+  const todos = Object.values(CAPITULOS).flat();
+  assert.equal(new Set(todos).size, todos.length);
 });
 
-test("só o que a pessoa escolheu", () => {
-  const p = paraVoce(uberlandia, { assuntos: ["obras"], lugares: ["uniao"] }, UFS);
-  assert.deepEqual(p, [{ lugar: "uniao", nome: "Governo federal", endereco: "/explorer", botoes: [["Obras", "/obras", "obras"]] }]);
+test("os lugares inteiros: a cidade, o estado e o país", () => {
+  assert.deepEqual(lugares(uberlandia, UFS).map((l) => [l.nome, l.endereco]), [["Uberlândia", "#/inicio"], ["Minas Gerais", "#/inicio/estado"], ["Brasil", "#/inicio/brasil"]]);
+  assert.deepEqual(lugares(brasilia, UFS).map((l) => l.nome), ["Brasília", "Brasil"]);
+  assert.deepEqual(lugares(null, UFS).map((l) => l.lugar), ["uniao"]);
 });
 
-test("a página de Brasília é a do site, cada assunto na sua parte", () => {
-  const [p] = paraVoce({ nome: "Brasília", uf: "DF", ibge: 5300108, caminho: "/cidades/df/brasilia" }, { assuntos: [], lugares: ["cidade"] }, UFS);
-  assert.equal(p.endereco, "/cidades/df/brasilia/");
-  assert.deepEqual(p.botoes.map(([, onde]) => onde), ["/cidades/df/brasilia/#saude-g", "/cidades/df/brasilia/#educacao-g", "/cidades/df/brasilia/#de-onde", "/cidades/df/brasilia/#contas"]);
+test("cada assunto abre no lugar certo", () => {
+  assert.deepEqual(aberturas("saude", uberlandia, UFS).map((l) => l.endereco), ["#/area/saude", "#/estado/area/saude", "#/brasil/area/saude"]);
 });
 
-test("Brasília não tem estado à parte, e sem cidade sobra o governo federal", () => {
-  assert.deepEqual(paraVoce({ nome: "Brasília", uf: "DF", ibge: 5300108 }, { assuntos: [], lugares: tudo }, UFS).map((x) => x.lugar), ["cidade", "uniao"]);
-  assert.deepEqual(paraVoce(null, { assuntos: [], lugares: ["cidade", "estado"] }, UFS).map((x) => x.lugar), ["uniao"]);
+test("em Brasília as telas são daqui, e alguns assuntos ficam noutro endereço", () => {
+  const em = (cod) => aberturas(cod, brasilia, UFS).map((l) => l.endereco);
+  assert.deepEqual([em("saude")[0], em("impostos")[0], em("contas")[0]], ["#/area/saude", "#/p/impostos", "#/cap/contas"]);
+  assert.ok(ASSUNTOS.every(([cod]) => em(cod).length === 2 && !em(cod).some((onde) => onde.startsWith("#/estado"))));
+  assert.match(aberturas("salarios", brasilia, UFS)[0].ve, /governo do DF/);
 });
 
-test("todo assunto existe nos três lugares", () => {
-  assert.ok(ASSUNTOS.every((a) => a.length === 5 && a.slice(2).every(([nome, onde]) => nome && /^[#/]/.test(onde))));
+test("todo assunto existe nos três lugares, dentro do aplicativo", () => {
+  assert.ok(ASSUNTOS.every((a) => a.length === 5 && a.slice(2).every(([ve, onde]) => ve && onde.startsWith("#/"))));
+  assert.ok(ASSUNTOS.every((a) => a[4][1].startsWith("#/brasil/")));   // o governo federal também é uma tela daqui: nada leva ao site
 });

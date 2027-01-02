@@ -18,14 +18,16 @@ export async function abrirSite() {
   const container = await (await vite.ssrLoadModule("astro/container")).experimental_AstroContainer.create();
   // As peças que só funcionam no navegador ficam vazias.
   container.addServerRenderer({ name: "@astrojs/solid-js", renderer: { name: "@astrojs/solid-js", check: async () => true, renderToStaticMarkup: async () => ({ html: "" }) } });
-  const pecas = new Map();
+  const pecas = new Map(), montar = async (arquivo, opcoes) => {
+    if (!pecas.has(arquivo)) pecas.set(arquivo, (await vite.ssrLoadModule(arquivo)).default);
+    return (await container.renderToString(pecas.get(arquivo), opcoes)).replace(/ data-astro-source-(file|loc)="[^"]*"/g, "");
+  };
   return {
     lib: (nome) => vite.ssrLoadModule(`/src/lib/${nome}.ts`),
     /** O HTML de um componente do site. */
-    async peca(caminho, props) {
-      if (!pecas.has(caminho)) pecas.set(caminho, (await vite.ssrLoadModule(`/src/components/${caminho}.astro`)).default);
-      return (await container.renderToString(pecas.get(caminho), { props })).replace(/ data-astro-source-(file|loc)="[^"]*"/g, "");
-    },
+    peca: (caminho, props) => montar(`/src/components/${caminho}.astro`, { props }),
+    /** O HTML de uma página inteira do site: "divida", "impostos/carga-e-renuncias". */
+    pagina: (caminho) => montar(`/src/pages/${caminho}.astro`, { partial: false, request: new Request(`https://orcamento.com.br/${caminho}/`) }),
     fechar: () => vite.close(),
   };
 }

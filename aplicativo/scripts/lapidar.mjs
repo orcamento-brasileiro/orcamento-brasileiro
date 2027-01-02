@@ -1,13 +1,14 @@
 // O que muda no texto da página da cidade para ela virar uma tela por pergunta: a palavra técnica é explicada em cada tela (na página, só na primeira
 // vez), e some o que manda a pessoa a um lugar que só existe no site. Os números não mudam.
 import { semMarcas } from "../src/texto.js";
+import { maiuscula } from "./areas.mjs";
 import { nomeSemCpf } from "./cpf.mjs";
 
 const TROCAS = [
   ["que no resto da página chamamos de", "que aqui chamamos de"], ["“Como lemos este número”", "“De onde vem este número”"], [/ \(veja a camada ["“]Dinheiro federal["”] do mapa\)/g, ""],
   [/\bmediana das cidades parecidas/g, "cidade do meio das parecidas"], ["na conta da LRF", "na conta da Lei de Responsabilidade Fiscal"], [/\bo o maior salário/g, "o maior salário"], [/\bo 1º menor salário/g, "o menor salário"], [/\b(abaixo|acima) da da região/g, "$1 da região"],
   ["dos outros cartões", "das outras perguntas"], ["Este cartão é contexto", "Esta pergunta é só contexto"], ["estão no cartão das emendas parlamentares", "estão em <r #/p/emendas>emendas parlamentares</r>"],
-  [" O que esta conta não diz. ", " "], ["nenhum nome sai desta página", "nenhum nome aparece aqui"], ["esta página não calcula", "não calculamos aqui"], [/ ?O nome de cada fornecedor leva aos contratos dele no [^.]*\./g, ""],
+  [" O que esta conta não diz. ", " "], [" O que esta conta não diz · O Brasil todo.", ""], ["nenhum nome sai desta página", "nenhum nome aparece aqui"], ["esta página não calcula", "não calculamos aqui"], [/ ?O nome de cada fornecedor leva aos contratos dele no [^.]*\./g, ""],
   ["ficam de fora.O valor", "ficam de fora. O valor"], ["Pede captcha", "Pede prova de que não é robô"], ["pede captcha", "pede para provar que você não é um robô"], ["Barreira (captcha,", "Barreira (prova de que não é robô,"],
   [/[ÂÃ][\u00a1-\u00bf]/g, (m) => Buffer.from(m, "latin1").toString()],   // "SÃ£o" → "São"
   // Letra que veio como código no texto do órgão ("&#807;", "&amp;"); a de uso particular (um marcador do Word) não tem desenho.
@@ -18,7 +19,7 @@ const trocar = (t) => TROCAS.reduce((s, [de, para]) => s.replaceAll(de, para), t
 const SOBRA = "Fora da letra, por enquanto";
 /** As listas de quem recebeu (nome ou texto pequeno): nas outras, o número do fim é o de um convênio ou de uma obra. */
 const DE_QUEM = ["pagamentos", "sem-licitacao", "origem", "destino-saude", "destino-educacao", "emendas-pagou", "estado-aqui"];
-const emTudo = (v, f) => (typeof v === "string" ? f(v) : Array.isArray(v) ? v.map((x) => emTudo(x, f)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, emTudo(x, f)])) : v);
+export const emTudo = (v, f) => (typeof v === "string" ? f(v) : Array.isArray(v) ? v.map((x) => emTudo(x, f)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, emTudo(x, f)])) : v);
 
 const TERMOS = [["mediana", /\bmediana\b/i], ["receita-corrente-liquida", /\breceita corrente líquida\b/i], ["empenho", /\bempenhos?\b/i], ["lrf", /\bLei de Responsabilidade Fiscal\b/]];
 export const EXPLICADOS = TERMOS.map(([slug]) => slug);
@@ -50,11 +51,14 @@ function diferenca(b) {
 /** A resposta curta das listas, quando a primeira frase da página usa termo técnico ou não responde à pergunta. */
 function resumir(q) {
   const parte = () => /^([\d.,]+)%$/.exec(q.b.find((b) => b.t === "medida" && b.l)?.l[0][1] ?? "")?.[1];
-  if (q.id === "pessoal" && parte()) q.c = `De cada R$\u00a0100 que entram, R$\u00a0${Math.round(Number(parte().replace(/\./g, "").replace(",", ".")))} vão para pessoal. O máximo da lei é R$\u00a054`;
+  if (q.id === "pessoal" && parte()) q.c = `De cada R$\u00a0100 que entram, R$\u00a0${Math.round(Number(parte().replace(/\./g, "").replace(",", ".")))} vão para pessoal. O máximo da lei é R$\u00a0${(q.b.find((b) => b.l?.some(([n]) => n === "Limite"))?.l.find(([n]) => n === "Limite")[1] ?? "54%").replace("%", "")}`;
   // Aqui a resposta vem antes da explicação: primeiro quanto a cidade recebeu.
   if (q.id === "emendas-apoio" && q.r[0]) q.r[0] = q.r[0].replace(/^(As comissões da Câmara e do Senado) (também escolhem [^.]+\.) (Em \d{4}, .+? recebeu <b>[^<]+<\/b>) assim(?=[.,])(.*)$/, (_, quem, oque, quanto, resto) => `${quanto} d${quem.replace("As", "as")}${resto} Elas ${oque}`);
-  const x = q.b.find((b) => b.t === "portal")?.x;
-  if (x) q.c = x.split(/(?<=\.) /)[0].replace(/\.$/, "").replace(/^A Prefeitura e a Câmara entregam bem/, "Sim, a Prefeitura e a Câmara mostram").replace(/^A (Prefeitura|Câmara) entrega bem/, "Sim, a $1 mostra").replace("entregam só em parte", "mostram só uma parte").replace("entrega só em parte", "mostra só uma parte");
+  const { x, quem = [] } = q.b.find((b) => b.t === "portal") ?? {}, com = quem.filter((k) => /^[A-D]/.test(k.l));
+  const o = (k) => ({ Governo: "o governo", Prefeitura: "a Prefeitura", "Câmara": "a Câmara", Assembleia: "a Assembleia", "Câmara Legislativa": "a Câmara Legislativa" })[k.n];
+  // A pergunta é sobre os dois: o "sim" de um só não pode parecer o dos dois.
+  if (x && quem.length === 2 && com.length === 1 && quem.every(o) && /^[AO] \S+( Legislativa)? entrega bem/.test(x)) q.c = `${maiuscula(o(com[0]))} mostra; ${o(quem.find((k) => k !== com[0]))} ainda está sem nota`;
+  else if (x) q.c = x.split(/(?<=\.) /)[0].replace(/\.$/, "").replace(/^A Prefeitura e a Câmara entregam bem/, "Sim, a Prefeitura e a Câmara mostram").replace(/^A (Prefeitura|Câmara) entrega bem/, "Sim, a $1 mostra").replace(/^O Governo e a Assembleia entregam bem/, "Sim, o governo e a Assembleia mostram").replace(/^O Governo entrega bem/, "Sim, o governo mostra").replace(/^A Assembleia entrega bem/, "A Assembleia mostra").replace("entregam só em parte", "mostram só uma parte").replace("entrega só em parte", "mostra só uma parte");
 }
 export function lapidar(dados) {
   const d = emTudo(dados, trocar);

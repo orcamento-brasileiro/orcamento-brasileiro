@@ -47,6 +47,8 @@ const D = {
   cone: ['<path d="M13.5 5h5l5.5 21H8z"/>', '<path d="M4 26h24M11.6 12h8.8M9.9 19h12.2"/>'],
   remedio: ['<rect x="4" y="11" width="24" height="10" rx="5"/>', '<path d="M16 11v10M20 14.5h3.5"/>'],
   seringa: ['<path d="M12.5 8.5l11 11-4 4-11-11z"/>', '<path d="M8.5 12.5l4-4M4 4l6.5 6.5M2.5 7.5l5-5M21.5 21.5L29 29M15 17l2.5-2.5M18 20l2.5-2.5"/>'],
+  lixo: ['<path d="M7 10h18l-2 19H9z"/>', '<path d="M4 10h24M12.5 10V5.500h7V10M13 15l.7 9M19 15l-.7 9"/>'],
+  video: ['<rect x="4" y="7" width="24" height="18" rx="3"/>', '<path d="M13.5 11.5v9l7-4.5z"/>'],
   atencao: ['<circle cx="16" cy="16" r="11"/>', '<path d="M16 10v7.5M16 21.8h.01"/>'],
 };
 
@@ -57,7 +59,7 @@ export const desenho = svg;
 /** As áreas do gasto, pelo código da função no orçamento. */
 const AREAS = { 10: "maleta", 12: "livro", 15: "rua", 17: "gota", "04": "predio", "09": "bengala", "08": "coracao", 26: "onibus", 28: "nota", "06": "escudo", "05": "escudo", "01": "torneira", "02": "balanca", "03": "folha", "07": "mundo", 11: "pasta", 13: "mascara", 14: "pessoas", 16: "casa", 18: "arvore", 19: "frasco", 20: "broto", 21: "broto", 22: "fabrica", 23: "loja", 24: "balao", 25: "luz", 27: "bola", outras: "moedas" };
 export const desenhoDaArea = (cod) => svg(AREAS[cod] ?? "predio");
-/** Os assuntos de "Para você", cada um com a sua cor. */
+/** Os assuntos do Início, cada um com a sua cor. */
 const ASSUNTOS = { saude: ["maleta", "10"], educacao: ["livro", "12"], obras: ["rua", "15"], emendas: ["carta", "emendas"], salarios: ["pessoa", "servidores"], impostos: ["nota", "geral"], compras: ["caderno", "compras"], contas: ["balanca", "28"] };
 export const desenhoDoAssunto = (cod) => svg(ASSUNTOS[cod][0], `cor-${ASSUNTOS[cod][1]}`);
 const LUGARES = { posto: "maleta", escola: "escola", urgencia: "sirene", hospital: "hospital" };
@@ -73,9 +75,11 @@ const PERGUNTAS = {
   compras: "caderno", pagamentos: "empresas", precos: "remedio", contratos: "folha", origem: "entra", "sem-licitacao": "caderno",
   "cuida-bem": "balanca", "gestao-regras": "balanca", divida: "nota", capag: "colunas", "ano-atual": "partes", "teto-fpm": "moedas", "gestao-contas": "moedas", gestao: "colunas",
   "nao-e-da-prefeitura": "predio", seguranca: "escudo", transito: "rua", beneficios: "bengala", "saiu-voltou": "moedas", ir: "nota", "federal-aqui": "predio", "estado-aqui": "predio", "obras-paradas": "cone",
-  trabalho: "pasta", emprego: "pasta", pobreza: "coracao", "divida-ativa": "empresas", bndes: "loja", "nota-da-cidade": "colunas", atencao: "atencao", ibdm: "colunas",
+  trabalho: "pasta", emprego: "pasta", contas: "balanca", "seguranca-g": "escudo", uniao: "predio", empresas: "empresas", cidades: "casa", evolucao: "colunas", dentro: "partes", teto: "balanca", pobreza: "coracao", "divida-ativa": "empresas", bndes: "loja", "nota-da-cidade": "colunas", atencao: "atencao", ibdm: "colunas",
 };
-export const desenhoDaPergunta = (id) => svg(PERGUNTAS[id] ?? "caderno");
+/** Os assuntos do governo federal. Cada pergunta deles começa com o nome do assunto ("divida-conta") e leva o desenho dele. */
+const DO_BRASIL = { carga: "nota", juros: "colunas", bc: "predio", lei: "folha", regra: "balanca", previsoes: "luz", aposentados: "bengala", "bolsa-familia": "coracao", assistencia: "coracao", politicos: "pessoas", ministerios: "predio", obras: "cone", defesa: "escudo", credito: "loja", receita: "entra", gasto: "partes", repasses: "casa" };
+export const desenhoDaPergunta = (id) => { const de = id.replace(/-.*/, ""); return svg(PERGUNTAS[id] ?? DO_BRASIL[id] ?? DO_BRASIL[de] ?? PERGUNTAS[de] ?? "caderno"); };
 
 /** Uma cidade pequena: casa, escola, prefeitura, posto de saúde e um ipê. Aparece nas boas-vindas. */
 const COR = { coral: "#f9cdb9", azul: "#c3dbf3", verde: "#bfe3cd", amarelo: "#f7e2a0" }, TRACO = 'fill="none" stroke="#1d1c1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
@@ -91,11 +95,14 @@ export const CIDADEZINHA = `<svg class="cidadezinha" viewBox="0 0 344 124" aria-
     <path d="M261 78v14M254 85h14M254 114V99h14v15M232 72h58"/><path d="M312 114V74M312 92l8-8M312 86l-7-7"/>
   </g></svg>`;
 
+/** A marca do Orçamento Brasileiro. */
+export const MARCA = `<svg width="34" height="34" viewBox="0 0 132 132" aria-hidden="true"><g transform="translate(4 23)" fill="#009C3B">${[5.16, 30.96, 29.24, 24.08, 17.2, 11.18, 5.16, 0].map((y, i) => `<rect x="${i * 16}" y="${y}" width="12" height="${86 - y}" rx="2.5"/>`).join("")}<polygon points="10,43 62,9 114,43 62,77" fill="#FFDF00"/><circle cx="62" cy="43" r="20" fill="#002776"/></g></svg>`;
+
 /** Sem bandeira guardada, entra uma casinha no lugar, do mesmo tamanho. */
 const CASINHA = `<svg viewBox="0 0 72 50" aria-hidden="true"><g fill="${COR.verde}" transform="translate(2.5 2)"><path d="M22 22l14-11 14 11v18H22z"/></g><g ${TRACO}><path d="M22 22l14-11 14 11v18H22zM12 40h48M32 40V29h8v11"/></g></svg>`;
 
 /** A bandeira do lugar. As dos estados e do Brasil vêm no aplicativo; a da cidade vem dos nossos dados e pode não existir. */
-export const bandeira = (lugar, c) => `<span class="bandeira"><img src="${lugar === "uniao" ? "./bandeiras/br.webp" : lugar === "estado" ? `./bandeiras/${c.uf.toLowerCase()}.webp` : `${BANDEIRAS}/${c.ibge}.webp`}" alt="" decoding="async"></span>`;
+export const bandeira = (lugar, c) => `<span class="bandeira"><img src="${["uniao", "brasil"].includes(lugar) ? "./bandeiras/br.webp" : lugar === "estado" ? `./bandeiras/${c.uf.toLowerCase()}.webp` : `${BANDEIRAS}/${c.ibge}.webp`}" alt="" decoding="async"></span>`;
 addEventListener("error", (e) => { if (e.target.closest?.(".bandeira")) e.target.closest(".bandeira").outerHTML = `<span class="bandeira sem">${CASINHA}</span>`; }, true);
 
 // ---- O mapa claro no fundo ----
@@ -106,9 +113,9 @@ const mapa = (lugar, uf, ibge) => {
   const m = lugar === "cidade" ? contornos?.mun[ibge] : lugar === "estado" ? contornos?.uf[uf] : contornos?.br;
   if (!m) return "";
   const [l, a, d] = m, aqui = contornos.mun[ibge];
-  return `<svg viewBox="-3 -3 ${l + 6} ${a + 6}">${lugar === "uniao" ? Object.entries(d).map(([k, p]) => `<path${k === uf ? ' class="aqui"' : ""} d="${p}"/>`).join("") : `<path d="${d}"/>`}${lugar === "estado" && aqui ? `<circle class="aqui" cx="${aqui[3]}" cy="${aqui[4]}" r="4.500"/>` : ""}</svg>`;
+  return `<svg viewBox="-3 -3 ${l + 6} ${a + 6}">${["uniao", "brasil"].includes(lugar) ? Object.entries(d).map(([k, p]) => `<path${k === uf ? ' class="aqui"' : ""} d="${p}"/>`).join("") : `<path d="${d}"/>`}${lugar === "estado" && aqui ? `<circle class="aqui" cx="${aqui[3]}" cy="${aqui[4]}" r="4.500"/>` : ""}</svg>`;
 };
-/** `lugar`: "cidade", "estado" ou "uniao"; `c`, a cidade escolhida, se há uma. */
+/** `lugar`: "cidade", "estado", "uniao" ou "brasil", que é o mesmo país; `c`, a cidade escolhida, se há uma. */
 export const fundo = (lugar, c) => `<span class="fundo" data-fundo="${lugar}/${c?.uf ?? ""}/${c?.ibge ?? ""}" aria-hidden="true">${mapa(lugar, c?.uf, c?.ibge)}</span>`;
 import("./contornos.json").then((m) => {
   contornos = m.default;

@@ -2,6 +2,7 @@
 // No navegador, ela não existe: as funções respondem que não há aviso, e o site abre como um link comum.
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { BASE } from "./dados.js";
+import { LIGADO } from "./ligado.js";
 
 // No iPhone não há Capacitor: cada pedido vai direto para o Ponte.swift, que responde.
 const iphone = globalThis.webkit?.messageHandlers?.avisos;
@@ -46,12 +47,58 @@ export async function abrirSite({ deNovo = false } = {}) {
 }
 
 // ---- O que o telefone faz além dos avisos ----
+let comBarra;
+/** Mostra ou esconde a barra de baixo. Quando ela muda, devolve o que esperar: a tela muda de altura, e quem vai desenhar outra espera por isso (telas.js). */
+export function barraDeBaixo(sim) {
+  if (sim === comBarra) return;
+  comBarra = sim;
+  if (!Avisos) return;
+  const mudou = new Promise((pronto) => { addEventListener("resize", () => requestAnimationFrame(pronto), { once: true }); setTimeout(pronto, 150); });   // sem barra na hora (o teclado aberto, as boas-vindas), a altura não muda
+  return Promise.all([Avisos.barra({ sim }), mudou]).catch(() => {});
+}
+/** O leitor de tela (TalkBack, VoiceOver) está ligado? */
+export async function leitorDeTela() {
+  try { return !!Avisos && (await Avisos.leitor()).ligado; } catch { return false; }
+}
+/** O botão "Conversar" está no centro da barra de baixo, e os Ajustes, ao lado dele. Só no iPhone, e só com o ajudante ligado (ligado.js). */
+export const comConversar = LIGADO.ajudante && !!iphone;
+/** Começa a ouvir, e pede a permissão se precisar: "ouvindo", "negado", "sem" (este telefone não sabe) ou "parou" (a pessoa desistiu antes). O que ela fala chega por ouvir.js. `ditando`: ela pode parar um pouco para pensar. */
+export async function ouvir(ditando = false) { try { return (await Avisos.ouvir({ ditando })).o; } catch { return "sem"; } }
+/** A pessoa terminou de falar: as últimas palavras ainda chegam. */
+export const parar = () => void Avisos?.parar().catch(() => {});
+/** Ela desistiu: nada mais chega. */
+export const calar = () => void Avisos?.calar().catch(() => {});
+/** O iPhone lê em voz alta (fala.js). */
+export const falaNoAparelho = !!iphone;
+export const dizerNoAparelho = (texto) => void Avisos.dizer({ texto }).catch(() => {});
+export const calarFala = () => void Avisos.calarFala().catch(() => {});
+/** O ajudante (desligado em ligado.js): mostra o botão "Conversar" e diz o que o aparelho sabe fazer: {voz, modelo: "sim" ou por que não}. */
+export async function ajudante() { try { return (await Avisos?.ajudante?.()) ?? {}; } catch { return {}; } }
+/** O pedido ao modelo de linguagem do próprio aparelho (modelo.js). */
+export const modelo = (pedido) => Avisos.modelo(pedido);
+/** Só na cópia de teste: guarda o resultado de uma medida. */
+export const gravarMedida = (texto) => Avisos?.gravar({ texto });
 /** Dá para perguntar ao aparelho onde a pessoa está? No navegador, não: ele não diz o nome do bairro. */
 export const sabeOnde = !!Avisos;
 /** O bairro, o CEP, a cidade e o estado de onde a pessoa está: {bairro, cep, cidade, estado}, {negado: true}, {desligado: true} ou {}. A posição em si não chega aqui. */
 export async function onde() {
   try { return await Avisos.onde(); } catch { return {}; }
 }
+/** O ponto do mapa em que a pessoa está: {lng, lat, erro: em metros}, {negado: true}, {desligado: true} ou {}. Só para o mapa de "Apontar um problema" (folha.js), que não manda o ponto a ninguém.
+ *  `soSeDeixou`: quem ainda não deu a permissão não vê pergunta nenhuma, e a resposta é {semPermissao: true}. */
+export async function posicao({ soSeDeixou = false } = {}) {
+  try { return await Avisos.posicao({ soSeDeixou }); } catch { return {}; }
+}
+/** No Android, a câmera grava a foto inteira, com o lugar e a hora, numa pasta do aplicativo, e ninguém a apaga. No iPhone, o próprio sistema apaga. */
+export async function apagarOriginal() { if (!iphone) try { await Avisos?.apagarFotos(); } catch { /* versão antiga: apaga ao abrir */ } }
+/** Abre a janela de mandar do aparelho, com a foto (um arquivo JPEG, se houver) e o texto. Diz false quando o navegador não sabe fazer isso. */
+export async function mandarFoto(foto, texto) {
+  if (Avisos) return void (await Avisos.mandar({ imagem: foto ? await emTexto(foto) : "", foto: true, texto }));
+  const arquivos = foto ? { files: [new File([foto], "foto.jpg", { type: "image/jpeg" })] } : {};
+  if (!navigator.canShare?.({ ...arquivos, text: texto })) return false;
+  try { await navigator.share({ ...arquivos, text: texto }); } catch { /* a pessoa desistiu */ }
+}
+const emTexto = (arquivo) => new Promise((certo, erro) => { const l = new FileReader(); l.onload = () => certo(l.result.split(",")[1]); l.onerror = () => erro(l.error); l.readAsDataURL(arquivo); });
 /** Abre a janela de mandar do aparelho, com a imagem (um canvas) e o texto. */
 export async function figura(quadro, texto) {
   if (Avisos) return void (await Avisos.mandar({ imagem: quadro.toDataURL("image/png").split(",")[1], texto }));

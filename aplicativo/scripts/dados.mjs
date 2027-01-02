@@ -147,6 +147,9 @@ const extra = (qual, ibge) => { const f = `${EXTRAS}/${qual}/${ibge}.json`; retu
 const cnpj = (x) => (x.length === 14 ? `${x.slice(0, 2)}.${x.slice(2, 5)}.${x.slice(5, 8)}/${x.slice(8, 12)}-${x.slice(12)}` : x);
 const empresa = (n) => (/^não consta/i.test(n) ? "Quem recebeu não aparece no extrato" : n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
 const texto1 = (t) => semContato(semCpf(t ?? ""));
+/** Nas capitais, a lista tem também o que foi para órgãos do estado e do governo federal que ficam na cidade (o quarto valor do ano), e o total dela não conta esse dinheiro. */
+const doMunicipio = JSON.parse(readFileSync(new URL("../../site/public/data/indicadores/emendas.json", import.meta.url), "utf8")).mun;
+const temSede = (ibge) => { const anos = Object.values(doMunicipio[ibge] ?? {}), soma = (i) => anos.reduce((s, a) => s + a[i], 0); return soma(3) > soma(0) / 100; };
 /** Cada emenda e, inteiras, as duas listas que a página da cidade corta: as empresas pagas e os repasses com nota ou sem. */
 function emendas(c) {
   const todas = extra("mun", c.ibge) ?? [], pagas = extra("forn", c.ibge), notas = extra("notas", c.ibge), autores = notas ? autoresDe([...notas.com, ...notas.sem].map((l) => l[3])) : {};
@@ -155,7 +158,7 @@ function emendas(c) {
     // [número, quem mandou, tipo, {ano: R$ mil}, quem recebeu, área, para quê]. "Encargos especiais" é só como a conta oficial chama a emenda Pix.
     l: todas.map(([n, autor, tipo, de, , valor, quem, area, texto, anos]) => [n, nomeAutor(autor), tipo, anos ?? { [de]: valor }, acentuar(nomeSemCpf(quem), c.nome), !area || area === "Encargos especiais" ? "" : area, !Array.isArray(texto) ? texto1(texto) : texto.length === 1 ? texto1(texto[0][0]) : texto.map(([t, v]) => [texto1(t), moedaCurta(1000 * v)])]),
     empresas: (pagas?.l ?? []).map((l) => ({ n: empresa(nomeSemCpf(l[0])), v: moedaCurta(l[3]), vs: l[5] ? "exato" : "estimado", s: [(pagas.a[l[2]] ?? "").replace(/^./, (x) => x.toLowerCase()), l[10] ? `CPF\u00a0${l[10]}` : "", l[1] ? `CNPJ\u00a0${cnpj(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ") })),
-    com: repasses(notas?.com, linhaCom), sem: repasses(notas?.sem, linhaSem),
+    com: repasses(notas?.com, linhaCom), sem: repasses(notas?.sem, linhaSem), ...(temSede(c.ibge) ? { sede: 1 } : {}),
   };
 }
 

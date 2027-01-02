@@ -5,7 +5,7 @@ import { escapar as x, numeroEFrase, rico, semMarcas } from "./texto.js";
 
 const TAMANHO = (n) => (n.length > 13 ? " p" : n.length > 9 ? " m" : "");
 /** O número na frente e a frase ao lado. O leitor de tela lê a frase como ela é (`inteira`). */
-export const numeroGrande = (n, frase, inteira = "") => `<p class="grande${semMarcas(frase).length > 64 ? " comprida" : ""}">${inteira ? `<span class="so-leitor">${inteira}</span>` : ""}<span class="num${TAMANHO(n)}"${inteira ? ' aria-hidden="true"' : ""}>${x(n)}</span><span class="ao-lado"${inteira ? ' aria-hidden="true"' : ""}>${frase}</span></p>`;
+export const numeroGrande = (n, frase, inteira = "") => `<p class="grande${semMarcas(frase).length > 64 ? " comprida" : /\u00a0[\d.,]{5,}\u00a0(?:mi|bi)lhões/.test(frase) ? " com-valor" : ""}">${inteira ? `<span class="so-leitor">${inteira}</span>` : ""}<span class="num${TAMANHO(n)}"${inteira ? ' aria-hidden="true"' : ""}>${x(n)}</span><span class="ao-lado"${inteira ? ' aria-hidden="true"' : ""}>${frase}</span></p>`;
 /** Uma frase dos dados: com o número grande, quando ela tem um; senão, inteira, em letra de título. */
 export function frase(t, tem) {
   const r = numeroEFrase(t), certa = rico(t, tem);
@@ -17,9 +17,9 @@ export function frase(t, tem) {
   return numeroGrande(r[0], rico(r[1], tem), /<[gar] /.test(t) ? "" : x(semMarcas(t)));
 }
 
-/** Um pedaço da coluna que vale R$ 100 (ou o total): a tira de cor, o nome e o valor ao lado. `n` é a altura. */
-export const pedaco = ({ n, vale = n, tom = 0, nome, sub = "", valor, junto = "", href = "", classe = "", icone = "" }) => {
-  const dentro = `<i class="tira tom${Math.min(tom, 4)}"></i><span class="corpo">${icone}<span class="nome">${x(nome)}${sub ? `<small>${x(sub)}</small>` : ""}</span><b>${valor}${junto ? `<small>${x(junto)}</small>` : ""}</b>${href ? SETA : ""}</span>`;
+/** Um pedaço da coluna que vale R$ 100 (ou o total): a tira de cor, o nome e o valor ao lado. `n` é a altura; `dita` é a linha de baixo já pronta, com as ligações dela. */
+export const pedaco = ({ n, vale = n, tom = 0, nome, sub = "", dita = x(sub), valor, junto = "", href = "", classe = "", icone = "" }) => {
+  const dentro = `<i class="tira tom${Math.min(tom, 4)}"></i><span class="corpo">${icone}<span class="nome">${x(nome)}${dita ? `<small>${dita}</small>` : ""}</span><b>${valor}${junto ? `<small>${x(junto)}</small>` : ""}</b>${href ? SETA : ""}</span>`;
   return href ? `<a class="pedaco ${classe}" style="flex-grow:${n}" data-n="${vale}" href="${href}">${dentro}</a>` : `<li class="pedaco ${classe}" style="flex-grow:${n}" data-n="${vale}">${dentro}</li>`;
 };
 /** Onde o texto ocupa mais lugar do que o pedaço vale (tela pequena, letra grande), as tiras encolhem todas na mesma medida: a de R$ 5 nunca parece maior que a
@@ -38,7 +38,7 @@ export function acertarTiras(tela) {
 }
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 /** Uma parte de cada R$ 100, dividida: [{nome, n}]. */
-export const coluna = (partes) => `<ul class="coluna">${partes.map((p, i) => pedaco({ n: p.n, tom: i, nome: p.nome, valor: reais(p.n), classe: PORTE(p.n) })).join("")}</ul>`;
+export const coluna = (partes) => `<ul class="coluna">${partes.map((p, i) => pedaco({ n: Math.max(p.n, 1), vale: p.texto ? 0.5 : p.n, tom: i, nome: p.nome, valor: p.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(p.n), classe: PORTE(p.n) })).join("")}</ul>`;
 
 /** Quanto vale cada moeda (ou nota) para a pilha maior ter no máximo `ate`. */
 export const valorDaPeca = (maior, ate = 24) => [0.05, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((v) => maior / v <= ate) ?? 20000;

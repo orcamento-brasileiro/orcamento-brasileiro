@@ -10,7 +10,7 @@ export function primeiraFrase(t) {
   return m ? m[1].replace(/\u0001/g, " ") : t;
 }
 /** O texto dos arquivos traz quatro marcas (scripts/converter.mjs): negrito, página de fora, palavra explicada e outra tela daqui. O resto sai escapado.
- *  `tem` diz se a outra tela existe nesta cidade; se não existe, fica só o texto. A palavra explicada não é um <button>, que o navegador separa da vírgula. */
+ *  `tem` diz se a outra tela existe neste lugar, com o endereço dela nele (o estado tem o seu); se não existe, fica só o texto. A palavra explicada não é um <button>, que o navegador separa da vírgula. */
 export function rico(t, tem = () => true) {
   const abertas = [];
   return String(t ?? "").split(/(<\/?[bagr](?: [^<>]*)?>)/).map((p) => {
@@ -19,7 +19,7 @@ export function rico(t, tem = () => true) {
     const [, fecha, marca, onde = ""] = m;
     if (fecha) return abertas.pop() ?? "";
     const url = marca === "a" && /^href="(https?:[^"]+)"$/.exec(onde)?.[1], tela = marca === "r" && /^#\/[\w/-]+$/.test(onde) && tem(onde);
-    const [abre, fim] = marca === "b" ? ["<b>", "</b>"] : url ? [`<a href="${escapar(url)}">`, "</a>"] : tela ? [`<a href="${onde}">`, "</a>"] : marca === "g" && /^[\w-]+$/.test(onde) ? [`<span role="button" tabindex="0" class="termo" data-termo="${onde}">`, "</span>"] : ["", ""];
+    const [abre, fim] = marca === "b" ? ["<b>", "</b>"] : url ? [`<a href="${escapar(url)}">`, "</a>"] : tela ? [`<a href="${tela === true ? onde : escapar(tela)}">`, "</a>"] : marca === "g" && /^[\w-]+$/.test(onde) ? [`<span role="button" tabindex="0" class="termo" data-termo="${onde}">`, "</span>"] : ["", ""];
     abertas.push(fim);
     return abre;
   }).join("");
@@ -30,8 +30,11 @@ export const semMarcas = (t) => t.replace(/<\/?[bagr](?: [^<>]*)?>/g, "");
 export function curta(q) {
   if (q.c) return q.c;
   const b = q.b.find((x) => ["p", "portal"].includes(x.t) || (x.t === "medida" && x.l) || x.t === "destaques");
-  const de = q.r[0] ?? (b?.t === "medida" ? `${b.n ? `${b.n}: ` : ""}${b.l[0][1]}` : b?.t === "destaques" ? b.l.map(([t]) => t).join(". ") : b?.x) ?? "";
-  return semMarcas(primeiraFrase(de)).replace(/[:.]$/, "");
+  if (!q.r[0] && b?.t === "destaques") { const titulos = semMarcas(b.l.map(([t]) => t).join(". ")); if (titulos.length <= 120) return titulos; }
+  const de = q.r[0] ?? (b?.t === "medida" ? `${b.n ? `${b.n}: ` : ""}${b.l[0][1]}` : b?.t === "destaques" ? b.l[0][0] : b?.x) ?? "", frase = primeiraFrase(de), dita = semMarcas(frase);
+  // "Sim", "Pouco" e "Por dois motivos", sozinhos, não dizem nada numa lista: vai a frase seguinte também, se couber.
+  const mais = dita.length <= 24 && !/\d/.test(dita) ? semMarcas(primeiraFrase(de.slice(frase.length).trim())) : "", junta = mais && (dita.length + mais.length <= 150 || /^(?:Sim|Não)\.$/.test(dita));
+  return (junta ? `${dita} ${mais}` : dita).replace(/[:.]$/, "");
 }
 
 /** O que não conta numa busca: "coleta de lixo" acha o que tem "coleta" e "lixo". */
@@ -76,16 +79,16 @@ export const visivel = (v) => (typeof v === "string" ? semMarcas(v) : Array.isAr
 // ---- O número grande e a frase ----
 // "De cada 100 bebês, 92 estão com as vacinas em dia." vira 92 em letra grande, com "de cada 100 bebês estão com as vacinas em dia" ao lado. Vale para as
 // frases de scripts/areas.mjs e para as da página da cidade. A frase que não cabe em nenhum molde aparece inteira.
-const N = String.raw`((?:R\$\s)?\d+(?:\.\d{3})*(?:,\d+)?%?(?:\s(?:milh(?:ão|ões)|bilh(?:ão|ões)|mil|mi|bi)(?![a-zà-ú]))?)`;
+const N = String.raw`((?:R\$\s)?\d+(?:\.\d{3})*(?:,\d+)?%?(?:\s(?:milh(?:ão|ões)|bilh(?:ão|ões)|trilh(?:ão|ões)|mil|mi|bi|tri)(?![a-zà-ú]))?)`;
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1), no = (quando) => (dentro, resto) => {
   const t = [dentro, resto].filter(Boolean).join("").replace(/[.:]$/, "");
   if (t.startsWith(",")) return `${quando}${t}`;                                           // "em 2024, ou R$ 2.043 por morador"
   return /^[^:]+: /.test(t) ? t.replace(": ", ` ${quando}: `) : `${t}, ${quando}`;          // antes dos dois pontos, para o ano não cair na segunda parte
 };
-const GASTOU = "(A prefeitura gasta|A Câmara de Vereadores custa)", comQue = (quem, com = "") => (quem.startsWith("A Câmara") ? " com a Câmara de Vereadores" : com);
+const GASTOU = "(A prefeitura gasta|O estado gasta|O governo do DF gasta|A Câmara de Vereadores custa)", comQue = (quem, com = "") => (quem.startsWith("A Câmara") ? " com a Câmara de Vereadores" : com);
 const MOLDES = [
   // scripts/areas.mjs
-  [`^${GASTOU} ${N} (a mais|a menos) por morador no ano( com [^.]*?)?(?: do que [^.]*)?\\.`, (quem, n, quanto, com) => [`${n} ${quanto}`, `${comQue(quem, com).trim()}, por morador no ano, do que nas cidades parecidas`.replace(/^, (.*?),/, "$1")]],
+  [`^${GASTOU} ${N} (a mais|a menos) por morador no ano( com [^.]*?)?(?: do que [^.]*)?\\.`, (quem, n, quanto, com) => [`${n} ${quanto}`, `${comQue(quem, com).trim()}, por morador no ano, do que ${quem === "O estado gasta" ? "nos outros estados" : "nas cidades parecidas"}`.replace(/^, (.*?),/, "$1")]],
   [`^${GASTOU} ${N} (por morador no ano)(.*)$`, (quem, n, t, com) => [n, `${t}${comQue(quem, com)}`]],
   [`^Dos ${N}, ${N} (vão .*)$`, (de, n, t) => [n, `dos ${de} ${t}`]],
   [`^A prefeitura tem ${N} (escolas?)(.*)$`, (n, o, t) => [n, `${o} da prefeitura${t}`]],
@@ -104,12 +107,14 @@ const MOLDES = [
   [`^(De cada [^,<]*), ${N} (.*)$`, (de, n, t) => [n, `${minuscula(de)} ${t}`]],
   [`^<b>${N}(?: ([^<]*))?</b>(.*)$`, (n, dentro, t) => [n, `${dentro ?? ""}${t}`]],
   [`^Em (\\d{4}), <b>${N}(?: ([^<]*))?</b>(.*)$`, (ano, n, dentro, t) => [n, no(`em ${ano}`)(dentro, t)]],
-  [`^Em (\\d{4}), ([^<,]{3,70}) <b>${N}</b>(.*)$`, (ano, quem, n, t) => (/ só$/.test(quem) ? [`só ${n}`, `foi o que ${quem.slice(0, -3)} em ${ano}${t}`] : [n, `foi o que ${quem} em ${ano}${t}`])],
+  [`^Em (\\d{4}), (?!foi |foram )([^<,:]{3,70})(?<! de| com) <b>${N}</b>(.*)$`, (ano, quem, n, t) => (/ só$/.test(quem) ? [`só ${n}`, `foi o que ${quem.slice(0, -3)} em ${ano}${t}`] : [n, `foi o que ${quem} em ${ano}${t}`])],
   [`^No Censo de (\\d{4}), <b>${N}(?: ([^<]*))?</b>(.*)$`, (ano, n, dentro, t) => [n, no(`no Censo de ${ano}`)(dentro, t)]],
   [`^Cada vereador recebe <b>${N} ([^<]*)</b>(.*)$`, (n, dentro, t) => [n, `${dentro} para cada vereador${t}`]],
-  [`^No fim de (\\d{4}), devia <b>${N}</b>(.*)$`, (ano, n, t) => [n, `é o que a prefeitura devia no fim de ${ano}${t}`]],
+  [`^No fim de (\\d{4}), (?:(o governo) )?devia <b>${N}</b>(.*)$`, (ano, quem, n, t) => [n, `é o que ${quem ?? "a prefeitura"} devia no fim de ${ano}${t}`]],
+  [`^De (\\d{4}) a (\\d{4}), o gasto (cresceu|caiu) <b>${N}</b>(.*)$`, (de, ate, oque, n, t) => [n, `foi quanto o gasto ${oque}${t.replace(/\.$/, "")}, de ${de} a ${ate}`]],
   [`^Dos ${N} pagos em (\\d{4}), <b>${N} ([^<]*)</b>(.*)$`, (de, ano, n, dentro, t) => [n, `dos ${de} pagos em ${ano} ${dentro}${t}`]],
   ["^Nas contas de (\\d{4}), <b>nota ([A-D])</b>: (.*)$", (ano, l, t) => [`Nota ${l}`, `nas contas de ${ano}: ${t}`]],
+  ["^Na avaliação de (\\d{4}), <b>nota ([A-D]\\+?)</b>: (.*)$", (ano, l, t) => [`Nota ${l}`, `na avaliação de ${ano}: ${t}`]],
   [`^(.+) tem <b>${N}</b> no IBDM, (.*)$`, (quem, n, t) => [n, `é o que ${quem} tem no IBDM, ${t}`]],
 ].map(([re, fazer]) => [new RegExp(re), fazer]);
 /** De uma frase para [número, resto da frase]; null se ela não tem um número para pôr na frente. */
@@ -118,3 +123,12 @@ export function numeroEFrase(frase) {
   for (const [re, fazer] of MOLDES) { const m = re.exec(certa); if (m) { const [n, t] = fazer(...m.slice(1)); return t.trim() ? [n, t.trim().replace(/^[,:]\s*/, "").replace(/\.$/, "")] : null; } }
   return null;
 }
+
+// ---- Os valores em dinheiro ----
+const numero = (v, casas = 0) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(v), E = "\u00a0";
+/** Com uma casa até 9,9 e sem nenhuma dali para cima: "2,3 bilhões", "43 bilhões". */
+const grande = (v, nomes) => { for (const [n, um, muitos] of nomes) if (v >= n * .9995) { const q = v / n; return `${numero(q, q < 9.95 ? 1 : 0)}${E}${q < 1.95 ? um : muitos}`; } return null; };
+/** Um valor em reais, como se fala: "R$ 2,3 bilhões", "R$ 476 milhões", "R$ 85 mil". */
+export const emReais = (v) => `R$${E}${grande(v, [[1e12, "trilhão", "trilhões"], [1e9, "bilhão", "bilhões"], [1e6, "milhão", "milhões"]]) ?? (v >= 1e4 ? `${numero(v / 1e3)}${E}mil` : numero(v))}`;
+/** O mesmo valor, que pode ir para duas linhas antes de "milhões", onde há pouco lugar. */
+export const emDuasLinhas = (v) => v.replace(/[\s\u00a0](?=(?:mil|milhão|milhões|bilhão|bilhões|trilhão|trilhões)$)/, " ");

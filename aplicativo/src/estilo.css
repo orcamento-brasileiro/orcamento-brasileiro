@@ -107,7 +107,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .inicio .linha-da-busca { padding: 8px var(--lado) 0; } .inicio .linha-da-busca .busca { height: 44px; border-radius: 22px; background-position-y: center; font-size: 17px; } .inicio .linha-da-busca .busca::placeholder { font-size: min(17px, (100cqw - 65px) / var(--largo) / var(--z)); }
 .linha-da-busca .campo { position: relative; flex: 1; min-width: 0; }
 /* a onda, dentro da barra: um toque e a conversa já ouve. Com algo escrito, o lugar é do botão de limpar */
-.linha-da-busca .por-voz { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 48px; color: #fff; } .linha-da-busca .por-voz::before { content: ""; position: absolute; width: 34px; height: 34px; border-radius: 50%; background: #0e6b3b; } .linha-da-busca .por-voz svg { position: relative; width: 20px; height: 20px; }
+.linha-da-busca .por-voz { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 48px; color: inherit; } .linha-da-busca .por-voz svg { width: 22px; height: 22px; }   /* só o traço, como a lupa: o verde fica para o botão do centro */
 .linha-da-busca .busca:not(:placeholder-shown) ~ .por-voz { display: none; }
 .inicio .com-voz .busca:placeholder-shown { padding-right: 50px; } .inicio .com-voz .busca::placeholder { font-size: min(17px, (100cqw - 140px) / var(--largo) / var(--z)); }
 .linha-da-busca ~ .procurando { margin-top: 12px; } .inicio .linha-da-busca .fechar { min-height: 44px; }   /* da altura do campo: nada desce quando ele aparece */

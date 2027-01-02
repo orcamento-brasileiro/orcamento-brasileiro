@@ -38,6 +38,7 @@ from pathlib import Path
 import duckdb
 
 from . import aplicativo, contratos
+from .emendas_mapa import SEM_NUMERO
 from .explorador_emendas import NAO_LIBERADO
 from .fichas_emendas import slug
 from .textos_contratos import Limpador, pessoas_dos_contratos
@@ -438,9 +439,10 @@ def emendas(lugares: dict[str, dict], hoje: dt.date) -> dict[str, dict]:
     con.execute(f"""CREATE TABLE r AS SELECT CASE WHEN grupo = 'Prefeitura' THEN 'mun-' || ibge ELSE 'uf-' || uf END AS alvo, * FROM read_parquet('{pagamentos}')
                     WHERE ano = {ano} AND mes = {mes} AND ((grupo = 'Prefeitura' AND list_contains(?, ibge)) OR (grupo = 'Governo estadual' AND list_contains(?, uf)))""",
                 [cidades, ufs])
+    # Pagamento sem o número da emenda não ganha objeto: seria o de qualquer convênio sem número de quem tem o mesmo nome.
     pedidos: dict[tuple[str, str], list[str]] = defaultdict(list)
     for emenda, codigo, nome, objeto in con.execute(f"""SELECT DISTINCT emenda, codigo, beneficiario, objeto FROM read_parquet('{textos}')
-            WHERE emenda IN (SELECT emenda FROM r) AND situacao <> '{NAO_LIBERADO}' ORDER BY ALL""").fetchall():
+            WHERE emenda IN (SELECT emenda FROM r) AND emenda <> '{SEM_NUMERO}' AND situacao <> '{NAO_LIBERADO}' ORDER BY ALL""").fetchall():
         for chave in {codigo, slug(nome or "")} - {"", None, "sem-nome"}:
             pedidos[(emenda, chave)].append(objeto or "")
     quem_mandou, _ = aplicativo.autores()

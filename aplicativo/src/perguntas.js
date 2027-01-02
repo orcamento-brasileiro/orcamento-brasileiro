@@ -116,7 +116,7 @@ const comparacao = (d, c, id, minha) => (id === "cuida-bem" && !d.perguntas.divi
 
 /** As perguntas do assunto, uma depois da outra, começando na que a pessoa tocou. */
 function telaPergunta(d, c, id, minha) {
-  const cap = capituloDa(d, id), so = cap.q.length === 1, nome = so ? c.tudo : curto(d, cap), quadros = cap.q.map((k) => quadroDaPergunta(d, c, k));
+  const cap = capituloDa(d, id), so = cap.q.length === 1, nome = so ? c.noAlto : curto(d, cap), quadros = cap.q.map((k) => quadroDaPergunta(d, c, k));
   if (so && cap.av) quadros[0].html = avisosDe(d, c, cap) + quadros[0].html;
   // O assunto de uma pergunta só não tem uma tela antes dela: a comparação fica aqui. As obras paradas e, em alguns lugares, os impostos são uma pergunta dentro de outro assunto.
   cap.q.forEach((k, i) => { quadros[i].html += comparacao(d, c, k === "obras-paradas" || (k === "impostos" && cap.id !== "de-onde") ? k : so ? cap.id : "", minha); });
@@ -131,7 +131,7 @@ const NO_MAPA = { saude: "saude", educacao: "educacao", emendas: "emendas", "de-
 const notaEMapa = (d, c, id) => { const qual = c.lugar === "cidade" ? c.ibge : c.lugar === "estado" ? c.uf : "BR", notas = gosta().notas !== false, tema = NO_MAPA[id]; return `${notas ? notaNaTela(d, c, id) : ""}${tema && (notas || tema !== "nota") && !(c.uf === "DF" && /saude|educacao|origem/.test(tema)) ? verNoMapa(tema, qual) : ""}`; };
 function telaCapitulo(d, c, cap, minha) {
   return { nome: nomeDo(d, cap), titulo: `${nomeDo(d, cap)} ${c.assina}`, site: cap.a ?? `#${cap.id}`, html: `<main class="cheia assunto cor-${COR[cap.id] ?? "geral"}">
-    ${barraDoAlto(botaoVoltar(c.indice, c.tudo), BOTAO_ENDERECO)}
+    ${barraDoAlto(botaoVoltar(c.indice, c.noAlto), BOTAO_ENDERECO)}
     <div class="cabeca">
       <div class="titulo">${desenhoDaPergunta(cap.id)}<h1 tabindex="-1">${x(nomeDo(d, cap))}</h1></div>
       ${cap.s ? `<p class="no-ano">${rico(cap.s, temTela(d, c))}</p>` : ""}
@@ -245,7 +245,7 @@ const EMENDAS = {
 const doRepasse = (l) => [[l.n, l.q, ...(l.l ?? []).map(([n]) => n)].join(" "), () => cartaoDoRepasse(l)];
 async function telaEmendas(d, c, qual) {
   const t = EMENDAS[qual], e = await arquivo("emendas", c.ibge), cap = capituloDa(d, "emendas") ?? capituloDa(d, "emendas-pagou") ?? capituloDa(d, "emendas-notas"), volta = d.perguntas[t.volta];
-  return e && telaLista({ ...t, filtro: t.filtro?.(e), topo: t.topo?.(e), titulo: `${t.nome} ${c.assina}`, volta: volta ? `${c.raiz}p/${t.volta}` : cap ? `${c.raiz}cap/${cap.id}` : c.indice, nomeDaVolta: volta ? volta.p : cap ? curto(d, cap) : c.tudo, cor: "emendas", itens: t.de(e), site: "#emendas" });
+  return e && telaLista({ ...t, filtro: t.filtro?.(e), topo: t.topo?.(e), titulo: `${t.nome} ${c.assina}`, volta: volta ? `${c.raiz}p/${t.volta}` : cap ? `${c.raiz}cap/${cap.id}` : c.indice, nomeDaVolta: volta ? volta.p : cap ? curto(d, cap) : c.noAlto, cor: "emendas", itens: t.de(e), site: "#emendas" });
 }
 
 /** Os contratos: [o que foi comprado, de quem, R$, mês, tipo, endereço no portal, ressalva (scripts/contratos.py)]. */
@@ -254,7 +254,7 @@ async function telaContratos(d, c) {
   const e = await arquivo("contratos", c.ibge), q = d.perguntas.contratos;
   if (!e) return null;
   const doTipo = (k) => (k === "todos" ? e.l : e.l.filter((l) => l[4] === Number(k))), certos = (l) => l.filter((k) => !(k[6] & ERRADO)), quando = (m) => { const [mes, ano] = m.split("/"); return m ? `${MESES[mes]}/${ano}` : ""; };
-  return telaLista({ nome: "Contrato por contrato", titulo: `Contratos ${c.assina}`, volta: q ? `${c.raiz}p/contratos` : c.indice, nomeDaVolta: q ? q.p : c.tudo, cor: "compras", dica: "Obra, remédio, empresa", site: "#contratos",
+  return telaLista({ nome: "Contrato por contrato", titulo: `Contratos ${c.assina}`, volta: q ? `${c.raiz}p/contratos` : c.indice, nomeDaVolta: q ? q.p : c.noAlto, cor: "compras", dica: "Obra, remédio, empresa", site: "#contratos",
     filtro: { nome: "Tipo", opcoes: [["todos", "Todos"], ...e.tipos.map((t, i) => [String(i), t])] },
     topo: (k) => { const l = doTipo(k), bons = certos(l), fora = l.length - bons.length, empresas = bons.filter((i) => i[1] && !(i[6] & PESSOA)).map((i) => [i[1], i[2]]); return `<p class="texto"><b>${moeda(soma(bons.map((i) => i[2])))}</b> em ${bons.length === 1 ? "1 contrato assinado" : `${milhar(bons.length)} contratos assinados`} em ${e.ano}.${fora ? ` ${fora === 1 ? "Outro ficou" : `Outros ${fora} ficaram`} fora da soma, no fim da lista, porque o valor publicado não pode estar certo.` : ""}</p>${new Set(empresas.map(([n]) => n)).size > 5 ? `<h3>Quem tem os maiores valores</h3><ul class="lista">${maiores(empresas, 5)}</ul><h3>Um por um</h3>` : ""}`; },
     itens: (k) => doTipo(k).map(([oque, quem, v, mes, tipo, url, r]) => [`${oque} ${quem} ${e.tipos[tipo]}`, () => `<li class="emenda"><p><span>${x(quem || (r & PESSOA ? "Uma pessoa" : "Sem nome"))}${quem && r & PESSOA ? "<small>pessoa física</small>" : ""}</span><b>${moeda(v)}</b></p>${paraQue(oque || "Sem descrição")}<small>${x([quando(mes), e.tipos[tipo]].filter(Boolean).join(" · "))}</small>${r & TETO ? "<small>Valor máximo estimado</small>" : ""}${r & ERRADO ? "<small>O valor publicado não pode estar certo: fica fora da soma.</small>" : ""}${/^\d{14}\/\d{4}\/\d+$/.test(url) ? `<a class="fora" href="https://pncp.gov.br/app/contratos/${url}">Ver o contrato${FORA}</a>` : ""}</li>`]),

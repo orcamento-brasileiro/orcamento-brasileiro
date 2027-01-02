@@ -26,7 +26,7 @@ function telaPilha(d, c) {
   const minusculo = (n) => (/^(Câmara|Assembleia|Justiça|Ministério)/.test(n) ? n.replace(/ e (Tribunal de Contas|Defensoria)$/, "") : n.charAt(0).toLowerCase() + n.slice(1)), [a, b, ...mais] = (d.outras ?? []).map((o) => minusculo(o.nome));
   const nomes = b ? (mais.length ? `${a}, ${b} e\u00a0mais\u00a0${mais.length}` : `${a} e ${b}`) : a;
   return { nome: "Para onde vai", titulo: `Para onde vai o dinheiro ${c.de}`, html: `<main class="cheia cidade">
-    ${barraDoAlto(botaoVoltar(c.indice, c.tudo), BOTAO_MANDAR)}
+    ${barraDoAlto(botaoVoltar(c.indice, c.noAlto), BOTAO_MANDAR)}
     <div class="topo-da-cidade">${fundo(c.lugar, c)}
       <p class="de-quem">${bandeira(c.lugar, c)}<b>${x(c.nome)}</b></p>
       <h1 tabindex="-1">De cada ${reais(100)} que ${c.lugar === "brasil" ? `<span data-na-imagem="o governo federal">ele</span>` : c.fala.quem} gastou em ${d.ano}</h1>

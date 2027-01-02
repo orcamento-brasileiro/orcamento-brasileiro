@@ -1,7 +1,7 @@
 // As notas: a da cidade e a de cada assunto, de 0 a 10. Vêm do IBDM, o índice do Orçamento Brasileiro, que já está entre as perguntas de cada cidade ("tudo"): nada aqui é outra conta. A nota é
 // da vida na cidade, e não do trabalho da prefeitura. Quem não quer vê-las desliga nos Ajustes. Só as cidades têm nota; no estado e no país, vale a da cidade do meio (scripts/mapas.mjs).
 import { FALAS } from "./lugar.js";
-import { abrirCartao, milhar, SETA } from "./telas.js";
+import { abrirCartao, DUVIDA, milhar, SETA } from "./telas.js";
 import { emCidade, emDuasLinhas, escapar as x } from "./texto.js";
 
 /** De "8,51" para 851: as contas são em centésimos, para o arredondamento não depender da máquina. */
@@ -34,8 +34,8 @@ export function valorDoAssunto(d, id) {
 }
 
 const fita = (n) => `--q: ${Math.max(0, Math.min(100, n / 10))}%`;
-/** O círculo ao lado do nome da cidade, no Início. */
-export const mostrador = (nota) => `<button type="button" class="nota-geral" data-nota style="${fita(nota.geral)}" aria-label="A nota da cidade é ${escrita(nota.geral)}. Ver por quê."><b>${escrita(nota.geral)}</b><small>nota</small></button>`;
+/** A nota da cidade, ao lado do nome dela: só o número, e embaixo a palavra com um "?", que diz que o toque explica. */
+export const mostrador = (nota) => `<button type="button" class="nota-geral" data-nota aria-label="A nota da cidade é ${escrita(nota.geral)}. O que é esta nota?"><b>${escrita(nota.geral)}</b><small>nota${DUVIDA}</small></button>`;
 /** A nota embaixo do nome do assunto, na grade. */
 export const naGrade = (d, nota, id) => { const n = notaDoAssunto(nota, id), v = n ? "" : valorDoAssunto(d, id); return n ? `<small class="nota-do"><span>nota <b>${escrita(n.minha)}</b></span><i style="${fita(n.minha)}"></i></small>` : v ? `<small class="valor-do">${x(emDuasLinhas(v))}</small>` : ""; };
 
@@ -54,14 +54,14 @@ export function notaNaTela(d, c, id) {
     <p>${JUNTA[id]}</p>
     ${ideb.length ? `<div class="regua do-ideb">${ideb.map(([nome, v]) => barra(nome, v, "aqui")).join("")}</div><p>O Ideb é a nota que o governo federal dá às escolas da prefeitura.</p>` : ""}</section>`;
 }
-/** A folha que se abre ao tocar na nota da cidade: as seis partes dela, ao lado das cidades parecidas. */
+/** A folha que se abre ao tocar na nota da cidade: primeiro o que ela é, depois as seis partes dela, ao lado das cidades parecidas. */
 export function abrirNota(d, c, botao) {
   const n = notaDe(d), parecidas = n?.seis.every((s) => s.parecidas !== null);
   if (!n) return null;
-  return abrirCartao(`A vida ${emCidade(c.nome)} tem nota\u00a0${escrita(n.geral)}`, `<p>${n.posicao ? `É a ${milhar(n.posicao)}ª das ${milhar(n.de)} cidades. ` : ""}A nota é da vida na cidade, e não do trabalho ${c.uf === "DF" ? "do governo" : "da prefeitura"}.</p>
+  return abrirCartao(`A vida ${emCidade(c.nome)} tem nota\u00a0${escrita(n.geral)}`, `<p>De 0 a 10, o <b>IBDM</b> junta 36 números públicos, como vacinas, escola, renda e esgoto. Mede a vida na cidade, e não o trabalho ${c.uf === "DF" ? "do governo" : "da prefeitura"}.</p>
     ${parecidas ? `<div class="quem-e" aria-hidden="true"><span><i></i>${x(comprido(c.nome))}</span><span><i></i>Cidades parecidas</span></div>` : ""}
     <div class="regua das-seis">${n.seis.map((s) => `<span>${s.nome}</span><div${parecidas ? ` role="img" aria-label="Cidades parecidas: ${escrita(s.parecidas)}"` : ""}><i style="${fita(s.minha)}"></i>${parecidas ? `<i style="${fita(s.parecidas)}"></i>` : ""}</div><b>${escrita(s.minha)}</b>`).join("")}</div>
-    <p class="nota">É o IBDM, o índice do Orçamento Brasileiro. Junta 36 números públicos, de três anos.</p>`, botao, `<a class="botao" href="#/mapa/nota/${c.ibge}?volta">Ver as notas no mapa</a><a class="contorno" href="${c.outra ? c.raiz : "#/"}p/ibdm">Como a nota é feita</a>`);
+    <p class="nota">${n.posicao ? `É a ${milhar(n.posicao)}ª das ${milhar(n.de)} cidades. ` : ""}IBDM é o Índice Brasileiro de Desenvolvimento Municipal, feito pelo Orçamento Brasileiro.</p>`, botao, `<div class="dois-botoes"><a class="botao" href="#/mapa/nota/${c.ibge}?volta">Ver no mapa</a><a class="contorno" href="${c.outra ? c.raiz : "#/"}p/ibdm">Como é feita</a></div>`);
 }
 /** Na aba do estado e na do Brasil: a nota da cidade do meio. `mapa`: os números do mapa. */
 export function notaDoMeio(mapa, qual, onde) {

@@ -83,16 +83,16 @@ final class TestesDeTela: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
         foto("05-inicio")
 
-        // As abas trocam o lugar, e os Ajustes abrem e voltam. Sem os números da cidade no servidor, as telas dizem que não deu para abrir.
-        ver("Tudo sobre Uberlândia")
+        // A barra dos lugares, embaixo, troca o lugar, e os Ajustes abrem e voltam. Sem os números da cidade no servidor, as telas dizem que não deu para abrir.
+        ver("Procurar")
         pagina.links["Minas Gerais"].tap()
-        ver("Tudo sobre o estado")
+        ver("Governo do estado")
         foto("05-estado")
         pagina.links["Ajustes"].tap()
         ver("O que vem primeiro no Início")
         foto("05-ajustes")
         aba("Início")
-        ver("Tudo sobre Uberlândia")
+        ver("Procurar")
 
         // O aviso, com os dados de verdade: a versão de teste esquece o último mês visto, e ele volta como novidade.
         sleep(8)   // a primeira conferida, que só marca o ponto de partida
@@ -119,11 +119,11 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        // Quem tem uma cidade escolhida vê as abas; quem começou pelo Brasil já está nele.
+        // Quem tem uma cidade escolhida vê a barra dos lugares; quem começou pelo Brasil já está nele.
         let brasil = pagina.links["Brasil"].firstMatch, assunto = pagina.links["Dívida"].firstMatch
         if brasil.waitForExistence(timeout: 5) { brasil.tap() }
         try XCTSkipUnless(assunto.waitForExistence(timeout: 20), "sem os números do governo federal no servidor, não há perguntas")
-        ver("Tudo sobre o governo federal")
+        ver("Governo federal")
         assunto.tap()
         pagina.links.matching(NSPredicate(format: "label ENDSWITH '?' OR label CONTAINS '? '")).firstMatch.tap()
 
@@ -176,7 +176,7 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        ver("Tudo sobre")
+        ver("Procurar")
         foto("40-inicio")
         aba("Mapa")
         let procurar = pagina.buttons["Procurar um lugar"].firstMatch, lista = pagina.buttons["Abrir a lista"].firstMatch
@@ -216,7 +216,7 @@ final class TestesDeTela: XCTestCase {
             pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Uberlândia'")).firstMatch.tap()
             ver("Agora não").tap()
         }
-        ver("Tudo sobre")
+        ver("Procurar")
         aba("Participar")
         ver("Apontar um problema").tap()
         ver("O que você viu?")
@@ -263,7 +263,7 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        ver("Tudo sobre")
+        ver("Procurar")
         let conversar = app.tabBars.buttons["Conversar"]
         try XCTSkipUnless(conversar.waitForExistence(timeout: 5), "a conversa está desligada nesta cópia")
         XCTAssertEqual(app.tabBars.buttons.allElementsBoundByIndex.map(\.label), ["Início", "Mapa", "Conversar", "Ajustes", "Participar"])
@@ -305,14 +305,14 @@ final class TestesDeTela: XCTestCase {
         app.terminate()
         app.launchArguments = ["-voz-de-teste"]
         app.launch()
-        ver("Tudo sobre")
+        ver("Procurar")
         tocarEmConversar()
         ver("Não ouvi nada.", espera: 15)
         foto("67-nao-ouvi")
         pagina.buttons["Falar"].tap()
         ver("Pode falar", espera: 5)
         pagina.buttons["Fechar"].firstMatch.tap()
-        ver("Tudo sobre")
+        ver("Procurar")
 
         // Numa página do site, Enviar toma o lugar dos Ajustes, e fechar volta para ela.
         aba("Ajustes")
@@ -326,7 +326,7 @@ final class TestesDeTela: XCTestCase {
         verDoSite("O governo federal")
 
         aba("Início")
-        ver("Tudo sobre")
+        ver("Procurar")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         foto("69-deitado")
@@ -342,7 +342,7 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        ver("Tudo sobre")   // o governo federal ou, se o outro teste já escolheu uma, a cidade
+        ver("Procurar")   // o governo federal ou, se o outro teste já escolheu uma, a cidade
         sleep(4)
         foto("10-inicio")
         XCTAssertFalse(app.tabBars.buttons["Enviar"].exists, "Enviar só aparece nas páginas do site")
@@ -354,7 +354,7 @@ final class TestesDeTela: XCTestCase {
         ver("Participar")
         foto("12-participar")
         aba("Início")
-        ver("Tudo sobre")
+        ver("Procurar")
         pagina.links["Ajustes"].tap()
         ver("Mais no site")
         pagina.links.matching(NSPredicate(format: "label CONTAINS 'Mais no site'")).firstMatch.tap()   // a página inicial do site com o ☰ dela aberto
@@ -369,7 +369,7 @@ final class TestesDeTela: XCTestCase {
         if janela.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap() }
 
         aba("Início")
-        ver("Tudo sobre")
+        ver("Procurar")
         foto("14-de-volta")
 
         XCUIDevice.shared.orientation = .landscapeLeft

@@ -7,9 +7,9 @@ import { escapar as x } from "./texto.js";
 
 const ponta = (d, classe) => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const SETA = ponta("M9 5l7 7-7 7", "seta"), VOLTA = ponta("M15 5l-7 7 7 7", "volta"), FORA = ponta("M7 17L17 7M9 7h8v8", "seta"), LISTA = ponta("M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", "seta");
-const DUVIDA = ponta("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6M12 16.6h.01", ""), MANDAR = ponta("M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12.5V20h14v-7.5", "");
+export const DUVIDA = ponta("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6M12 16.6h.01", ""), MANDAR = ponta("M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12.5V20h14v-7.5", "");
 const PAUSA = ponta("M9 5.5v13M15 5.5v13", "pausa"), TOCA = ponta("M8 5.5v13l10.5-6.5z", "toca");
-export const GUARDA = ponta("M6.5 4h11v16L12 15.8 6.5 20z", "guarda");
+export const GUARDA = ponta("M6.5 4h11v16L12 15.8 6.5 20z", "guarda"), LUPA = ponta("M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5L21 21", "lupinha");
 export const reais = (n) => `R$\u00a0${n}`;
 export const milhar = (n) => new Intl.NumberFormat("pt-BR", Number.isInteger(n) ? {} : { minimumFractionDigits: n < 10 ? 2 : 0 }).format(n);
 

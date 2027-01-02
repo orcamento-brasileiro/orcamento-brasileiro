@@ -4,7 +4,7 @@ import test from "node:test";
 
 globalThis.location ??= { hash: "" };
 globalThis.addEventListener ??= () => {};
-const { escrita, naGrade, notaDe, notaDoMeio, notaNaTela, valorDoAssunto } = await import("../src/notas.js");
+const { escrita, mostrador, naGrade, notaDe, notaDoMeio, notaNaTela, valorDoAssunto } = await import("../src/notas.js");
 const { FALAS } = await import("../src/lugar.js");
 
 const E = "\u00a0", limpo = (h) => h.replace(/<[^>]+>/g, " ").replace(/[\s\u00a0]+/g, " ").trim();
@@ -27,6 +27,11 @@ test("a nota vem da pergunta do índice, com as seis partes e o lugar entre as c
   assert.equal(notaDe(cidade(null, "É a primeira das 5.570 cidades do Brasil.")).posicao, 1);
   assert.equal(notaDe(cidade(null)).seis[0].parecidas, null);   // Brasília não tem cidade parecida
   for (const d of [null, { perguntas: {} }]) assert.equal(notaDe(d), null);
+});
+test("ao lado do nome, a nota é só o número, e diz a quem não vê a tela que o toque explica", () => {
+  const m = mostrador({ geral: 851 });
+  assert.equal(limpo(m), "8,5 nota");
+  assert.match(m, /aria-label="A nota da cidade é 8,5\. O que é esta nota\?"/);
 });
 test("a nota tem uma casa, arredondada em centésimos inteiros", () => {
   assert.deepEqual([851, 675, 1000, 604].map(escrita), ["8,5", "6,8", "10,0", "6,0"]);

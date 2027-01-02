@@ -1,0 +1,199 @@
+{
+ "reais_de": 2024,
+ "orcamento": [
+  {
+   "ano": 2014,
+   "emendas": 10.801,
+   "governo": 262.394,
+   "individuais": 10.801,
+   "individuais_autorizado": 15.25,
+   "individuais_obra": 9.755,
+   "individuais_pago_no_ano": 0.257
+  },
+  {
+   "ano": 2015,
+   "emendas": 5.534,
+   "governo": 218.516,
+   "individuais": 5.534,
+   "individuais_autorizado": 15.59,
+   "individuais_obra": 4.702,
+   "individuais_pago_no_ano": 0.072
+  },
+  {
+   "ano": 2016,
+   "emendas": 10.785,
+   "governo": 192.306,
+   "individuais": 10.785,
+   "individuais_autorizado": 13.505,
+   "individuais_obra": 8.285,
+   "individuais_pago_no_ano": 2.944
+  },
+  {
+   "ano": 2017,
+   "emendas": 15.397,
+   "governo": 182.302,
+   "individuais": 10.26,
+   "individuais_autorizado": 13.047,
+   "individuais_obra": 7.361,
+   "individuais_pago_no_ano": 2.13
+  },
+  {
+   "ano": 2018,
+   "emendas": 15.647,
+   "governo": 194.279,
+   "individuais": 11.705,
+   "individuais_autorizado": 12.136,
+   "individuais_obra": 7.095,
+   "individuais_pago_no_ano": 5.588
+  },
+  {
+   "ano": 2019,
+   "emendas": 17.3,
+   "governo": 178.781,
+   "individuais": 11.388,
+   "individuais_autorizado": 12.193,
+   "individuais_obra": 5.811,
+   "individuais_pago_no_ano": 5.605
+  },
+  {
+   "ano": 2020,
+   "emendas": 45.748,
+   "governo": 116.621,
+   "individuais": 11.922,
+   "individuais_autorizado": 12.233,
+   "individuais_obra": 5.347,
+   "individuais_pago_no_ano": 6.981
+  },
+  {
+   "ano": 2021,
+   "emendas": 39.842,
+   "governo": 136.009,
+   "individuais": 11.281,
+   "individuais_autorizado": 11.536,
+   "individuais_obra": 5.565,
+   "individuais_pago_no_ano": 7.501
+  },
+  {
+   "ano": 2022,
+   "emendas": 27.791,
+   "governo": 146.944,
+   "individuais": 11.7,
+   "individuais_autorizado": 11.932,
+   "individuais_obra": 5.546,
+   "individuais_pago_no_ano": 7.458
+  },
+  {
+   "ano": 2023,
+   "emendas": 36.924,
+   "governo": 184.683,
+   "individuais": 21.8,
+   "individuais_autorizado": 22.174,
+   "individuais_obra": 9.979,
+   "individuais_pago_no_ano": 18.428
+  },
+  {
+   "ano": 2024,
+   "emendas": 44.896,
+   "governo": 185.951,
+   "individuais": 24.685,
+   "individuais_autorizado": 25.069,
+   "individuais_obra": 9.684,
+   "individuais_pago_no_ano": 19.868
+  },
+  {
+   "ano": 2025,
+   "emendas": 44.828,
+   "governo": 168.707,
+   "individuais": 23.116,
+   "individuais_autorizado": 23.423,
+   "individuais_obra": 8.525,
+   "individuais_pago_no_ano": 18.974
+  }
+ ],
+ "repasses_a_prefeituras": [
+  {
+   "ano": 2017,
+   "governo": 20.78,
+   "pac": 4.88,
+   "emendas": 9.19
+  },
+  {
+   "ano": 2018,
+   "governo": 19.94,
+   "pac": 2.37,
+   "emendas": 10.12
+  },
+  {
+   "ano": 2019,
+   "governo": 20.92,
+   "pac": 1.32,
+   "emendas": 10.45
+  },
+  {
+   "ano": 2020,
+   "governo": 34.86,
+   "pac": 0.0,
+   "emendas": 22.12
+  },
+  {
+   "ano": 2021,
+   "governo": 6.62,
+   "pac": 0.0,
+   "emendas": 28.29
+  },
+  {
+   "ano": 2022,
+   "governo": 13.12,
+   "pac": 0.0,
+   "emendas": 21.27
+  },
+  {
+   "ano": 2023,
+   "governo": 22.22,
+   "pac": 0.0,
+   "emendas": 25.61
+  },
+  {
+   "ano": 2024,
+   "governo": 15.67,
+   "pac": 6.92,
+   "emendas": 31.17
+  },
+  {
+   "ano": 2025,
+   "governo": 14.35,
+   "pac": 7.26,
+   "emendas": 32.05
+  }
+ ],
+ "cidades_com_emenda": {
+  "2016": 4811,
+  "2017": 5225,
+  "2018": 5408,
+  "2019": 5358,
+  "2020": 5481,
+  "2021": 5540,
+  "2022": 5537,
+  "2023": 5534,
+  "2024": 5536,
+  "2025": 5546,
+  "2026": 5554
+ },
+ "pais": {
+  "mortalidade": {
+   "2004": 17.8,
+   "2014": 12.88,
+   "2024": 12.56
+  },
+  "consultas": {
+   "2004": 51.98,
+   "2014": 64.62,
+   "2024": 79.07
+  },
+  "nota_1a5": {
+   "2005": 3.67,
+   "2015": 5.33,
+   "2025": 6.03
+  }
+ }
+}

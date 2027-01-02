@@ -16,6 +16,7 @@ baixar as fontes de novo.
 | [imposto-topo](imposto-topo/) | O sistema de impostos favorece alguma classe social? | `uv run analise-imposto-topo` |
 | [trava-beneficios](trava-beneficios/) | Com déficit nas contas, o Congresso ainda pode dar benefício de imposto? | `uv run analise-trava-beneficios` |
 | [emendas-repasses](emendas-repasses/) | As emendas chegam às cidades pobres? E o dinheiro que o governo escolhe mandar? | `uv run analise-emendas-repasses` |
+| [emendas-impacto](emendas-impacto/) | As emendas parlamentares deram certo? | `uv run analise-emendas-impacto` |
 | [streaming](streaming/) | Lei do streaming: de cada R$ 100 da nova cobrança, para onde vai o dinheiro? | `uv run analise-streaming` |
 
 ## Como refazer qualquer uma

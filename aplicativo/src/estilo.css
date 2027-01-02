@@ -101,7 +101,6 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .quem-e-o-lugar { flex: 1; min-width: 0; }
 .mudar, .o-que-guardou { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; min-height: 48px; text-decoration: none; }
 .o-que-guardou b { font-size: calc(16px * min(1, 1.3 / var(--z, 1))); }
-.inicio .nota-geral { width: 56px; height: 56px; } .inicio .nota-geral b { font-size: calc(20px * min(1, 1.1 / var(--z, 1))); } .inicio .nota-geral small { margin-top: 1px; font-size: calc(12px * min(1, 1.1 / var(--z, 1))); }
 .alto-do-inicio + .cabeca { padding: 0 var(--lado); }
 /* a busca: uma barra fina no alto. Com algo escrito, os resultados ficam logo abaixo dela */
 .inicio .linha-da-busca { padding: 8px var(--lado) 0; } .inicio .linha-da-busca .busca { height: 44px; border-radius: 22px; background-position-y: center; font-size: 17px; } .inicio .linha-da-busca .busca::placeholder { font-size: min(17px, (100cqw - 65px) / var(--largo) / var(--z)); }
@@ -715,8 +714,8 @@ a.fora { align-self: flex-start; }
 
 /* ---- as notas ---- */
 .cabeca-com-nota { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .cabeca-com-nota > div { flex: 1; min-width: 0; }
-.nota-geral { flex: none; display: grid; justify-items: center; align-content: center; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(closest-side, #fff 84%, transparent 86%), conic-gradient(var(--tinta) var(--q), #e6e2d9 0); }
-.nota-geral b { font-size: calc(24px * min(1, 1.1 / var(--z, 1))); line-height: 1; letter-spacing: -.02em; } .nota-geral small { margin-top: 2px; font-size: calc(13px * min(1, 1.1 / var(--z, 1))); line-height: 1; color: var(--cinza); }
+.nota-geral { flex: none; display: grid; justify-items: end; align-content: center; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; }
+.nota-geral b { font-size: calc(20px * min(1, 1.3 / var(--z, 1))); line-height: 1.1; letter-spacing: -.01em; } .nota-geral small { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-size: calc(14px * min(1, 1.3 / var(--z, 1))); line-height: 1.1; color: var(--cinza); } .nota-geral svg { width: 15px; height: 15px; }
 .grade .nota-do { display: flex; align-items: center; gap: 7px; margin-top: 3px; line-height: 1.1; } .grade .nota-do b { display: inline; font-size: 17px; color: var(--tinta); } .nota-do span { flex: none; }
 .nota-do i { flex: 0 1 44px; min-width: 0; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--cor) var(--q), #e6e2d9 0); }
 .grade .valor-do { margin-top: 3px; }
@@ -730,9 +729,10 @@ a.fora { align-self: flex-start; }
 .nota-do-assunto p { margin-top: 12px; font-size: 16px; line-height: 1.35; color: var(--cinza); }
 .das-seis { row-gap: 12px; margin-bottom: 14px; } .das-seis div { display: grid; gap: 3px; } .das-seis i:first-child { background: linear-gradient(90deg, var(--tinta) var(--q), #e4dfd4 0); } .das-seis i:nth-child(2) { height: 5px; }
 .quem-e { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; font-size: 16px; color: var(--cinza); } .quem-e span { display: flex; align-items: center; gap: 7px; } .quem-e i { width: 20px; height: 10px; border-radius: 5px; background: var(--tinta); } .quem-e span + span i { height: 5px; background: #b9b3a6; }
-@container (max-width: 19em) { .nota-geral { width: 60px; height: 60px; } .nota-geral b { font-size: calc(21px * min(1, 1.1 / var(--z, 1))); } .regua { grid-template-columns: minmax(0, 6.4em) minmax(0, 1fr) auto; font-size: 16px; } .nota-do i { flex-basis: 26px; } }
+@container (max-width: 19em) { .regua { grid-template-columns: minmax(0, 6.4em) minmax(0, 1fr) auto; font-size: 16px; } .nota-do i { flex-basis: 26px; } }
 
 .cartao > .contorno { flex: none; width: auto; margin: 0 var(--lado) 18px; }
+.dois-botoes { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 var(--lado) 18px; } .cartao .dois-botoes > :is(.botao, .contorno) { position: static; flex: 1 1 133px; align-self: stretch; width: auto; min-height: 56px; margin: 0; padding-inline: 8px; box-shadow: none; }
 .cartao > .botao:has(+ .contorno) { position: static; margin-bottom: 10px; box-shadow: none; }
 .chave:has(+ .perguntas) { border-bottom: 0; }
 

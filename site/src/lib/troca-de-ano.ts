@@ -68,12 +68,12 @@ export function iniciarTrocaDeAno(aoTrocar?: (ano: number, base: BaseDaPagina) =
     aviso.textContent = texto ?? "";
   };
 
-  async function mostrar(ano: number, mudarEndereco = true) {
+  async function mostrar(ano: number, mudarEndereco = true, erro: string | null = null) {
     const minha = ++vez;
     if (ano === base.padrao) {
       for (const p of partes) if (p.el) { p.el.innerHTML = original.get(p.el) ?? ""; depoisDeRedesenhar(p.el); }
       soPadrao.forEach((el) => (el.hidden = false));
-      avisar(null);
+      avisar(erro);
     } else {
       partes.forEach((p) => p.el?.setAttribute("aria-busy", "true"));
       const arq = await arquivoDoAno(ano, base.grupo);
@@ -81,9 +81,12 @@ export function iniciarTrocaDeAno(aoTrocar?: (ano: number, base: BaseDaPagina) =
       partes.forEach((p) => p.el?.removeAttribute("aria-busy"));
       const ficha = arq?.entes[String(base.ibge)];
       if (!arq || !ficha) {
-        avisar(arq ? `Não há prestação de contas de ${ano}.` : `Não foi possível carregar ${ano}. Tente de novo.`);
         seletor.value = String(base.padrao);
-        return mostrar(base.padrao, mudarEndereco);
+        return mostrar(
+          base.padrao,
+          mudarEndereco,
+          arq ? `Não há prestação de contas de ${ano}.` : `Não foi possível carregar ${ano}. Tente de novo.`,
+        );
       }
       const ctx: Contexto = { ...base, ano, ficha, pacote: arq };
       for (const p of partes) if (p.el) { p.el.innerHTML = p.desenhar(ctx); depoisDeRedesenhar(p.el); }

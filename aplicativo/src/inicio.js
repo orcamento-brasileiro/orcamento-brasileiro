@@ -82,7 +82,7 @@ export function telaDoLugar(lugar, c, dentro, pop, nota = null) {
   const aNota = `<span id="a-nota">${nota ? mostrador(nota) : ""}</span>`, gente = `<p class="no-ano" id="moradores">${moradores(lugar, pop)}</p>`, onde = lugar.outra ? "" : abas(c, lugar);
   return `<main class="cheia assunto inicio cor-geral${onde && " com-lugares"}">
     ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="linha-da-busca${comConversar ? " com-voz" : ""}"><div class="campo">${campo}${comConversar ? `<a class="por-voz" href="#/ajudante/ouvir" aria-label="Conversar por voz">${ONDA}</a>` : ""}</div><button type="button" class="fechar" data-fechar-busca>Fechar</button></div>
-    <div class="alto-do-inicio"><div class="quem-e-o-lugar"><h1 tabindex="-1"${/\S{12}/.test(lugar.noAlto) ? ' class="comprido"' : ""}>${bandeira(lugar.lugar, lugar)}${x(lugar.noAlto)}</h1>${gente}</div>${oQueGuardou(guardadas().length)}${comConversar ? "" : `<a class="mudar" href="#/ajustes" aria-label="Ajustes">${CONTROLES}</a>`}${aNota}</div>`}
+    <div class="alto-do-inicio"><div class="quem-e-o-lugar"><h1 tabindex="-1"${/\S{12}/.test(lugar.noAlto) ? ' class="comprido"' : ""}>${x(lugar.noAlto)}</h1>${gente}</div>${oQueGuardou(guardadas().length)}${comConversar ? "" : `<a class="mudar" href="#/ajustes" aria-label="Ajustes">${CONTROLES}</a>`}${aNota}</div>`}
     <div class="cabeca">
       ${lugar.outra ? `<div class="cabeca-com-nota"><div><div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>${gente}</div>${aNota}</div>${campo}` : ""}
       <p class="nota" role="status"></p>

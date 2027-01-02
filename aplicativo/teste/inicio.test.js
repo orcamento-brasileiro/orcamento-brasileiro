@@ -69,7 +69,6 @@ test("sem os números de um lugar, a tela diz isso e deixa tentar de novo", () =
 });
 test("sem cidade, o governo federal e o botão de escolher; em outra cidade, o botão de voltar", () => {
   const sem = telaDoLugar(oBrasil, null, ""), outra = telaDoLugar(deOutra(rio), mg, "", 100), minha = telaDoLugar(daCidade(mg), mg, "", 761835);
-  for (const tela of [sem, minha, telaDoLugar(doEstado(mg), mg, "")]) assert.match(tela, /<h1[^>]*><span class="bandeira">/);   // a bandeira vem antes do nome
   assert.match(texto(sem), /^Fechar Brasil Governo federal Escolher a minha cidade$/);
   assert.match(sem, /href="#\/ajustes" aria-label="Ajustes"/);
   assert.match(texto(outra), /^Início Tudo sobre o Rio de Janeiro Rio de Janeiro, 100 moradores$/);

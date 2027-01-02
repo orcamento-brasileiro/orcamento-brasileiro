@@ -115,7 +115,7 @@ const DENTRO = [
       <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><span>{c.nome}</span>
     </nav>
     <header class="ch-cabeca">
-      <div><h1>{c.nome}</h1><p>{habitantes(c.pop)}, no estado {deUf(c.uf)}</p></div>
+      <div><h1>{c.nome}</h1><p>Cidade com {habitantes(c.pop)}, no estado {deUf(c.uf)}</p></div>
       <div class="ch-acoes">
         <a class="ch-botao" href={`/comparar?a=${c.ibge}`}>Comparar<span class="visually-hidden"> com outra cidade</span></a>
         <Seguir nome={c.nome} alvos={[{ alvo: `mun-${c.ibge}`, nome: c.nome, papel: "a prefeitura", marcado: true }, { alvo: `uf-${c.uf}`, nome: nomeUf, papel: "o governo do estado", marcado: false }]} />

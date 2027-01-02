@@ -951,10 +951,33 @@ a.fora { align-self: flex-start; }
 .pe-da-conversa:has(#pode) { position: static; }   /* quem diz sim passa antes por tudo o que está escrito, até a idade */
 .pe-da-conversa .contorno { margin: 0; }
 .pe-da-conversa .nomes { margin: 0 0 8px; max-height: 40vh; overflow-y: auto; }
-.ouvindo { margin: 0 0 10px; padding: 14px 16px; border-radius: 18px; background: var(--suave); font-size: 20px; line-height: 1.3; overflow-wrap: break-word; }
-.ouvindo.ao-vivo::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: #b3261e; animation: ao-vivo 1s ease-in-out infinite alternate; }
-@keyframes ao-vivo { to { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .ouvindo.ao-vivo::before { animation: none; } }
+.recado-da-voz { margin: 0 0 10px; padding: 14px 16px; border-radius: 18px; background: var(--suave); font-size: 18px; line-height: 1.3; overflow-wrap: break-word; }
+/* falar: cobre a conversa inteira */
+.escuta { position: fixed; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px var(--lado) 14px; background: #fff; overflow-y: auto; }
+.escuta[hidden], .quando[hidden], .conversa form button[hidden] { display: none; }
+.escuta > * { flex: none; }
+.escuta .fechar { align-self: flex-end; }
+.dito { flex: 0 1 auto; align-self: stretch; min-height: 0; overflow-y: auto; color: var(--cinza); font-size: 19px; line-height: 1.38; }
+.dito h2 { color: var(--tinta); font-size: 33px; line-height: 1.1; text-wrap: balance; }
+.dito p { margin-top: 10px; }
+.dito .falado { margin-top: 4px; color: var(--tinta); font-size: 33px; line-height: 1.16; font-weight: 650; letter-spacing: -.01em; overflow-wrap: break-word; }
+.falado span { color: var(--borda); }
+.onda { flex: 1 0 46px; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.onda i { width: 7px; height: 7px; max-height: 100%; border-radius: 4px; background: #79c09b; transition: height .12s linear; }
+[data-estado="nada"] .onda i { background: var(--resto); }
+.quando { max-width: 15em; color: var(--cinza); font-size: 18px; line-height: 1.3; text-align: center; text-wrap: balance; }
+[data-estado="nada"] .quando { visibility: hidden; }
+.pronto-ou-falar { display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; font-size: 18px; line-height: 1.2; }
+.bola { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: var(--tinta); color: #fff; }
+.pronto-ou-falar:active .bola { background: #45423c; }
+.bola .mic { width: 34px; height: 34px; }
+@media (max-height: 640px) { .escuta { gap: 8px; padding-block: 10px 8px; } .bola { width: 66px; height: 66px; } .dito h2, .dito .falado { font-size: 30px; } }
+@media (prefers-reduced-motion: reduce) { .onda i { transition: none; } }
+
+[data-conversar] .ajustes .miolo { padding-top: 20px; }   /* ali os Ajustes são um botão de baixo, sem voltar */
+/* com "Conversar" no centro da barra, a lista some aos poucos atrás dela, em vez de acabar cortada */
+[data-conversar] #tela:has(> :is(.cheia, .participar):not(.mapa-inteiro)):not(:has(.pe-da-conta, [data-sem-barra], .leitura)) { padding-bottom: 30px; }
+[data-conversar] #tela:has(> :is(.cheia, .participar):not(.mapa-inteiro)):not(:has(.pe-da-conta, [data-sem-barra], .leitura))::after { content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: 44px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 88%); pointer-events: none; }
 .perguntar-isto { margin-bottom: 6px; }
 .conversa form { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 18px; border: 1.5px solid var(--borda); border-radius: 30px; }
 .conversa form:focus-within { outline: 3px solid var(--tinta); outline-offset: 2px; }

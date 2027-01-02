@@ -52,6 +52,8 @@ final class TestesDeTela: XCTestCase {
     }
 
     private func aba(_ nome: String) { app.tabBars.buttons[nome].tap() }
+    /// No meio do botão, como um dedo: o círculo cobre o lugar dele na barra, e o tap() do teste procuraria um canto livre, que já é do Mapa.
+    private func tocarEmConversar() { app.tabBars.buttons["Conversar"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
 
     // Os testes rodam em ordem alfabética, e este precisa do aplicativo recém-instalado: os que escolhem cidade têm nome que vem depois.
     func testPrimeiraVezEAviso() {
@@ -251,6 +253,82 @@ final class TestesDeTela: XCTestCase {
         pagina.buttons["Copiar o texto"].tap()
         ver("Agora mande para a ouvidoria")
         foto("36-copiado")
+    }
+
+    /// "Conversar": um toque, sem segurar, abre a tela que já ouve, e a resposta vem quando a pessoa se cala. Só na cópia que tem a conversa ligada (README.md, "O que está desligado").
+    func testUsarOConversar() throws {
+        app.launchArguments = ["-voz-de-teste", "Quanto vai para a saúde?"]
+        app.launch()
+        if pagina.buttons["Começar"].waitForExistence(timeout: 15) {
+            comecar()
+            ver("Começar pelo Brasil inteiro").tap()
+        }
+        ver("Tudo sobre")
+        let conversar = app.tabBars.buttons["Conversar"]
+        try XCTSkipUnless(conversar.waitForExistence(timeout: 5), "a conversa está desligada nesta cópia")
+        XCTAssertEqual(app.tabBars.buttons.allElementsBoundByIndex.map(\.label), ["Início", "Mapa", "Conversar", "Ajustes", "Participar"])
+        XCTAssertFalse(pagina.links["Ajustes"].exists, "os Ajustes desceram para a barra")
+        sleep(3)
+        foto("60-inicio")
+        aba("Ajustes")
+        ver("O que vem primeiro no Início")
+        XCTAssertTrue(app.tabBars.buttons["Ajustes"].isSelected)
+        foto("61-ajustes")
+        aba("Mapa")
+        sleep(3)
+        foto("62-mapa")
+
+        tocarEmConversar()
+        ver("O que você quer saber?", espera: 5)
+        foto("63-abre-ouvindo")
+        ver("Estou ouvindo", espera: 8)
+        foto("64-falando")
+        XCTAssertTrue(pagina.textFields["A sua pergunta"].waitForExistence(timeout: 20), "a resposta não veio")   // ninguém tocou em mais nada
+        XCTAssertFalse(app.tabBars.firstMatch.isHittable, "na conversa, a barra dá lugar ao campo")
+        sleep(3)
+        foto("65-resposta")
+        pagina.buttons["Falar"].tap()
+        ver("O que você quer saber?", espera: 5)
+        pagina.buttons["Prefiro escrever"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "o teclado não abriu")
+        foto("66-escrever")
+        pagina.buttons["Fechar"].firstMatch.tap()
+        XCTAssertTrue(app.tabBars.buttons["Mapa"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Mapa"].isSelected, "fechar volta para onde a pessoa estava")
+
+        // Ninguém falou.
+        app.terminate()
+        app.launchArguments = ["-voz-de-teste"]
+        app.launch()
+        ver("Tudo sobre")
+        tocarEmConversar()
+        ver("Não ouvi nada.", espera: 15)
+        foto("67-nao-ouvi")
+        pagina.buttons["Falar"].tap()
+        ver("O que você quer saber?", espera: 5)
+        pagina.buttons["Fechar"].firstMatch.tap()
+        ver("Tudo sobre")
+
+        // Numa página do site, Enviar toma o lugar dos Ajustes, e fechar volta para ela.
+        aba("Ajustes")
+        pagina.links.matching(NSPredicate(format: "label CONTAINS 'Mais no site'")).firstMatch.tap()
+        verDoSite("O governo federal")
+        XCTAssertEqual(app.tabBars.buttons.allElementsBoundByIndex.map(\.label), ["Início", "Mapa", "Conversar", "Enviar", "Participar"])
+        foto("68-no-site")
+        tocarEmConversar()
+        ver("O que você quer saber?", espera: 10)
+        pagina.buttons["Fechar"].firstMatch.tap()
+        verDoSite("O governo federal")
+
+        aba("Início")
+        ver("Tudo sobre")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        foto("69-deitado")
+        tocarEmConversar()
+        ver("O que você quer saber?", espera: 5)
+        foto("70-deitado-ouvindo")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     func testSite() {

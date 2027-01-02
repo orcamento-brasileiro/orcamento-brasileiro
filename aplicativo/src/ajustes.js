@@ -15,7 +15,7 @@ const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)
 export function telaDosAjustes(c, { assuntos, notas }, ligado) {
   const nomes = ASSUNTOS.filter(([cod]) => assuntos.includes(cod)).map(([, nome], i) => (i ? nome.charAt(0).toLowerCase() + nome.slice(1) : nome));
   return `<main class="cheia assunto ajustes">
-    ${barraDoAlto(botaoVoltar("#/inicio", "Início"))}
+    ${avisos.comConversar ? "" : barraDoAlto(botaoVoltar("#/inicio", "Início"))}
     <div class="miolo">
       <h1 tabindex="-1">Ajustes</h1>
       ${c ? `<a class="trocar" href="#/cidade">${bandeira("cidade", c)}<span><b${/\S{14}/.test(c.nome) ? ' class="comprido"' : ""}>${x(c.nome)}</b><small>${c.uf === "DF" ? "sua cidade e seu estado" : `sua cidade, ${emUf(c.uf)}`}</small></span><em>Trocar</em></a>` : `<a class="contorno" href="#/cidade">Escolher a minha cidade</a>`}

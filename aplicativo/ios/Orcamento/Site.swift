@@ -12,12 +12,13 @@ enum Site {
     /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/estado").
     static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") || url.hasPrefix(local(tela) + "/") }
 
-    /// O botão de baixo de uma tela do aplicativo: "inicio", "mapa" ou "participar"; nil se a marca fica onde estava.
+    /// O botão de baixo de uma tela do aplicativo: "inicio", "mapa", "ajustes" ou "participar"; nil se a marca fica onde estava.
     static func botao(_ url: String) -> String? {
         guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return nil }
         switch nome {
         case "boas-vindas", "sem-rede", "de", "ajudante": return nil   // "de": outra cidade, que se abre pela busca do Início ou pelo mapa
         case "mapa": return "mapa"
+        case "ajustes", "assuntos", "avisos", "cidade": return "ajustes"
         case "participar", "sugerir", "apontar", "perguntar": return "participar"
         default: return "inicio"
         }

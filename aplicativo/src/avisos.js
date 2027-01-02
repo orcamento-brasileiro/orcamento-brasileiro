@@ -2,6 +2,7 @@
 // No navegador, ela não existe: as funções respondem que não há aviso, e o site abre como um link comum.
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { BASE } from "./dados.js";
+import { LIGADO } from "./ligado.js";
 
 // No iPhone não há Capacitor: cada pedido vai direto para o Ponte.swift, que responde.
 const iphone = globalThis.webkit?.messageHandlers?.avisos;
@@ -59,7 +60,15 @@ export function barraDeBaixo(sim) {
 export async function leitorDeTela() {
   try { return !!Avisos && (await Avisos.leitor()).ligado; } catch { return false; }
 }
-/** O ajudante (desligado em ligado.js): mostra o botão de perguntar e diz o que o aparelho sabe fazer: {voz, modelo: "sim" ou por que não}. */
+/** O botão "Conversar" está no centro da barra de baixo, e os Ajustes, ao lado dele. Só no iPhone, e só com o ajudante ligado (ligado.js). */
+export const comConversar = LIGADO.ajudante && !!iphone;
+/** Começa a ouvir, e pede a permissão se precisar: "ouvindo", "negado", "sem" (este telefone não sabe) ou "parou" (a pessoa desistiu antes). O que ela fala chega por ouvir.js. */
+export async function ouvir() { try { return (await Avisos.ouvir()).o; } catch { return "sem"; } }
+/** A pessoa terminou de falar: as últimas palavras ainda chegam. */
+export const parar = () => void Avisos?.parar().catch(() => {});
+/** Ela desistiu: nada mais chega. */
+export const calar = () => void Avisos?.calar().catch(() => {});
+/** O ajudante (desligado em ligado.js): mostra o botão "Conversar" e diz o que o aparelho sabe fazer: {voz, modelo: "sim" ou por que não}. */
 export async function ajudante() { try { return (await Avisos?.ajudante?.()) ?? {}; } catch { return {}; } }
 /** O pedido ao modelo de linguagem do próprio aparelho (modelo.js). */
 export const modelo = (pedido) => Avisos.modelo(pedido);

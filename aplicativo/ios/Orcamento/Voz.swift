@@ -7,6 +7,8 @@ import Speech
 final class Voz: NSObject {
     /// O texto até agora, e se acabou.
     var ouviu: ((String, Bool) -> Void)?
+    /// A força do som, de 0 a 1, umas dez vezes por segundo.
+    var nivel: ((Double) -> Void)?
     private let motor = AVAudioEngine()
     private let reconhece = SFSpeechRecognizer(locale: Locale(identifier: "pt-BR"))
     private var pedido: SFSpeechAudioBufferRecognitionRequest?
@@ -18,9 +20,39 @@ final class Voz: NSObject {
 
     /// Este iPhone passa a fala para texto sem mandar o som para fora?
     var tem: Bool {
-        ["NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"].allSatisfy { Bundle.main.object(forInfoDictionaryKey: $0) != nil } && reconhece?.supportsOnDeviceRecognition == true
+        #if DEBUG
+        if Voz.deTeste != nil { return true }
+        #endif
+        return ["NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"].allSatisfy { Bundle.main.object(forInfoDictionaryKey: $0) != nil } && reconhece?.supportsOnDeviceRecognition == true
     }
-    var permitida: Bool { SFSpeechRecognizer.authorizationStatus() == .authorized && AVAudioSession.sharedInstance().recordPermission == .granted }
+    var permitida: Bool {
+        #if DEBUG
+        if Voz.deTeste != nil { return true }
+        #endif
+        return SFSpeechRecognizer.authorizationStatus() == .authorized && AVAudioSession.sharedInstance().recordPermission == .granted
+    }
+
+    #if DEBUG
+    /// O iPhone simulado não sabe ouvir: com "-voz-de-teste", a frase que vem depois chega como se alguém a falasse. Vazia, ninguém falou.
+    private static let deTeste: [String]? = { let a = ProcessInfo.processInfo.arguments; return a.firstIndex(of: "-voz-de-teste").map { i in i + 1 < a.count ? a[i + 1].split(separator: " ").map(String.init) : [] } }()
+    private func fingir(_ palavras: [String]) -> Bool {
+        vez += 1
+        ouvindo = true
+        texto = ""
+        let minha = vez
+        Task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            for p in palavras where vez == minha && ouvindo {
+                texto += (texto.isEmpty ? "" : " ") + p
+                ouviu?(texto, false)
+                for n in [0.4, 0.9, 0.6] { nivel?(n); try? await Task.sleep(nanoseconds: 250_000_000) }
+            }
+            if vez == minha, ouvindo { try? await Task.sleep(nanoseconds: 1_500_000_000) }
+            if vez == minha, ouvindo { parar() }
+        }
+        return true
+    }
+    #endif
 
     func pedir() async -> Bool {
         guard tem else { return false }
@@ -30,20 +62,23 @@ final class Voz: NSObject {
     private nonisolated static func fala() async -> Bool { await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) } } }
     private nonisolated static func microfone() async -> Bool { await withCheckedContinuation { c in AVAudioSession.sharedInstance().requestRecordPermission { c.resume(returning: $0) } } }
 
-    /// `sozinha`: para quando a pessoa fica um tempo sem falar. Com o dedo no botão, só quando ela solta.
-    func comecar(sozinha: Bool, palavras: [String] = []) -> Bool {
+    /// Para sozinha quando a pessoa fica um tempo sem falar.
+    func comecar() -> Bool {
         cancelar()
+        #if DEBUG
+        if let frase = Voz.deTeste { return fingir(frase) }
+        #endif
         guard tem, permitida, let reconhece, reconhece.isAvailable else { return false }
         let som = AVAudioSession.sharedInstance(), p = SFSpeechAudioBufferRecognitionRequest()
         p.requiresOnDeviceRecognition = true
         p.shouldReportPartialResults = true
-        p.contextualStrings = palavras
         do {
             try som.setCategory(.record, mode: .measurement, options: .duckOthers)
             try som.setActive(true, options: .notifyOthersOnDeactivation)
             let entrada = motor.inputNode, formato = entrada.outputFormat(forBus: 0)
             guard formato.sampleRate > 0, formato.channelCount > 0 else { return false }
-            Voz.ligar(entrada, formato, p)
+            pedido = p
+            Voz.ligar(entrada, formato, p) { [weak self] n in Task { @MainActor in if let self, self.ouvindo { self.nivel?(n) } } }
             motor.prepare()
             try motor.start()
         } catch {
@@ -51,11 +86,10 @@ final class Voz: NSObject {
             return false
         }
         texto = ""
-        pedido = p
         ouvindo = true
         vez += 1
         let minha = vez
-        if sozinha { esperar(6) }
+        esperar(6)
         tarefa = reconhece.recognitionTask(with: p) { [weak self] r, erro in
             let dito = r?.bestTranscription.formattedString, fim = r?.isFinal ?? false
             Task { @MainActor in
@@ -63,7 +97,7 @@ final class Voz: NSObject {
                 if let dito, !dito.isEmpty, dito != self.texto {
                     self.texto = dito
                     self.ouviu?(dito, false)
-                    if sozinha, self.ouvindo { self.esperar(1.5) }
+                    if self.ouvindo { self.esperar(1.5) }
                 }
                 if fim || erro != nil { self.acabar() }
             }
@@ -72,8 +106,14 @@ final class Voz: NSObject {
     }
 
     /// O som chega em outra linha de execução: por isso fica fora da principal.
-    private nonisolated static func ligar(_ entrada: AVAudioInputNode, _ formato: AVAudioFormat, _ p: SFSpeechAudioBufferRecognitionRequest) {
-        entrada.installTap(onBus: 0, bufferSize: 1024, format: formato) { b, _ in p.append(b) }
+    private nonisolated static func ligar(_ entrada: AVAudioInputNode, _ formato: AVAudioFormat, _ p: SFSpeechAudioBufferRecognitionRequest, _ nivel: @escaping @Sendable (Double) -> Void) {
+        entrada.installTap(onBus: 0, bufferSize: 4096, format: formato) { b, _ in
+            p.append(b)
+            guard let som = b.floatChannelData?[0], b.frameLength > 0 else { return }
+            var soma: Float = 0
+            for i in 0..<Int(b.frameLength) { soma += som[i] * som[i] }
+            nivel(min(1, max(0, (10 * log10(Double(soma) / Double(b.frameLength) + 1e-9) + 55) / 35)))   // de -55 dB, o silêncio, a -20
+        }
     }
 
     private func esperar(_ segundos: TimeInterval) {
@@ -108,10 +148,14 @@ final class Voz: NSObject {
     private func desligar() {
         silencio?.invalidate()
         if motor.isRunning { motor.stop() }
-        motor.inputNode.removeTap(onBus: 0)
+        if pedido != nil { motor.inputNode.removeTap(onBus: 0) }
         pedido?.endAudio()
         pedido = nil
-        if ouvindo { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        if ouvindo {
+            let som = AVAudioSession.sharedInstance()
+            try? som.setActive(false, options: .notifyOthersOnDeactivation)
+            try? som.setCategory(.soloAmbient)   // a de gravar calaria o "Ouvir" da resposta
+        }
         ouvindo = false
     }
 }

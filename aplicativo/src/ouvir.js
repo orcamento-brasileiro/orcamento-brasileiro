@@ -1,9 +1,6 @@
-// O que o botão de perguntar do telefone fez (ios/Orcamento/Tela.swift): começou a escutar, ouviu mais uma palavra, acabou. A conversa (ajudante.js) pode nem ter aberto ainda quando a
-// pessoa já está com o dedo no botão: por isso o último recado fica guardado aqui. E a pergunta escrita no Início espera aqui até a conversa abrir.
-const agora = { o: "", texto: "" };
-let quem = null, espera = "", quando = 0;   // `quando`: a hora do último recado que ninguém ouviu, ou 0
-addEventListener("voz", ({ detail }) => { Object.assign(agora, detail); quando = quem ? 0 : Date.now(); quem?.(agora); });
-/** `f` recebe {o: "ouvindo" | "texto" | "fim" | "pode" | "negado" | "sem", texto} a cada recado, e já o último, se a pessoa ainda está falando ou se soltou o botão antes de a conversa abrir. */
-export function escutar(f) { quem = f; if (agora.o === "ouvindo" || agora.o === "texto" || Date.now() - quando < 10000) f(agora); quando = 0; return () => { if (quem === f) quem = null; }; }
+// O que a voz do telefone conta à tela (ios/Orcamento/Tela.swift): a força do som, mais uma palavra, acabou. E a pergunta escrita no Início espera aqui até a conversa (ajudante.js) abrir.
+let espera = "";
+/** `f` recebe {o: "nivel" | "texto" | "fim", nivel, texto} a cada recado. Devolve o que chamar para deixar de ouvir. */
+export function escutar(f) { const g = ({ detail }) => f(detail); addEventListener("voz", g); return () => removeEventListener("voz", g); }
 export const deixarPergunta = (texto) => { espera = texto; };
 export const pegarPergunta = () => { const t = espera; espera = ""; return t; };

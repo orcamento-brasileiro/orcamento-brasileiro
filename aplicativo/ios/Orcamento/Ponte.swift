@@ -51,13 +51,16 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
             return ([String: Any](), nil)
         case "leitor":   // com o VoiceOver ou o Controle Assistivo, as perguntas não passam sozinhas
             return (["ligado": UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning], nil)
-        case "ajudante":   // o botão de perguntar, ao lado da barra, e o que este iPhone sabe fazer (desligado: ../src/ligado.js)
+        case "ajudante":   // o botão "Conversar", no centro da barra, e o que este iPhone sabe fazer (desligado: ../src/ligado.js)
             tela?.comAjudante()
             return (["voz": tela?.voz.tem ?? false, "modelo": Modelo.estado], nil)
         case "ouvir":
-            return (["ouvindo": await tela?.ouvir(sozinha: true) ?? false], nil)
+            return (["o": await tela?.ouvir() ?? "sem"], nil)
         case "parar":
             tela?.voz.parar()
+            return ([String: Any](), nil)
+        case "calar":
+            tela?.calar()
             return ([String: Any](), nil)
         case "modelo":
             let campos = (corpo["campos"] as? [[Any]] ?? []).compactMap { c in (c.first as? String).flatMap { n in (c.last as? [String]).map { (nome: n, opcoes: $0) } } }

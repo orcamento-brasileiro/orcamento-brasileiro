@@ -5,6 +5,7 @@
 // deixa um passo no "voltar": a pessoa volta para onde estava antes do Início.
 import { CAPITULOS, lugares } from "./assuntos.js";
 import { dica, grupo, resultado } from "./busca.js";
+import { comConversar } from "./avisos.js";
 import { deixarPergunta } from "./ouvir.js";
 import { arquivo, gosta } from "./dados.js";
 import { bandeira, desenho, MARCA } from "./desenhos.js";
@@ -73,7 +74,7 @@ export function miolo(d, p, lugar, escolhidos = [], notas = false, mapa = null) 
 export function telaDoLugar(lugar, c, dentro, pop, nota = null) {
   const [diz, largo] = dica();
   return `<main class="cheia assunto inicio cor-geral">
-    ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="alto-do-inicio"><p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p><a class="mudar" href="#/ajustes">${CONTROLES}Ajustes</a></div>${abas(c, lugar)}`}
+    ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="alto-do-inicio"><p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>${comConversar ? "" : `<a class="mudar" href="#/ajustes">${CONTROLES}Ajustes</a>`}</div>${abas(c, lugar)}`}
     <div class="cabeca">
       <div class="cabeca-com-nota"><div>${lugar.outra ? `<div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>` : `<h1 tabindex="-1">${x(lugar.tudo)}</h1>`}
       <p class="no-ano" id="moradores">${moradores(lugar, pop)}</p></div><span id="a-nota">${nota ? mostrador(nota) : ""}</span></div>

@@ -98,7 +98,8 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .pagina > h2 { margin: 28px 0 0; font-size: 24px; }
 /* o Início: numa linha só, o lugar e quanta gente mora nele; os R$ 100 recolhidos; os assuntos; e embaixo, perto do dedo, os lugares e a busca */
 .alto-do-inicio { display: flex; align-items: center; gap: 4px 10px; min-height: 66px; padding: 8px var(--lado) 6px; }
-.quem-e-o-lugar { flex: 1; min-width: 0; }
+.quem-e-o-lugar { flex: 1; min-width: 0; } .quem-e-o-lugar .bandeira { display: inline-grid; width: 31px; height: 21px; margin-right: 8px; vertical-align: -2px; } .quem-e-o-lugar .bandeira img { border-radius: 3px; }   /* na linha do nome, para um nome comprido usar a largura toda */
+.inicio .quem-e-o-lugar .comprido { font-size: clamp(18px, 5.3vw, 22px); } .alto-do-inicio:has(.mudar) .comprido .bandeira { display: none; }   /* uma palavra só que não cabe ao lado da bandeira, como Itaquaquecetuba */
 .mudar, .o-que-guardou { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; min-height: 48px; text-decoration: none; }
 .o-que-guardou b { font-size: calc(16px * min(1, 1.3 / var(--z, 1))); }
 .alto-do-inicio + .cabeca { padding: 0 var(--lado); }
@@ -176,7 +177,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .ir-para.comparar-com { gap: 4px; padding-inline: 12px 10px; }
 .ir-para.comparar-com b { font-size: 17px; text-wrap: balance; }
 .assunto > .ir-para.comparar-com { margin: 14px var(--lado); }
-@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 16px; } .abas > * { --letra: 14px; } .alto-do-inicio { column-gap: 6px; } .lugares-embaixo { padding-inline: 8px; } }
+@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 16px; } .abas > * { --letra: 14px; } .alto-do-inicio { column-gap: 6px; } .quem-e-o-lugar .comprido .bandeira { display: none; } .lugares-embaixo { padding-inline: 8px; } }
 @container (max-width: 17.5em) {
   .botoes a { padding: 8px 10px; gap: 8px; font-size: 17px; }
   .botoes .desenho { width: 32px; height: 32px; }

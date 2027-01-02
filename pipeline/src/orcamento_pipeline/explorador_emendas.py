@@ -10,7 +10,8 @@ Lê o arquivo "Emendas Parlamentares" da CGU (data/raw/cgu/emendas/EmendasParlam
   quem recebeu agrupado em prefeitura, governo estadual, entidade sem fins lucrativos, empresa e outros.
 - Os textos: os planos de trabalho das emendas Pix (transferências especiais), os convênios e as
   parcerias com entidades, cada um com o objeto declarado. Vira data/publico/emendas-textos.parquet. O plano de
-  emenda Pix que o governo não liberou continua no arquivo, marcado na coluna situacao (ver situacao_do_plano).
+  emenda Pix que o governo não liberou continua no arquivo, marcado na coluna situacao (ver situacao_do_plano). Uns 9 mil convênios
+  vêm sem o código da emenda: neles, o lugar, a área, o tipo e a data são os do próprio convênio (ver convenio_sem_codigo).
 - O resumo da página inicial: site/public/data/emendas-explorador/resumo.json, com cópia versionada em
   pipeline/referencia/emendas-explorador-resumo.json.
 
@@ -49,6 +50,7 @@ from . import fns
 from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
 from .emendas import emendas_por_codigo
 from .nomes_ibge import nomes_ibge
+from .politicos import UFS, sem_acento
 from .rfb import casador
 
 ZIP = c.RAIZ / "data" / "raw" / "cgu" / "emendas" / "EmendasParlamentares.zip"
@@ -149,6 +151,32 @@ def situacao_do_plano(acao: str, trabalho: str) -> str:
     if not acao.strip().upper().startswith("IMPEDIDO") or trabalho.strip().upper().startswith("LEGADO"):
         return ""
     return NAO_LIBERADO
+
+
+SIGLA_DO_ESTADO = {sem_acento(nome).upper(): uf for uf, nome in UFS.items()}
+
+
+def lugar_do_gasto(s: str, ibge_de, oficiais: dict[str, str]) -> tuple[str, str]:
+    """A "Localidade do gasto" em (UF, cidade): "BOA VISTA - RR" → ("RR", "Boa Vista"); "ACRE (UF)" → ("AC", "").
+    O que não é de um estado só ("Nacional", "Nordeste") fica no lugar da UF, como a CGU escreve, e nenhum filtro por lugar o acha."""
+    s = " ".join(s.split())
+    if m := re.fullmatch(r"(.+) - ([A-Z]{2})", s):
+        return m[2], nome_da_cidade(ibge_de(m[1], m[2]) or "", m[1], oficiais)
+    return SIGLA_DO_ESTADO.get(sem_acento(s.removesuffix("(UF)").strip()).upper(), s), ""
+
+
+def data_iso(s: str) -> str:
+    """"27/12/2016" → "2016-12-27"; o que não é data, vazio."""
+    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", s.strip())
+    return f"{m[3]}-{m[2]}-{m[1]}" if m else ""
+
+
+def convenio_sem_codigo(r: dict[str, str], ibge_de, oficiais: dict[str, str]) -> dict:
+    """O que a linha do convênio diz por conta própria, quando a CGU não diz de que emenda ele é. Nem o autor nem o ano da emenda estão
+    lá: ficam vazios. A data é outra coisa, a da publicação do convênio, e por isso tem a sua coluna, em vez de virar o ano."""
+    uf, municipio = lugar_do_gasto(r["Localidade do gasto"], ibge_de, oficiais)
+    return {"ano": 0, "autor": "", "uf": uf, "municipio": municipio, "area": r["Nome Função"].strip(),
+            "tipo": tipo_curto(r["Tipo de Emenda"]), "publicado": data_iso(r["Data Publicação Convênio"])}
 
 
 def numero(s: str) -> float:
@@ -291,7 +319,7 @@ def main() -> None:
         return
 
     z = zipfile.ZipFile(ZIP)
-    principal = emendas_por_codigo(z)   # o pagamento e o convênio sem código ficam sem a área, o ano, o autor e o lugar
+    principal = emendas_por_codigo(z)   # o pagamento sem código fica sem a área; o convênio sem código, com o que ele mesmo diz
     ibge_de = casador()
     oficiais = nomes_ibge()
     ano_fechado = ultimo_ano_fechado({int(a) for r in linhas(z, "EmendasParlamentares_PorFavorecido.csv")
@@ -369,10 +397,11 @@ def main() -> None:
         print(f"aviso: situação de plano de emenda Pix desconhecida, tratada como liberada: {novas}")
     for r in linhas(z, "EmendasParlamentares_Convenios.csv"):
         e = principal.get(r["Código da Emenda"], {})
-        textos.append({"fonte": "Convênio", "emenda": r["Código da Emenda"], "ano": int(e.get("Ano da Emenda") or 0),
-                       "autor": nome_autor(e.get("Nome do Autor da Emenda", "")), "beneficiario": limpo(r["Convenente"]),
-                       "codigo": "", "uf": e.get("UF", "") or "", "municipio": cidade(e.get("Município", "") or ""),
-                       "objeto": objeto(r["Objeto Convênio"]), "valor": round(numero(r["Valor Convênio"]), 2), "situacao": ""})
+        texto = {"fonte": "Convênio", "emenda": r["Código da Emenda"], "ano": int(e.get("Ano da Emenda") or 0),
+                 "autor": nome_autor(e.get("Nome do Autor da Emenda", "")), "beneficiario": limpo(r["Convenente"]),
+                 "codigo": "", "uf": e.get("UF", "") or "", "municipio": cidade(e.get("Município", "") or ""),
+                 "objeto": objeto(r["Objeto Convênio"]), "valor": round(numero(r["Valor Convênio"]), 2), "situacao": ""}
+        textos.append(texto if r["Código da Emenda"].strip().isdigit() else texto | convenio_sem_codigo(r, ibge_de, oficiais))
     for r in linhas(z, "EmendasParlamentares_Parcerias.csv"):
         cod = r["Emenda Parlamentar"].strip()
         textos.append({"fonte": "Parceria com entidade", "emenda": cod, "ano": int(cod[:4]) if cod[:4].isdigit() else 0,
@@ -385,9 +414,11 @@ def main() -> None:
            {"emenda": "VARCHAR", "ano": "INTEGER", "mes": "INTEGER", "autor": "VARCHAR", "tipo": "VARCHAR", "favorecido": "VARCHAR",
             "codigo": "VARCHAR", "grupo": "VARCHAR", "uf": "VARCHAR", "municipio": "VARCHAR", "ibge": "VARCHAR", "area": "VARCHAR", "valor": "DOUBLE"},
            "ano, autor, valor DESC")
-    gravar(textos, PASTA / "emendas-textos.parquet",
+    # area, tipo e publicado só existem no convênio sem código; nos outros textos, é a emenda que diz a área e o tipo.
+    gravar(({"area": "", "tipo": "", "publicado": ""} | t for t in textos), PASTA / "emendas-textos.parquet",
            {"fonte": "VARCHAR", "emenda": "VARCHAR", "ano": "INTEGER", "autor": "VARCHAR", "beneficiario": "VARCHAR", "codigo": "VARCHAR",
-            "uf": "VARCHAR", "municipio": "VARCHAR", "objeto": "VARCHAR", "valor": "DOUBLE", "situacao": "VARCHAR"}, "fonte, ano, valor DESC")
+            "uf": "VARCHAR", "municipio": "VARCHAR", "objeto": "VARCHAR", "valor": "DOUBLE", "situacao": "VARCHAR",
+            "area": "VARCHAR", "tipo": "VARCHAR", "publicado": "VARCHAR"}, "fonte, ano, valor DESC")
 
     copias = gravar_copias()
     fichas = gravar_fichas()

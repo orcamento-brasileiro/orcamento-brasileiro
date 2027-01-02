@@ -314,7 +314,9 @@ def _prazo(r: dict) -> float | None:
 def parte_regras(r: dict) -> tuple[float | None, dict, list[str]]:
     """A nota de regras (média simples das notas que existem), a nota de cada uma e as regras descumpridas.
     A régua é curta, com o piso um pouco abaixo da regra, para separar quem faltou por pouco de quem faltou muito."""
-    edu, sau, lrf = r.get("educacao"), r.get("saude"), r.get("pessoal_lrf")
+    edu = v if (v := r.get("educacao")) is not None and 1 <= v <= 100 else None
+    sau = v if (v := r.get("saude")) is not None and 1 <= v <= 100 else None
+    lrf = r.get("pessoal_lrf")
     edu_min, sau_min = MINIMO_EDUCACAO, MINIMO_SAUDE
     q = r.get("qualidade")
     notas = {

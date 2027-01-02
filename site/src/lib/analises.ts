@@ -8,6 +8,7 @@
 import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
 import es from "../../../analises/emendas-saude/resultados.json";
+import { RESPOSTA_IMPACTO, RESUMO_IMPACTO } from "./analise-emendas-impacto";
 import { RESPOSTA_REPASSES, RESUMO_REPASSES } from "./analise-emendas-repasses";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
 import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
@@ -33,6 +34,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "emendas-impacto",
+    titulo: "As emendas parlamentares deram certo?",
+    resposta: RESPOSTA_IMPACTO,
+    resumo: RESUMO_IMPACTO,
+    data: "2027-01-02",
+    temas: ["Emendas", "Cidades", "História"],
+    fontes: "SIOP, Portal da Transparência, IBGE, DATASUS, Inep, leis e relatórios do Congresso",
+    github: `${REPO}/emendas-impacto`,
+  },
   {
     slug: "emendas-repasses",
     titulo: "As emendas chegam às cidades pobres? E o dinheiro que o governo escolhe mandar?",

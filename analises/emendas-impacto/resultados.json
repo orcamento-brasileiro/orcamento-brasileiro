@@ -1,0 +1,479 @@
+{
+ "reais_de": 2024,
+ "cidades": 5569,
+ "emenda_por_morador_por_ano": {
+  "5%": 38,
+  "25%": 86,
+  "metade": 140,
+  "75%": 220,
+  "95%": 407
+ },
+ "cidades_com_emenda": {
+  "2016": 4811,
+  "2017": 5225,
+  "2018": 5408,
+  "2019": 5358,
+  "2020": 5481,
+  "2021": 5540,
+  "2022": 5537,
+  "2023": 5534,
+  "2024": 5536,
+  "2025": 5546,
+  "2026": 5554
+ },
+ "orcamento": {
+  "anos": [
+   {
+    "ano": 2014,
+    "emendas_bi": 10.8,
+    "de_cada_100": 4.0,
+    "individuais_de_cada_100": 4.0,
+    "individuais_obra": 90.3,
+    "individuais_pago_no_ano": 2.4,
+    "individuais_reservado": 70.8
+   },
+   {
+    "ano": 2015,
+    "emendas_bi": 5.5,
+    "de_cada_100": 2.5,
+    "individuais_de_cada_100": 2.5,
+    "individuais_obra": 85.0,
+    "individuais_pago_no_ano": 1.3,
+    "individuais_reservado": 35.5
+   },
+   {
+    "ano": 2016,
+    "emendas_bi": 10.8,
+    "de_cada_100": 5.3,
+    "individuais_de_cada_100": 5.3,
+    "individuais_obra": 76.8,
+    "individuais_pago_no_ano": 27.3,
+    "individuais_reservado": 79.9
+   },
+   {
+    "ano": 2017,
+    "emendas_bi": 15.4,
+    "de_cada_100": 7.8,
+    "individuais_de_cada_100": 5.2,
+    "individuais_obra": 71.7,
+    "individuais_pago_no_ano": 20.8,
+    "individuais_reservado": 78.6
+   },
+   {
+    "ano": 2018,
+    "emendas_bi": 15.6,
+    "de_cada_100": 7.5,
+    "individuais_de_cada_100": 5.6,
+    "individuais_obra": 60.6,
+    "individuais_pago_no_ano": 47.7,
+    "individuais_reservado": 96.4
+   },
+   {
+    "ano": 2019,
+    "emendas_bi": 17.3,
+    "de_cada_100": 8.8,
+    "individuais_de_cada_100": 5.8,
+    "individuais_obra": 51.0,
+    "individuais_pago_no_ano": 49.2,
+    "individuais_reservado": 93.4
+   },
+   {
+    "ano": 2020,
+    "emendas_bi": 45.7,
+    "de_cada_100": 28.2,
+    "individuais_de_cada_100": 7.3,
+    "individuais_obra": 44.8,
+    "individuais_pago_no_ano": 58.6,
+    "individuais_reservado": 97.5
+   },
+   {
+    "ano": 2021,
+    "emendas_bi": 39.8,
+    "de_cada_100": 22.7,
+    "individuais_de_cada_100": 6.4,
+    "individuais_obra": 49.3,
+    "individuais_pago_no_ano": 66.5,
+    "individuais_reservado": 97.8
+   },
+   {
+    "ano": 2022,
+    "emendas_bi": 27.8,
+    "de_cada_100": 15.9,
+    "individuais_de_cada_100": 6.7,
+    "individuais_obra": 47.4,
+    "individuais_pago_no_ano": 63.7,
+    "individuais_reservado": 98.1
+   },
+   {
+    "ano": 2023,
+    "emendas_bi": 36.9,
+    "de_cada_100": 16.7,
+    "individuais_de_cada_100": 9.8,
+    "individuais_obra": 45.8,
+    "individuais_pago_no_ano": 84.5,
+    "individuais_reservado": 98.3
+   },
+   {
+    "ano": 2024,
+    "emendas_bi": 44.9,
+    "de_cada_100": 19.4,
+    "individuais_de_cada_100": 10.7,
+    "individuais_obra": 39.2,
+    "individuais_pago_no_ano": 80.5,
+    "individuais_reservado": 98.5
+   },
+   {
+    "ano": 2025,
+    "emendas_bi": 44.8,
+    "de_cada_100": 21.0,
+    "individuais_de_cada_100": 10.8,
+    "individuais_obra": 36.9,
+    "individuais_pago_no_ano": 82.1,
+    "individuais_reservado": 98.7
+   }
+  ],
+  "total_bi": 315.5,
+  "repasses_a_prefeituras": [
+   {
+    "ano": 2017,
+    "governo": 20.78,
+    "pac": 4.88,
+    "emendas": 9.19,
+    "soma": 30.0,
+    "emendas_de_cada_100": 30.7,
+    "emendas_de_cada_100_sem_pac": 36.6
+   },
+   {
+    "ano": 2018,
+    "governo": 19.94,
+    "pac": 2.37,
+    "emendas": 10.12,
+    "soma": 30.1,
+    "emendas_de_cada_100": 33.7,
+    "emendas_de_cada_100_sem_pac": 36.5
+   },
+   {
+    "ano": 2019,
+    "governo": 20.92,
+    "pac": 1.32,
+    "emendas": 10.45,
+    "soma": 31.4,
+    "emendas_de_cada_100": 33.3,
+    "emendas_de_cada_100_sem_pac": 34.8
+   },
+   {
+    "ano": 2020,
+    "governo": 34.86,
+    "pac": 0.0,
+    "emendas": 22.12,
+    "soma": 57.0,
+    "emendas_de_cada_100": 38.8,
+    "emendas_de_cada_100_sem_pac": 38.8
+   },
+   {
+    "ano": 2021,
+    "governo": 6.62,
+    "pac": 0.0,
+    "emendas": 28.29,
+    "soma": 34.9,
+    "emendas_de_cada_100": 81.0,
+    "emendas_de_cada_100_sem_pac": 81.0
+   },
+   {
+    "ano": 2022,
+    "governo": 13.12,
+    "pac": 0.0,
+    "emendas": 21.27,
+    "soma": 34.4,
+    "emendas_de_cada_100": 61.8,
+    "emendas_de_cada_100_sem_pac": 61.8
+   },
+   {
+    "ano": 2023,
+    "governo": 22.22,
+    "pac": 0.0,
+    "emendas": 25.61,
+    "soma": 47.8,
+    "emendas_de_cada_100": 53.5,
+    "emendas_de_cada_100_sem_pac": 53.5
+   },
+   {
+    "ano": 2024,
+    "governo": 15.67,
+    "pac": 6.92,
+    "emendas": 31.17,
+    "soma": 46.8,
+    "emendas_de_cada_100": 66.5,
+    "emendas_de_cada_100_sem_pac": 78.1
+   },
+   {
+    "ano": 2025,
+    "governo": 14.35,
+    "pac": 7.26,
+    "emendas": 32.05,
+    "soma": 46.4,
+    "emendas_de_cada_100": 69.1,
+    "emendas_de_cada_100_sem_pac": 81.9
+   }
+  ],
+  "para_escolher_bi": {
+   "2014": 273.2,
+   "2025": 213.5
+  }
+ },
+ "medidas": {
+  "rua": {
+   "diferenca": 2.4064,
+   "margem": 0.2681,
+   "cidades": 5564,
+   "na_mesma_regiao": {
+    "diferenca": 2.1363,
+    "margem": 0.2545
+   }
+  },
+  "mortalidade": {
+   "diferenca": 0.1448,
+   "margem": 0.1686,
+   "cidades": 5563,
+   "na_mesma_regiao": {
+    "diferenca": 0.2255,
+    "margem": 0.1587
+   },
+   "antes_do_dinheiro": {
+    "diferenca": -0.1558,
+    "margem": 0.1662
+   }
+  },
+  "evitaveis": {
+   "diferenca": 0.0586,
+   "margem": 0.1194,
+   "cidades": 5569,
+   "na_mesma_regiao": {
+    "diferenca": 0.0745,
+    "margem": 0.1032
+   }
+  },
+  "consultas": {
+   "diferenca": 0.4532,
+   "margem": 0.1614,
+   "cidades": 5563,
+   "na_mesma_regiao": {
+    "diferenca": 0.2896,
+    "margem": 0.1228
+   },
+   "antes_do_dinheiro": {
+    "diferenca": 0.6408,
+    "margem": 0.2069
+   }
+  },
+  "nota_1a5": {
+   "diferenca": 0.081,
+   "margem": 0.0151,
+   "cidades": 4103,
+   "na_mesma_regiao": {
+    "diferenca": 0.0463,
+    "margem": 0.0124
+   },
+   "antes_do_dinheiro": {
+    "diferenca": 0.0189,
+    "margem": 0.0119
+   },
+   "de_2013_a_2015": {
+    "diferenca": 0.0453,
+    "margem": 0.0107
+   }
+  },
+  "nota_6a9": {
+   "diferenca": 0.0701,
+   "margem": 0.0216,
+   "cidades": 2019,
+   "na_mesma_regiao": {
+    "diferenca": 0.0435,
+    "margem": 0.0183
+   },
+   "antes_do_dinheiro": {
+    "diferenca": 0.0571,
+    "margem": 0.0141
+   }
+  },
+  "pib": {
+   "diferenca": 0.8996,
+   "margem": 0.5699,
+   "cidades": 5563,
+   "na_mesma_regiao": {
+    "diferenca": -0.0051,
+    "margem": 0.4955
+   },
+   "antes_do_dinheiro": {
+    "diferenca": 0.0288,
+    "margem": 0.1525
+   }
+  },
+  "ocupados": {
+   "diferenca": 1.3316,
+   "margem": 0.4749,
+   "cidades": 5559,
+   "na_mesma_regiao": {
+    "diferenca": 0.8248,
+    "margem": 0.4923
+   },
+   "antes_do_dinheiro": {
+    "diferenca": 1.5028,
+    "margem": 0.6506
+   }
+  },
+  "agua": {
+   "diferenca": 0.0686,
+   "margem": 0.2169,
+   "cidades": 5506,
+   "na_mesma_regiao": {
+    "diferenca": -0.025,
+    "margem": 0.2227
+   },
+   "antes_do_dinheiro": {
+    "diferenca": 0.738,
+    "margem": 0.239
+   }
+  },
+  "esgoto": {
+   "diferenca": 1.2138,
+   "margem": 0.4835,
+   "cidades": 5506,
+   "na_mesma_regiao": {
+    "diferenca": 0.0498,
+    "margem": 0.4616
+   },
+   "antes_do_dinheiro": {
+    "diferenca": -0.4255,
+    "margem": 0.3956
+   }
+  }
+ },
+ "ruas": {
+  "emenda_de_obra": {
+   "diferenca": 5.8015,
+   "margem": 0.6968
+  },
+  "emenda_de_saude": {
+   "diferenca": 0.5548,
+   "margem": 0.4357
+  },
+  "emenda_de_obra_depois_do_censo": {
+   "diferenca": -0.1674,
+   "margem": 0.1643
+  },
+  "com_os_outros_dinheiros": {
+   "diferenca": 5.1487,
+   "margem": 0.6569
+  },
+  "com_os_outros_dinheiros_na_mesma_regiao": {
+   "diferenca": 4.1945,
+   "margem": 0.6455
+  },
+  "ate_20_mil": {
+   "diferenca": 5.2418,
+   "margem": 0.6812
+  },
+  "de_20_a_100_mil": {
+   "diferenca": 3.5275,
+   "margem": 2.5116
+  },
+  "mais_de_100_mil": {
+   "diferenca": 2.1017,
+   "margem": 4.6093
+  },
+  "grupos": [
+   {
+    "emenda": 2.5,
+    "antes": 72.4,
+    "ganho": 10.7,
+    "cidades": 1166
+   },
+   {
+    "emenda": 8.3,
+    "antes": 72.26,
+    "ganho": 10.9,
+    "cidades": 1057
+   },
+   {
+    "emenda": 15.3,
+    "antes": 72.32,
+    "ganho": 11.4,
+    "cidades": 1051
+   },
+   {
+    "emenda": 25.3,
+    "antes": 72.44,
+    "ganho": 12.1,
+    "cidades": 1057
+   },
+   {
+    "emenda": 56.6,
+    "antes": 72.32,
+    "ganho": 14.2,
+    "cidades": 1130
+   }
+  ],
+  "grupos_ate_20_mil": [
+   {
+    "emenda": 3.9,
+    "antes": 72.9,
+    "ganho": 10.2,
+    "cidades": 807
+   },
+   {
+    "emenda": 12.1,
+    "antes": 73.23,
+    "ganho": 10.8,
+    "cidades": 707
+   },
+   {
+    "emenda": 20.8,
+    "antes": 72.93,
+    "ganho": 12.1,
+    "cidades": 714
+   },
+   {
+    "emenda": 32.5,
+    "antes": 73.44,
+    "ganho": 12.1,
+    "cidades": 707
+   },
+   {
+    "emenda": 66.9,
+    "antes": 72.93,
+    "ganho": 14.9,
+    "cidades": 773
+   }
+  ],
+  "do_menor_ao_maior_ate_20_mil": {
+   "diferenca": 4.68,
+   "faixa95": [
+    3.0,
+    6.3
+   ]
+  },
+  "custo_por_morador_ate_20_mil": {
+   "menos": 14500,
+   "conta": 18194,
+   "mais": 24412
+  }
+ },
+ "pais": {
+  "mortalidade": {
+   "2004": 17.8,
+   "2014": 12.88,
+   "2024": 12.56
+  },
+  "consultas": {
+   "2004": 51.98,
+   "2014": 64.62,
+   "2024": 79.07
+  },
+  "nota_1a5": {
+   "2005": 3.67,
+   "2015": 5.33,
+   "2025": 6.03
+  }
+ }
+}

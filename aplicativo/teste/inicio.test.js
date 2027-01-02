@@ -69,12 +69,12 @@ test("sem os números de um lugar, a tela diz isso e deixa tentar de novo", () =
 });
 test("sem cidade, o governo federal e o botão de escolher; em outra cidade, o botão de voltar", () => {
   const sem = telaDoLugar(oBrasil, null, ""), outra = telaDoLugar(deOutra(rio), mg, "", 100), minha = telaDoLugar(daCidade(mg), mg, "", 761835);
-  assert.match(texto(sem), /^Brasil Governo federal Fechar Escolher a minha cidade Procurar$/);
+  assert.match(texto(sem), /^Fechar Brasil Governo federal Escolher a minha cidade$/);
   assert.match(sem, /href="#\/ajustes" aria-label="Ajustes"/);
   assert.match(texto(outra), /^Início Tudo sobre o Rio de Janeiro Rio de Janeiro, 100 moradores$/);
   assert.doesNotMatch(outra, /class="abas"|#\/ajustes|lugares-embaixo/);
-  assert.match(texto(minha), /^Uberlândia 761\.835 moradores Fechar Uberlândia Minas Gerais Brasil$/);
-  assert.match(texto(telaDoLugar(doEstado(mg), mg, "", 21e6)), /^Minas Gerais Governo do estado, 21\.000\.000 moradores /);
+  assert.match(texto(minha), /^Fechar Uberlândia 761\.835 moradores Uberlândia Minas Gerais Brasil$/);
+  assert.match(texto(telaDoLugar(doEstado(mg), mg, "", 21e6)), /^Fechar Minas Gerais Governo do estado, 21\.000\.000 moradores /);
   assert.doesNotMatch(minha, /Escolher a minha cidade|#\/menu/);
 });
 test("a busca junta os assuntos, as cidades, os políticos e as obras, o nome antes do texto", () => {

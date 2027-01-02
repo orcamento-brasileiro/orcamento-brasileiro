@@ -97,24 +97,29 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .assuntos input:focus-visible { outline: none; }
 .pagina > h2 { margin: 28px 0 0; font-size: 24px; }
 /* o Início: numa linha só, o lugar e quanta gente mora nele; os R$ 100 recolhidos; os assuntos; e embaixo, perto do dedo, os lugares e a busca */
-.alto-do-inicio { display: flex; align-items: center; gap: 4px 10px; min-height: 68px; padding: 10px var(--lado) 6px; }
+.alto-do-inicio { display: flex; align-items: center; gap: 4px 10px; min-height: 66px; padding: 8px var(--lado) 6px; }
 .quem-e-o-lugar { flex: 1; min-width: 0; }
 .mudar, .o-que-guardou { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; min-height: 48px; text-decoration: none; }
 .o-que-guardou b { font-size: calc(16px * min(1, 1.3 / var(--z, 1))); }
 .inicio .nota-geral { width: 56px; height: 56px; } .inicio .nota-geral b { font-size: calc(20px * min(1, 1.1 / var(--z, 1))); } .inicio .nota-geral small { margin-top: 1px; font-size: calc(12px * min(1, 1.1 / var(--z, 1))); }
-.com-lugares .cabeca { padding: 0 var(--lado); }
-.com-lugares .linha-da-busca { display: none; }
-.buscando .linha-da-busca { display: flex; padding: 10px 0 8px; } .buscando :is(.alto-do-inicio, .lugares-embaixo) { display: none; }
+.alto-do-inicio + .cabeca { padding: 0 var(--lado); }
+/* a busca: uma barra fina no alto. Com algo escrito, os resultados ficam logo abaixo dela */
+.inicio .linha-da-busca { padding: 8px var(--lado) 0; } .inicio .linha-da-busca .busca { height: 44px; border-radius: 22px; background-position-y: center; font-size: 17px; } .inicio .linha-da-busca .busca::placeholder { font-size: min(17px, (100cqw - 65px) / var(--largo) / var(--z)); }
+.linha-da-busca .campo { position: relative; flex: 1; min-width: 0; }
+/* a onda, dentro da barra: um toque e a conversa já ouve. Com algo escrito, o lugar é do botão de limpar */
+.linha-da-busca .por-voz { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 48px; color: #fff; } .linha-da-busca .por-voz::before { content: ""; position: absolute; width: 34px; height: 34px; border-radius: 50%; background: #0e6b3b; } .linha-da-busca .por-voz svg { position: relative; width: 20px; height: 20px; }
+.linha-da-busca .busca:not(:placeholder-shown) ~ .por-voz { display: none; }
+.inicio .com-voz .busca:placeholder-shown { padding-right: 50px; } .inicio .com-voz .busca::placeholder { font-size: min(17px, (100cqw - 140px) / var(--largo) / var(--z)); }
+.linha-da-busca ~ .procurando { margin-top: 12px; } .inicio .linha-da-busca .fechar { min-height: 44px; }   /* da altura do campo: nada desce quando ele aparece */
+.inicio:not(.buscando) .linha-da-busca .fechar, .buscando .lugares-embaixo, .inicio:has(.procurando) .alto-do-inicio { display: none; }
 /* a barra dos lugares, no Início e no mapa: a bandeira em cima do nome */
-.lugares-embaixo { position: sticky; z-index: 5; bottom: 0; margin-top: auto; display: flex; align-items: stretch; gap: 8px; padding: 8px 12px; background: #fff; }
+.lugares-embaixo { position: sticky; z-index: 5; bottom: 0; margin-top: auto; display: flex; padding: 8px 12px; background: #fff; }
 .com-lugares .lugares-embaixo::before { content: ""; position: absolute; inset: -22px 0 100%; background: linear-gradient(rgba(255, 255, 255, 0), #fff); pointer-events: none; }
 .abas { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 3px; padding: 4px; border-radius: 18px; background: #f1efe9; }
 .abas > * { --letra: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 50px; padding: 5px 4px; border: 0; border-radius: 14px; background: none; color: var(--cinza); font-size: calc(var(--letra) * min(1, 1.2 / var(--z, 1))); line-height: 1.05; font-weight: 600; text-align: center; text-decoration: none; }   /* como numa barra de botões, a letra do telefone aumenta o nome só até certo ponto */
 .abas span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* o nome inteiro está no alto */
 .abas [aria-current] { background: #fff; color: var(--tinta); box-shadow: 0 1px 5px rgba(29, 28, 26, .14); }
 .abas .bandeira { width: 26px; height: 18px; } .abas .bandeira img { border-radius: 3px; }
-.lugares-embaixo .procurar { flex: none; justify-content: center; width: 58px; min-height: 58px; padding: 0; border-radius: 18px; background: #f1efe9; box-shadow: none; }
-.lugares-embaixo .procurar:only-child { flex: 1; }
 .inicio .alto + .cabeca { padding-top: 4px; }
 .inicio h1 { font-size: clamp(23px, 6.8vw, 27px); }
 .inicio .no-ano { margin-top: 2px; font-size: 16px; line-height: 1.2; }
@@ -172,7 +177,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .ir-para.comparar-com { gap: 4px; padding-inline: 12px 10px; }
 .ir-para.comparar-com b { font-size: 17px; text-wrap: balance; }
 .assunto > .ir-para.comparar-com { margin: 14px var(--lado); }
-@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 16px; } .abas > * { --letra: 14px; } .alto-do-inicio { column-gap: 6px; } .lugares-embaixo { gap: 6px; padding-inline: 8px; } .lugares-embaixo .procurar { width: 50px; } }
+@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 16px; } .abas > * { --letra: 14px; } .alto-do-inicio { column-gap: 6px; } .lugares-embaixo { padding-inline: 8px; } }
 @container (max-width: 17.5em) {
   .botoes a { padding: 8px 10px; gap: 8px; font-size: 17px; }
   .botoes .desenho { width: 32px; height: 32px; }
@@ -652,10 +657,10 @@ a.fora { align-self: flex-start; }
 .topo-do-mapa > * { pointer-events: auto; }
 .a-volta:empty { display: none; }
 .a-volta .voltar { width: auto; max-width: 100%; min-height: 48px; margin: 0; padding: 4px 16px 4px 8px; border-radius: 24px; background: #fff; box-shadow: var(--sombra); font-size: 17px; }
-.topo-do-mapa { justify-items: start; }
+.topo-do-mapa { justify-items: start; } .topo-do-mapa .procurar { width: 100%; }
 .procurar { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: #fff; box-shadow: var(--sombra); font-size: 18px; line-height: 1.1; color: var(--cinza); text-align: left; }
 .procurar svg { flex: none; color: var(--tinta); }
-.a-terra .lugares-embaixo { position: absolute; inset: auto 0 0; padding-top: 4px; } .sem-abas .abas, .a-terra:not(.sem-abas) .procurar span { display: none; } .sem-abas .procurar { flex: 1; }
+.a-terra .lugares-embaixo { position: absolute; inset: auto 0 0; padding-top: 4px; } .sem-abas .lugares-embaixo { display: none; }
 .em-cima { position: absolute; z-index: 3; right: 12px; bottom: calc(var(--p) + 12px); display: grid; justify-items: end; gap: 10px; }
 .em-cima [hidden] { display: none; }
 .redondo { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--sombra); }
@@ -1177,7 +1182,7 @@ a.fora { align-self: flex-start; }
 .acoes-do-pe button:active { background: var(--suave); } .acoes-do-pe button:disabled { opacity: .5; }
 .acoes-do-pe svg { flex: none; width: 25px; height: 25px; }
 .acoes-do-pe [aria-pressed="true"] .guarda, .o-que-guardou .guarda { fill: currentColor; }
-@media (max-height: 430px) { .acoes-do-pe { padding-block: 0; } .acoes-do-pe button { flex-direction: row; gap: 9px; min-height: 48px; font-size: 16px; } .lugares-embaixo { padding-block: 4px; } .abas { padding: 2px; } .abas > * { flex-direction: row; gap: 9px; min-height: 44px; padding-block: 2px; } .lugares-embaixo .procurar { min-height: 48px; } }   /* deitado, o nome vai ao lado do desenho */
+@media (max-height: 430px) { .acoes-do-pe { padding-block: 0; } .acoes-do-pe button { flex-direction: row; gap: 9px; min-height: 48px; font-size: 16px; } .lugares-embaixo { padding-block: 4px; } .abas { padding: 2px; } .abas > * { flex-direction: row; gap: 9px; min-height: 44px; padding-block: 2px; } .topo-do-mapa .procurar { width: min(100%, 300px); } }   /* deitado, o nome vai ao lado do desenho */
 .recado-curto { position: fixed; z-index: 9; left: 50%; bottom: min(148px, 30dvh); translate: -50% 0; margin: 0; padding: 11px 18px; border-radius: 22px; background: var(--tinta); color: #fff; font-size: 16px; line-height: 1.25; font-weight: 600; text-align: center; width: max-content; max-width: calc(100vw - 40px); animation: aparece .2s; }
 @keyframes aparece { from { opacity: 0; } }
 .guardada { display: flex; align-items: center; } .guardada a { flex: 1; min-width: 0; }

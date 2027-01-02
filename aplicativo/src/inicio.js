@@ -1,5 +1,5 @@
-// O Início: tudo sobre um lugar. Em cima, só o nome dele; depois, os R$ 100 numa faixa recolhida, que um toque abre; e os assuntos todos à vista, um toque cada. Embaixo, perto do
-// dedo, a cidade, o estado e o país, e a busca: o mapa tem a mesma barra (mapas.js). Comparar os três lugares fica dentro de cada assunto (comparar.js). A tela de outra cidade, que a
+// O Início: tudo sobre um lugar. No alto, a busca; em cima, só o nome do lugar; depois, os R$ 100 numa faixa recolhida, que um toque abre; e os assuntos todos à vista, um toque cada. Embaixo, perto do
+// dedo, a cidade, o estado e o país: o mapa tem a busca e a barra nos mesmos lugares (mapas.js). Comparar os três lugares fica dentro de cada assunto (comparar.js). A tela de outra cidade, que a
 // busca e o mapa abrem, não tem a barra: o voltar e a busca ficam no alto.
 //
 // A moldura (o nome, a barra dos lugares e os Ajustes) aparece na hora, com ou sem internet; os números entram embaixo quando chegam. Cada aba tem o seu endereço, mas trocar de aba não
@@ -9,13 +9,14 @@ import { dica, grupo, resultado } from "./busca.js";
 import { comConversar } from "./avisos.js";
 import { deixarPergunta } from "./ouvir.js";
 import { arquivo, gosta, guardarGosto } from "./dados.js";
+import { ONDA } from "./escuta.js";
 import { bandeira, desenho } from "./desenhos.js";
 import { guardadas } from "./guardar.js";
 import { LIGADO } from "./ligado.js";
 import { daCidade, doEstado, emUf, FALAS, oBrasil } from "./lugar.js";
 import { abrirNota, mostrador, naGrade, notaDe, notaDoMeio } from "./notas.js";
 import { assuntosDe, avisosDoLugar, buscaNosAssuntos, fonteDa, linhaDoIndice } from "./perguntas.js";
-import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, continuar, desviar, FORA, GUARDA, LUPA, milhar, pintar, reais, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, continuar, desviar, FORA, GUARDA, milhar, pintar, reais, SETA } from "./telas.js";
 import { escapar as x, UFS } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
@@ -55,8 +56,6 @@ export function abas(c, lugar) {
   const onde = lugares(c, UFS), mesmo = c?.nome === UFS[c?.uf];
   return onde.length < 2 ? "" : `<nav class="abas" aria-label="Lugares">${onde.map((l) => { const nome = !mesmo || l.lugar === "uniao" ? l.nome : l.lugar === "cidade" ? "Cidade" : "Estado"; return `<a href="${l.endereco}"${l.endereco === lugar.indice ? ' aria-current="page"' : ""}>${bandeira(l.lugar, c)}<span>${x(nome)}</span></a>`; }).join("")}</nav>`;
 }
-/** A barra de baixo: os lugares e a busca, ao alcance do dedo. */
-const barraDosLugares = (c, lugar) => { const onde = abas(c, lugar); return `<div class="lugares-embaixo">${onde}<button type="button" class="procurar" data-procurar aria-label="Procurar">${LUPA}${onde ? "" : "<span>Procurar</span>"}</button></div>`; };
 /** O que a pessoa guardou é um desenho no alto, com a conta; sem nada guardado, ele não aparece. */
 const oQueGuardou = (n) => (n ? `<a class="o-que-guardou" href="#/guardadas" aria-label="O que você guardou: ${n}">${GUARDA}<b>${n}</b></a>` : "");
 /** As notas aparecem, a não ser que a pessoa as tenha desligado nos Ajustes. */
@@ -80,11 +79,12 @@ export function miolo(d, p, lugar, escolhidos = [], notas = false, mapa = null) 
 /** `c`: a cidade escolhida, se há uma; `lugar`: de quem é a tela (lugar.js); `pop`, os moradores (sem ele, os números ainda não chegaram, e a linha guarda o lugar). */
 export function telaDoLugar(lugar, c, dentro, pop, nota = null) {
   const [diz, largo] = dica(), campo = `<input class="busca lupa" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${diz}" style="--largo: ${largo}" aria-label="Procurar um assunto, uma cidade ou um político" enterkeyhint="search">`;
-  const aNota = `<span id="a-nota">${nota ? mostrador(nota) : ""}</span>`, gente = `<p class="no-ano" id="moradores">${moradores(lugar, pop)}</p>`;
-  return `<main class="cheia assunto inicio cor-geral${lugar.outra ? "" : " com-lugares"}">
-    ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="alto-do-inicio"><div class="quem-e-o-lugar"><h1 tabindex="-1">${x(lugar.noAlto)}</h1>${gente}</div>${oQueGuardou(guardadas().length)}${comConversar ? "" : `<a class="mudar" href="#/ajustes" aria-label="Ajustes">${CONTROLES}</a>`}${aNota}</div>`}
+  const aNota = `<span id="a-nota">${nota ? mostrador(nota) : ""}</span>`, gente = `<p class="no-ano" id="moradores">${moradores(lugar, pop)}</p>`, onde = lugar.outra ? "" : abas(c, lugar);
+  return `<main class="cheia assunto inicio cor-geral${onde && " com-lugares"}">
+    ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="linha-da-busca${comConversar ? " com-voz" : ""}"><div class="campo">${campo}${comConversar ? `<a class="por-voz" href="#/ajudante/ouvir" aria-label="Conversar por voz">${ONDA}</a>` : ""}</div><button type="button" class="fechar" data-fechar-busca>Fechar</button></div>
+    <div class="alto-do-inicio"><div class="quem-e-o-lugar"><h1 tabindex="-1">${x(lugar.noAlto)}</h1>${gente}</div>${oQueGuardou(guardadas().length)}${comConversar ? "" : `<a class="mudar" href="#/ajustes" aria-label="Ajustes">${CONTROLES}</a>`}${aNota}</div>`}
     <div class="cabeca">
-      ${lugar.outra ? `<div class="cabeca-com-nota"><div><div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>${gente}</div>${aNota}</div>${campo}` : `<div class="linha-da-busca">${campo}<button type="button" class="fechar" data-fechar-busca>Fechar</button></div>`}
+      ${lugar.outra ? `<div class="cabeca-com-nota"><div><div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>${gente}</div>${aNota}</div>${campo}` : ""}
       <p class="nota" role="status"></p>
       <p class="so-leitor" role="status" id="quantos"></p>
       ${LIGADO.conversa && !LIGADO.ajudante ? `<a class="pergunte" href="#/perguntar"><span>Ou pergunte do seu jeito</span></a>` : ""}
@@ -92,7 +92,7 @@ export function telaDoLugar(lugar, c, dentro, pop, nota = null) {
     </div>
     <div id="achados"></div>
     <div id="do-lugar-inteiro">${dentro}</div>
-    ${lugar.outra ? "" : barraDosLugares(c, lugar)}
+    ${onde && `<div class="lugares-embaixo">${onde}</div>`}
   </main>`;
 }
 /** A linha embaixo do nome: quanta gente mora ali. No estado e no país, antes, de quem são as contas. Na cidade, enquanto os números não chegam, ela guarda o lugar. */
@@ -118,13 +118,15 @@ function ligarBusca(tela, c, lugar, numeros, ja) {
   const campo = tela.querySelector(".busca"), achados = tela.querySelector("#achados"), resto = tela.querySelector("#do-lugar-inteiro"), aviso = tela.querySelector(".cabeca .nota"), quantos = tela.querySelector("#quantos");
   const acha = ([d, p]) => d && buscaNosAssuntos(d, lugar, p);
   let relogio, dados = null, veio = false, procurar = ja && acha(ja);
-  // A busca da barra de baixo sobe para o alto, por cima do nome, e a barra sai enquanto isso. O teclado do iPhone só abre se o campo receber o foco neste mesmo toque.
-  const principal = campo.closest("main"), botao = tela.querySelector("[data-procurar]"), fechar = tela.querySelector("[data-fechar-busca]");
-  const abrirBusca = () => { if (botao) principal.classList.add("buscando"); };
-  const fecharBusca = () => { campo.blur(); campo.value = ""; campo.oninput(); principal.classList.remove("buscando"); botao.focus({ preventScroll: true }); };
-  if (botao) {
-    botao.onclick = () => { abrirBusca(); scrollTo(0, 0); campo.focus({ preventScroll: true }); };
+  // Com o dedo no campo do alto, aparece o "Fechar" e a barra dos lugares sai; quem não escreveu nada e toca fora volta ao que era.
+  const principal = campo.closest("main"), fechar = tela.querySelector("[data-fechar-busca]");
+  const abrirBusca = () => { if (fechar) principal.classList.add("buscando"); };
+  const fecharBusca = () => { campo.value = ""; campo.oninput(); campo.blur(); principal.classList.remove("buscando"); };
+  if (fechar) {
+    campo.onfocus = abrirBusca;
+    campo.onblur = () => { if (!campo.value.trim()) principal.classList.remove("buscando"); };
     fechar.onclick = fecharBusca;
+    tela.querySelector(".por-voz")?.addEventListener("mousedown", (e) => e.preventDefault());   // sem isto, o campo perde o foco, a barra muda de largura e o toque erra a onda
   }
   campo.oninput = () => {
     const texto = campo.value.trim(), achou = texto && achadosDe(texto, procurar, c, dados), html = !texto ? "" : / \S+ \S/.test(texto) ? perguntarIsto(texto) + achou : achou + perguntarIsto(texto);   // um nome só: o lugar antes; uma frase: a pergunta antes
@@ -140,7 +142,7 @@ function ligarBusca(tela, c, lugar, numeros, ja) {
   };
   // O político abre no site, e a volta carrega esta tela de novo: a busca vai junto com o endereço, e volta uma vez só.
   achados.addEventListener("click", (e) => { if (e.target.closest("[data-perguntar]")) deixarPergunta(campo.value); });
-  campo.addEventListener("keydown", (e) => { if (e.key === "Escape" && botao) { e.preventDefault(); fecharBusca(); } });
+  campo.addEventListener("keydown", (e) => { if (e.key === "Escape" && fechar) { e.preventDefault(); fecharBusca(); } });
   campo.addEventListener("keydown", (e) => { if (LIGADO.ajudante && e.key === "Enter" && campo.value.trim()) { deixarPergunta(campo.value); location.hash = "#/ajudante"; } });
   achados.addEventListener("click", (e) => { if (e.target.closest(`a[href^="${SITE}/"]`)) history.replaceState({ ...history.state, busca: campo.value }, ""); });
   const { busca: antes, ...estado } = history.state ?? {};

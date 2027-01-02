@@ -107,11 +107,11 @@ function montar() {
   const el = document.createElement("div");
   el.className = "a-terra";
   el.innerHTML = `<div class="ruas-de-baixo" aria-hidden="true"></div><canvas role="img"></canvas>
-    <div class="topo-do-mapa"><span class="a-volta"></span></div>
+    <div class="topo-do-mapa"><span class="a-volta"></span><button type="button" class="procurar">${LUPA}<span>Procurar um lugar</span></button></div>
     <div class="em-cima"><button type="button" class="redondo" data-eu aria-label="Ir para a minha cidade">${RUMO}</button><button type="button" class="apontar-aqui" hidden>${ALFINETE}<span>Apontar<em> um problema</em></span></button></div>
     <small class="credito" hidden>© OpenStreetMap</small>
     <section class="folha-do-mapa" aria-label="O que o mapa mostra"><div class="parte-fixa"><button type="button" class="pega" aria-expanded="false"></button><div class="filtros" role="group" aria-label="O que ver no mapa"></div><div class="do-meio" aria-live="polite"></div><div class="faixas"></div></div><div class="lista-do-mapa"></div></section>
-    <div class="lugares-embaixo"><nav class="abas" aria-label="Lugares"></nav><button type="button" class="procurar" aria-label="Procurar um lugar">${LUPA}<span>Procurar um lugar</span></button></div>`;
+    <div class="lugares-embaixo"><nav class="abas" aria-label="Lugares"></nav></div>`;
   m = { el, tema: "", sel: { tipo: "uf", id: "BR" }, tocado: false, nivel: -1, aberta: false, inteira: false, ponto: null, pontos: null, ruas: null, caiu: false, ligando: false, aba: "", c: null, d: null, fotos: null, lista: "" };
   const baixoDele = {
     get prontas() { return !!m.ruas; },
